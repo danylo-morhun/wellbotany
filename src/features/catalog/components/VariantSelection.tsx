@@ -10,17 +10,20 @@ const VariantSelectionContext = createContext<VariantSelection | null>(null);
 /**
  * Shares the chosen variant between the PDP's gallery and buy box (separate
  * layout columns). The choice is mirrored into `?wariant=` so the URL can be
- * shared, without a server round trip. `?wariant=` is read on the client so
- * the page itself stays static (canonical is the variant-less URL anyway).
+ * shared, without a server round trip. proxy.ts rewrites a `?wariant=` request
+ * to a per-variant cached render, which passes `initialId`, so crawlers see
+ * that variant's price; the client reads the URL again after hydration.
  */
 export function VariantSelectionProvider({
   variants,
+  initialId,
   children,
 }: {
   variants: { id: string; isDefault: boolean }[];
+  initialId?: string;
   children: React.ReactNode;
 }) {
-  const [selectedId, setSelectedId] = useState(() => resolveVariantId(variants, undefined));
+  const [selectedId, setSelectedId] = useState(() => resolveVariantId(variants, initialId));
   useEffect(() => {
     const requested = new URL(window.location.href).searchParams.get("wariant") ?? undefined;
     setSelectedId(resolveVariantId(variants, requested));
