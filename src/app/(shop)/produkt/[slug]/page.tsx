@@ -35,7 +35,8 @@ import { resolveDisplayBrand } from "../../../../features/catalog/lib/brand-tree
 import { keyIngredientRows } from "../../../../features/catalog/lib/product-facts";
 
 type Props = {
-  params: Promise<{ slug: string }>;
+  // variant: only on the per-variant render (wariant/[variant]/page.tsx)
+  params: Promise<{ slug: string; variant?: string }>;
 };
 
 // Prebuilds the most relevant slugs so most visitors hit an already-static
@@ -80,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProduktPage({ params }: Props) {
-  const { slug } = await params;
+  const { slug, variant } = await params;
   const product = await getProduct(slug);
   if (!product) {
     const target = await getRedirectTarget(`/produkt/${slug}`);
@@ -218,7 +219,7 @@ export default async function ProduktPage({ params }: Props) {
           }}
         />
 
-        <VariantSelectionProvider variants={product.variants}>
+        <VariantSelectionProvider variants={product.variants} initialId={variant}>
           <div className="mt-8 grid gap-8 lg:grid-cols-2">
             <ProductGallery
               images={product.images}
