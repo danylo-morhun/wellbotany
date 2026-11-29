@@ -66,8 +66,9 @@ export function parsePackQuantity(raw: string | null | undefined): PackQuantity 
     // quantity ("/ 250 g", "+ 30 sasz.") makes the pack ambiguous
     if (tail && !/^(\(.*\)|[-–—]\s.*)$/.test(tail)) return null;
     const total = value * factor;
-    // "1 szt. (70 g)": a single piece is priced by the mass or volume it states
-    if (unit === "ct" && total === 1) {
+    // "1 szt. (70 g)", "12 szt. (12 x 70 g)": pieces that state their mass or
+    // volume (bars, bottles) are priced per kg / l; capsules stay per piece
+    if (unit === "ct" && (total === 1 || m[0].startsWith("szt"))) {
       const inner = /^\((.+)\)$/.exec(tail)?.[1];
       const stated = parsePackQuantity(inner);
       if (stated && stated.unit !== "ct") return stated;
