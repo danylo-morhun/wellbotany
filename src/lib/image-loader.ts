@@ -27,6 +27,19 @@ export function publicImageUrl(src: string, width = 1200): string {
   return cloudinaryUrl(src, `f_jpg,q_auto,c_limit,w_${width}`);
 }
 
+/**
+ * Image URL for the Merchant Center feed. Google rejects product images under
+ * 500×500 px, so a smaller original is centred on a white 800×800 canvas;
+ * larger ones get the usual publicImageUrl treatment.
+ */
+export function merchantImageUrl(src: string): string {
+  if (src.startsWith("/")) return src;
+  return cloudinaryUrl(
+    src,
+    "if_w_lt_500_or_h_lt_500/c_pad,w_800,h_800,b_white/if_else/c_limit,w_1200/if_end/f_jpg,q_auto",
+  );
+}
+
 // Transformation segments already baked into a stored delivery URL
 // (e.g. "f_auto,q_auto/") — dropped so ours is the only one applied.
 const STORED_TRANSFORMATION = /^(?:[a-z]{1,3}_[^/,]+(?:,[a-z]{1,3}_[^/,]+)*\/)+/;
