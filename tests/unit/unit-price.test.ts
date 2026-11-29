@@ -54,27 +54,32 @@ describe("parsePackQuantity", () => {
 });
 
 describe("variantPackQuantity", () => {
-  it("falls back to netWeight only for a single variant", () => {
-    expect(variantPackQuantity(null, "60 kaps.", true)).toEqual({ value: 60, unit: "ct" });
-    expect(variantPackQuantity(null, "60 kaps.", false)).toBeNull();
-    expect(variantPackQuantity("120 kaps.", "60 kaps.", false)).toEqual({ value: 120, unit: "ct" });
-  });
-
-  it("prices a single piece by the product's net mass or volume", () => {
-    expect(variantPackQuantity("1 szt.", "70 g", false)).toEqual({ value: 70, unit: "g" });
-    expect(variantPackQuantity("1 szt.", "30 kaps.", false)).toEqual({ value: 1, unit: "ct" });
-    expect(variantPackQuantity("12 szt.", "70 g", false)).toEqual({ value: 12, unit: "ct" });
+  it("uses the option's own quantity, else the product's pack", () => {
+    expect(variantPackQuantity("120 kaps.", "60 kaps.")).toEqual({ value: 120, unit: "ct" });
+    expect(variantPackQuantity(null, "60 kaps.")).toEqual({ value: 60, unit: "ct" });
+    expect(variantPackQuantity("cytrynowy", "200 ml")).toEqual({ value: 200, unit: "ml" });
+    expect(variantPackQuantity("Tuba", null, "Maska z ceramidami – 200 ml")).toEqual({
+      value: 200,
+      unit: "ml",
+    });
+    expect(variantPackQuantity("Tuba", null, "Maska z ceramidami")).toBeNull();
   });
 
   it("prefers the piece count closing the name over capsule mass", () => {
-    expect(variantPackQuantity(null, "18,8 g", true, "Witamina B2 40 mg – 60 kaps.")).toEqual({
+    expect(variantPackQuantity(null, "18,8 g", "Witamina B2 40 mg – 60 kaps.")).toEqual({
       value: 60,
       unit: "ct",
     });
-    expect(variantPackQuantity(null, "300 g", true, "Kreatyna – 300 g")).toEqual({
+    expect(variantPackQuantity(null, "300 g", "Kreatyna – 300 g")).toEqual({
       value: 300,
       unit: "g",
     });
+  });
+
+  it("prices a single piece by the product's net mass or volume", () => {
+    expect(variantPackQuantity("1 szt.", "70 g")).toEqual({ value: 70, unit: "g" });
+    expect(variantPackQuantity("1 szt.", "30 kaps.")).toEqual({ value: 1, unit: "ct" });
+    expect(variantPackQuantity("12 szt.", "70 g")).toEqual({ value: 12, unit: "ct" });
   });
 });
 

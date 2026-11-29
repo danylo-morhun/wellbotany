@@ -79,27 +79,26 @@ export function parsePackQuantity(raw: string | null | undefined): PackQuantity 
 }
 
 /**
- * Quantity of one variant: its own option value; for the only variant, the
- * piece count closing the product name ("… – 60 kaps.") before the net
- * weight — capsules compare per piece, not per kg of capsule mass. A variant
- * of one piece ("1 szt.") takes the product's net mass or volume when it has
- * one: a 70 g bar is priced per kg, not per piece.
+ * Quantity of one variant: its own option value when that states a quantity.
+ * An option that doesn't ("Słoik", "cytrynowy", none) means the pack is the
+ * product's: the piece count closing the product name ("… – 60 kaps.") before
+ * the net weight — capsules compare per piece, not per kg of capsule mass —
+ * then a mass or volume closing the name ("…, 200 ml"). A variant of one
+ * piece ("1 szt.") takes the product's net mass or volume when it has one:
+ * a 70 g bar is priced per kg, not per piece.
  */
 export function variantPackQuantity(
   optionValue: string | null | undefined,
   netWeight: string | null | undefined,
-  isOnlyVariant: boolean,
   productName?: string,
 ): PackQuantity | null {
   const own = parsePackQuantity(optionValue);
-  if (own?.unit === "ct" && own.value === 1) {
-    const net = parsePackQuantity(netWeight);
-    if (net && net.unit !== "ct") return net;
-  }
-  if (own || !isOnlyVariant) return own;
+  const net = parsePackQuantity(netWeight);
+  if (own?.unit === "ct" && own.value === 1 && net && net.unit !== "ct") return net;
+  if (own) return own;
   const tail = productName && /[–,]\s*([^–,]+)$/.exec(productName)?.[1];
   const fromName = parsePackQuantity(tail);
-  return fromName?.unit === "ct" ? fromName : parsePackQuantity(netWeight);
+  return fromName?.unit === "ct" ? fromName : (net ?? fromName);
 }
 
 const BASE = {
