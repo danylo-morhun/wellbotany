@@ -96,12 +96,7 @@ export default async function ProduktPage({ params }: Props) {
     referencePricePln: referencePrice(v),
     unitPrice: formatUnitPrice(
       v.pricePln,
-      variantPackQuantity(
-        v.optionValue,
-        product.netWeight,
-        product.variants.length === 1,
-        product.namePl,
-      ),
+      variantPackQuantity(v.optionValue, product.netWeight, product.namePl),
     ),
   }));
 

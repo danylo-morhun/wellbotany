@@ -31,13 +31,7 @@ export function ProductCard({ product, priority = false, headingLevel = 2 }: Pro
   const unitPrice = defaultVariant
     ? formatUnitPrice(
         defaultVariant.pricePln,
-        variantPackQuantity(
-          defaultVariant.optionValue,
-          product.netWeight,
-          // Optional: entries cached before _count joined the select lack it
-          product._count?.variants === 1,
-          product.namePl,
-        ),
+        variantPackQuantity(defaultVariant.optionValue, product.netWeight, product.namePl),
       )
     : null;
 

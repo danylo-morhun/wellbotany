@@ -85,7 +85,7 @@ export async function GET() {
       const inStock = !ordersPaused && (!variant.trackStock || variant.stock > 0);
       const { pricePln, salePricePln } = googlePrices(variant);
       const unitPricing = feedUnitPricing(
-        variantPackQuantity(variant.optionValue, product.netWeight, !multiVariant, product.namePl),
+        variantPackQuantity(variant.optionValue, product.netWeight, product.namePl),
       );
 
       return `    <item>
