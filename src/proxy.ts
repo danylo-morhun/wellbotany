@@ -99,12 +99,30 @@ function buildRelaxedCsp(): string {
   ].join("; ");
 }
 
-function withCsp(req: NextRequest): NextResponse {
+// /produkt/<slug>?wariant=<id> (the Merchant feed and JSON-LD link) →
+// /produkt/<slug>/wariant/<id>. The product page is ISR-cached and never sees
+// the query, so without this its server HTML shows the default variant's
+// price, and Merchant Center flags the mismatch with the feed.
+const PRODUCT_PATH = /^\/produkt\/([^/]+)$/;
+const VARIANT_ID = /^[a-z0-9]{10,40}$/;
+
+export function variantRewrite(req: NextRequest): URL | null {
+  const slug = PRODUCT_PATH.exec(req.nextUrl.pathname)?.[1];
+  const id = req.nextUrl.searchParams.get("wariant");
+  if (!slug || !id || !VARIANT_ID.test(id)) return null;
+  const url = req.nextUrl.clone();
+  url.pathname = `/produkt/${slug}/wariant/${id}`;
+  url.searchParams.delete("wariant");
+  return url;
+}
+
+function withCsp(req: NextRequest, rewrite: URL | null = null): NextResponse {
+  const pass = () => (rewrite ? NextResponse.rewrite(rewrite) : NextResponse.next());
   // Dev's Fast Refresh needs eval() and doesn't need CSP enforced locally.
-  if (process.env.NODE_ENV !== "production") return NextResponse.next();
+  if (process.env.NODE_ENV !== "production") return pass();
 
   if (!isStrictCspPath(req.nextUrl.pathname)) {
-    const response = NextResponse.next();
+    const response = pass();
     response.headers.set("Content-Security-Policy", buildRelaxedCsp());
     return response;
   }
@@ -195,7 +213,7 @@ export default function proxy(req: NextRequest, event: NextFetchEvent) {
     // to the callback above, which doesn't use it.
     return guardedProxy(req, event as never);
   }
-  return withCsp(req);
+  return withCsp(req, variantRewrite(req));
 }
 
 export const config = {
