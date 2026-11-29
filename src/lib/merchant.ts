@@ -7,6 +7,7 @@
 //   MERCHANT_SUPPLEMENTAL_SOURCE data source id of the supplemental API source
 import crypto from "node:crypto";
 import type { Prisma } from "@prisma/client";
+import { isBannedByGoogle } from "@/lib/google-policy";
 import { googlePrices } from "@/lib/omnibus";
 import { prisma } from "@/lib/prisma";
 
@@ -127,6 +128,7 @@ async function offersFor(where: Prisma.ProductWhereInput): Promise<MerchantOffer
     // Opted-out products aren't in the feed — nothing to update
     where: { ...where, isInGoogleFeed: true },
     select: {
+      namePl: true,
       status: true,
       variants: {
         select: {
@@ -141,19 +143,22 @@ async function offersFor(where: Prisma.ProductWhereInput): Promise<MerchantOffer
       },
     },
   });
-  return products.flatMap((product) =>
-    product.variants.map((v) => ({
-      variantId: v.id,
-      ...googlePrices(v),
-      // Archived/draft products and inactive variants leave the feed on the next
-      // fetch; until then they must not show as buyable
-      inStock:
-        !ordersPaused &&
-        product.status === "ACTIVE" &&
-        v.isActive &&
-        (!v.trackStock || v.stock > 0),
-    })),
-  );
+  // Left out of the feed as well (lib/google-policy) — nothing to update
+  return products
+    .filter((product) => !isBannedByGoogle(product.namePl))
+    .flatMap((product) =>
+      product.variants.map((v) => ({
+        variantId: v.id,
+        ...googlePrices(v),
+        // Archived/draft products and inactive variants leave the feed on the next
+        // fetch; until then they must not show as buyable
+        inStock:
+          !ordersPaused &&
+          product.status === "ACTIVE" &&
+          v.isActive &&
+          (!v.trackStock || v.stock > 0),
+      })),
+    );
 }
 
 export async function syncProductsToMerchant(productIds: string[]): Promise<void> {
