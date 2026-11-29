@@ -30,6 +30,8 @@ describe("parsePackQuantity", () => {
     ["250 g – ok. 30 porcji - 1,50 zł za filiżankę", { value: 250, unit: "g" }],
     ["(15 x 1,5 g) 22,5 g", { value: 22.5, unit: "g" }],
     ["1 szt. (70 g)", { value: 70, unit: "g" }],
+    ["12 szt. (12 x 70 g)", { value: 840, unit: "g" }],
+    ["6 szt.", { value: 6, unit: "ct" }],
     ["1 szt.", { value: 1, unit: "ct" }],
   ])("%s", (raw, expected) => {
     expect(parsePackQuantity(raw)).toEqual(expected);
