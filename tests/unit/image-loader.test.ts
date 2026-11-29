@@ -1,10 +1,25 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 let publicImageUrl: (src: string, width?: number) => string;
+let merchantImageUrl: (src: string) => string;
 
 beforeAll(async () => {
   vi.stubEnv("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME", "demo");
-  ({ publicImageUrl } = await import("@/lib/image-loader"));
+  ({ publicImageUrl, merchantImageUrl } = await import("@/lib/image-loader"));
+});
+
+describe("merchantImageUrl", () => {
+  it("pads images under 500 px to a white square, limits the rest", () => {
+    expect(
+      merchantImageUrl("https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/v17/abc.png"),
+    ).toBe(
+      "https://res.cloudinary.com/demo/image/upload/if_w_lt_500_or_h_lt_500/c_pad,w_800,h_800,b_white/if_else/c_limit,w_1200/if_end/f_jpg,q_auto/v17/abc.png",
+    );
+  });
+
+  it("leaves local assets alone", () => {
+    expect(merchantImageUrl("/og-image.jpg")).toBe("/og-image.jpg");
+  });
 });
 
 describe("publicImageUrl", () => {
