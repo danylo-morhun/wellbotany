@@ -42,6 +42,8 @@ export function parsePackQuantity(raw: string | null | undefined): PackQuantity 
     .toLowerCase()
     // "Słoik (300 g)" → "300 g"; trailing "." / "," is punctuation, not data
     .replace(/^(?:słoik|tuba|butelka|puszka|opakowanie)\s*\((.+)\)$/, "$1")
+    // "(15 x 1,5 g) 22,5 g" → "22,5 g": a leading breakdown before the total
+    .replace(/^\([^)]*\)\s*(?=\d)/, "")
     .replace(/,$/, "")
     .replace(/\b(k?g|ml|l)\.$/, "$1");
   const first = readNumber(rest);
@@ -64,6 +66,12 @@ export function parsePackQuantity(raw: string | null | undefined): PackQuantity 
     // quantity ("/ 250 g", "+ 30 sasz.") makes the pack ambiguous
     if (tail && !/^(\(.*\)|[-–—]\s.*)$/.test(tail)) return null;
     const total = value * factor;
+    // "1 szt. (70 g)": a single piece is priced by the mass or volume it states
+    if (unit === "ct" && total === 1) {
+      const inner = /^\((.+)\)$/.exec(tail)?.[1];
+      const stated = parsePackQuantity(inner);
+      if (stated && stated.unit !== "ct") return stated;
+    }
     return total > 0 ? { value: total, unit } : null;
   }
   return null;
@@ -72,7 +80,9 @@ export function parsePackQuantity(raw: string | null | undefined): PackQuantity 
 /**
  * Quantity of one variant: its own option value; for the only variant, the
  * piece count closing the product name ("… – 60 kaps.") before the net
- * weight — capsules compare per piece, not per kg of capsule mass.
+ * weight — capsules compare per piece, not per kg of capsule mass. A variant
+ * of one piece ("1 szt.") takes the product's net mass or volume when it has
+ * one: a 70 g bar is priced per kg, not per piece.
  */
 export function variantPackQuantity(
   optionValue: string | null | undefined,
@@ -81,6 +91,10 @@ export function variantPackQuantity(
   productName?: string,
 ): PackQuantity | null {
   const own = parsePackQuantity(optionValue);
+  if (own?.unit === "ct" && own.value === 1) {
+    const net = parsePackQuantity(netWeight);
+    if (net && net.unit !== "ct") return net;
+  }
   if (own || !isOnlyVariant) return own;
   const tail = productName && /[–,]\s*([^–,]+)$/.exec(productName)?.[1];
   const fromName = parsePackQuantity(tail);

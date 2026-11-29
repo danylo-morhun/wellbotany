@@ -28,6 +28,9 @@ describe("parsePackQuantity", () => {
     ["60 kaps,", { value: 60, unit: "ct" }],
     ["Słoik (60 g)", { value: 60, unit: "g" }],
     ["250 g – ok. 30 porcji - 1,50 zł za filiżankę", { value: 250, unit: "g" }],
+    ["(15 x 1,5 g) 22,5 g", { value: 22.5, unit: "g" }],
+    ["1 szt. (70 g)", { value: 70, unit: "g" }],
+    ["1 szt.", { value: 1, unit: "ct" }],
   ])("%s", (raw, expected) => {
     expect(parsePackQuantity(raw)).toEqual(expected);
   });
@@ -53,6 +56,12 @@ describe("variantPackQuantity", () => {
     expect(variantPackQuantity(null, "60 kaps.", true)).toEqual({ value: 60, unit: "ct" });
     expect(variantPackQuantity(null, "60 kaps.", false)).toBeNull();
     expect(variantPackQuantity("120 kaps.", "60 kaps.", false)).toEqual({ value: 120, unit: "ct" });
+  });
+
+  it("prices a single piece by the product's net mass or volume", () => {
+    expect(variantPackQuantity("1 szt.", "70 g", false)).toEqual({ value: 70, unit: "g" });
+    expect(variantPackQuantity("1 szt.", "30 kaps.", false)).toEqual({ value: 1, unit: "ct" });
+    expect(variantPackQuantity("12 szt.", "70 g", false)).toEqual({ value: 12, unit: "ct" });
   });
 
   it("prefers the piece count closing the name over capsule mass", () => {
