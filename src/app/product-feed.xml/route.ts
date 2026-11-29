@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { resolveDisplayBrand } from "@/features/catalog/lib/brand-tree";
 import { MAIN_IMAGE_FIRST } from "@/features/catalog/lib/main-image";
 import { getShopSettings } from "@/features/settings/lib/shop-settings";
+import { isBannedByGoogle } from "@/lib/google-policy";
 import { merchantImageUrl } from "@/lib/image-loader";
 import { googlePrices } from "@/lib/omnibus";
 import { prisma } from "@/lib/prisma";
@@ -61,7 +62,7 @@ export async function GET() {
 
   const items = products.flatMap((product) => {
     const image = product.images[0]?.url;
-    if (!image) return [];
+    if (!image || isBannedByGoogle(product.namePl)) return [];
 
     const rawDescription = product.shortDescPl ?? product.descriptionPl ?? product.namePl;
     const description = stripHtml(rawDescription).slice(0, 5000);
