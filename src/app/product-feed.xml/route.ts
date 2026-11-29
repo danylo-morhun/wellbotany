@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { resolveDisplayBrand } from "@/features/catalog/lib/brand-tree";
 import { MAIN_IMAGE_FIRST } from "@/features/catalog/lib/main-image";
 import { getShopSettings } from "@/features/settings/lib/shop-settings";
-import { publicImageUrl } from "@/lib/image-loader";
+import { merchantImageUrl } from "@/lib/image-loader";
 import { googlePrices } from "@/lib/omnibus";
 import { prisma } from "@/lib/prisma";
 import { stripHtml } from "@/lib/seo";
@@ -92,7 +92,7 @@ export async function GET() {
       <g:title>${escapeXml(title)}</g:title>
       <g:description>${escapeXml(description)}</g:description>
       <g:link>${escapeXml(variantLink)}</g:link>
-      <g:image_link>${escapeXml(publicImageUrl(image))}</g:image_link>
+      <g:image_link>${escapeXml(merchantImageUrl(image))}</g:image_link>
       <g:availability>${inStock ? "in_stock" : "out_of_stock"}</g:availability>
       <g:price>${(pricePln / 100).toFixed(2)} PLN</g:price>
       ${salePricePln ? `<g:sale_price>${(salePricePln / 100).toFixed(2)} PLN</g:sale_price>` : ""}
