@@ -45,6 +45,22 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/sitemap.xml", destination: "/sitemap_index.xml", permanent: true }];
   },
+  async rewrites() {
+    // /produkt/<slug>?wariant=<id> (the Merchant feed and JSON-LD link) is
+    // served from /produkt/<slug>/wariant/<id>: the ISR product page never sees
+    // the query, so its HTML would show the default variant's price. Not in
+    // proxy.ts: a proxy rewrite targets localhost while `next start -H
+    // 127.0.0.1` serves 127.0.0.1, so Next proxies it out and returns 500.
+    return {
+      beforeFiles: [
+        {
+          source: "/produkt/:slug",
+          has: [{ type: "query", key: "wariant", value: "(?<variant>[a-z0-9]{10,40})" }],
+          destination: "/produkt/:slug/wariant/:variant",
+        },
+      ],
+    };
+  },
   async headers() {
     // Next dev's Fast Refresh relies on eval() and an HMR websocket that a
     // strict CSP would break — only enforce these headers in production.
