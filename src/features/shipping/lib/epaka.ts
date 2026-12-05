@@ -1,5 +1,7 @@
-// epaka.pl REST API (spec: https://api.epaka.pl/epaka-api.json). Auth is OAuth2
+// epaka.pl REST API (spec: https://api.epaka.pl/openapi.json). Auth is OAuth2
 // client credentials of the app registered in the shop's own epaka account.
+import type { EpakaV2Point } from "@/features/checkout/lib/points";
+
 const API = "https://api.epaka.pl";
 
 export class EpakaError extends Error {}
@@ -180,39 +182,62 @@ export async function getEpakaSenderPoints(
   }
 }
 
-/** Address of a carrier pickup point by its code (public endpoint, no token). */
+/** epaka.pl's own points — the only courier still served by v1 (it ignores `couriers[]` now). */
+const EPAKA_POINT_COURIER = 63;
+
+/** Address of a carrier pickup point by its code (public endpoints, no token). */
 export async function findEpakaPoint(
   courierId: number,
   pointId: string,
 ): Promise<{ city: string; postCode: string; street: string } | null> {
-  const params = new URLSearchParams({
-    "couriers[]": String(courierId),
-    pointFunction: "receiver",
-    query: pointId,
-    limit: "10",
-  });
+  const v1 = courierId === EPAKA_POINT_COURIER;
+  const params = v1
+    ? new URLSearchParams({
+        "couriers[]": String(courierId),
+        pointFunction: "receiver",
+        query: pointId,
+        limit: "10",
+      })
+    : new URLSearchParams({
+        courier: String(courierId),
+        function: "odbior",
+        query: pointId,
+        limit: "10",
+      });
   try {
-    const res = await fetch(`${API}/v1/points?${params}`, {
+    const res = await fetch(`${API}/${v1 ? "v1" : "v2"}/points?${params}`, {
       headers: { Accept: "application/json", "Content-Type": "application/json" },
       signal: AbortSignal.timeout(8000),
       next: { revalidate: 3600 },
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
-      points?: {
-        id: string;
-        city: string | null;
-        postCode: string | null;
-        street: string | null;
-        number: string | null;
-      }[];
-    };
-    const p = data.points?.find((x) => x.id === pointId);
+    if (v1) {
+      const data = (await res.json()) as {
+        points?: {
+          id: string;
+          city: string | null;
+          postCode: string | null;
+          street: string | null;
+          number: string | null;
+        }[];
+      };
+      const p = data.points?.find((x) => x.id === pointId);
+      if (!p) return null;
+      return {
+        city: p.city ?? "",
+        postCode: p.postCode ?? "",
+        street: [p.street, p.number].filter(Boolean).join(" "),
+      };
+    }
+    const data = (await res.json()) as { points?: EpakaV2Point[] };
+    const p = data.points?.find((x) => String(x.pointId) === pointId);
     if (!p) return null;
+    const a = p.address ?? {};
+    const number = [a.buildingNumber, a.localeNumber].filter(Boolean).join("/");
     return {
-      city: p.city ?? "",
-      postCode: p.postCode ?? "",
-      street: [p.street, p.number].filter(Boolean).join(" "),
+      city: a.city ?? "",
+      postCode: a.postalCode ?? "",
+      street: [a.street, number].filter(Boolean).join(" "),
     };
   } catch {
     return null;
