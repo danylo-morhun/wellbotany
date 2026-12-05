@@ -1,12 +1,100 @@
-/* Pickup-point markers (Leaflet circleMarker SVG paths) */
-.point-marker {
-  stroke: var(--primary-deep);
-  fill: var(--primary);
-  fill-opacity: 0.8;
+/* Pickup-point pins: a white tag with the carrier logo and a pointer at the bottom.
+   Logos are colour artwork on white, so the tag stays white in dark mode too. */
+.point-pin {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 30px;
+  padding: 2px 3px;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
 }
 
-.point-marker-selected {
-  stroke: var(--foreground);
-  stroke-width: 3;
+.point-pin::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--primary);
+  border-bottom: 2px solid var(--primary);
+  background: #fff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.point-pin-logo {
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.point-pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.point-pin:hover {
+  transform: translateY(-2px);
+}
+
+.point-pin-selected {
+  width: 52px;
+  height: 36px;
+  border-width: 3px;
+  border-color: var(--primary-deep);
+  box-shadow:
+    0 0 0 3px color-mix(in oklch, var(--primary) 30%, transparent),
+    0 3px 8px rgb(0 0 0 / 0.3);
+}
+
+.point-pin-selected::after {
+  bottom: -8px;
+  border-width: 3px;
+  border-color: var(--primary-deep);
+}
+
+/* Numbered group of points that would overlap at this zoom; a click zooms in on it */
+.point-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+
+.point-cluster:hover {
+  transform: scale(1.08);
+}
+
+/* The customer's position after "W pobliżu mnie" */
+.point-origin {
+  stroke: #fff;
+  fill: oklch(0.6 0.17 250);
   fill-opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .point-pin,
+  .point-cluster {
+    transition: none;
+  }
 }
