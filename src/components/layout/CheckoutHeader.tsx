@@ -10,7 +10,8 @@ export function CheckoutHeader() {
   return (
     <header className="border-b border-border bg-background print:hidden">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-w-0 shrink items-center">
+        {/* No prefetch: the home payload preloads its own fonts and images */}
+        <Link href="/" prefetch={false} className="flex min-w-0 shrink items-center">
           <Image
             src="/branding/logo-horizontal.svg"
             alt="Well Botany — strona główna"

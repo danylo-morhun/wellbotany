@@ -94,7 +94,9 @@ export async function NavBar() {
               nav={nav}
               showPromos={hasPromos}
             />
-            <Link href="/" className="flex min-w-0 shrink items-center">
+            {/* No prefetch: the home payload carries preloads for its own fonts (Anton) and
+              images, which every page would download while its LCP image is loading */}
+            <Link href="/" prefetch={false} className="flex min-w-0 shrink items-center">
               <Image
                 src="/branding/logo-horizontal.svg"
                 alt="Well Botany"
