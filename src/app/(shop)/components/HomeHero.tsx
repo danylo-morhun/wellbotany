@@ -13,7 +13,15 @@ const HERO: { poster: [string, string]; lead: string } = {
 };
 
 // Cut-out packshots, staged like the social posts: a tilted group on the forest band
-const PRODUCTS = [
+const PRODUCTS: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  className: string;
+  /** The tallest packshot: the page's LCP element on phones */
+  lcp?: boolean;
+}[] = [
   {
     src: "/images/home/healthlabs-chillme.webp",
     alt: "HealthLabs ChillMe",
@@ -27,6 +35,7 @@ const PRODUCTS = [
     width: 320,
     height: 640,
     className: "left-[25%] bottom-[12%] h-[76%] rotate-3 z-10",
+    lcp: true,
   },
   {
     src: "/images/home/bestlab-d3-krople.webp",
@@ -242,19 +251,22 @@ export function HomeHero({ productCount, hasDeals, campaign, cartDiscount }: Pro
             className="absolute inset-x-[8%] bottom-[-18%] h-[70%] rounded-[50%] bg-matcha-forest-foreground/[0.07]"
             aria-hidden
           />
-          {PRODUCTS.map((p, i) => (
+          {PRODUCTS.map((p) => (
             <Image
               key={p.src}
               src={p.src}
               alt=""
               width={p.width}
               height={p.height}
-              // LCP: the whole group sits in the first screen, so none is lazy; the two
-              // biggest get preload + high fetch priority (`priority` no longer sets it)
-              preload={i < 2}
-              loading={i < 2 ? undefined : "eager"}
-              fetchPriority={i < 2 ? "high" : undefined}
-              sizes="(min-width: 768px) 25vw, 40vw"
+              // The whole group sits in the first screen, so none is lazy. Only the LCP
+              // packshot is preloaded at high priority; the others go low, which also
+              // stops React from preloading every eager <img> on its own
+              preload={p.lcp}
+              loading={p.lcp ? undefined : "eager"}
+              fetchPriority={p.lcp ? "high" : "low"}
+              // Rendered width, not a viewport share: the packshots are height-bound,
+              // ~110 px wide on phones, ~145 px on sm, ~190 px on desktop
+              sizes="(min-width: 768px) 190px, (min-width: 640px) 145px, 110px"
               className={cn(
                 "absolute w-auto drop-shadow-[0_28px_24px_rgba(0,0,0,0.32)]",
                 p.className,
