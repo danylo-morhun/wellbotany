@@ -72,7 +72,8 @@ export async function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
           <div className="col-span-2">
-            <Link href="/" className="flex items-center">
+            {/* No prefetch: the home payload preloads its own fonts and images */}
+            <Link href="/" prefetch={false} className="flex items-center">
               <Image
                 src="/branding/logo-horizontal-white.svg"
                 alt="Well Botany"
