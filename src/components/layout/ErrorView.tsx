@@ -1,9 +1,9 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import { RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
 
 type Props = {
   error: Error & { digest?: string };
@@ -15,7 +15,7 @@ type Props = {
 /** Body of the error boundaries: 500 notice, retry and a way home. */
 export function ErrorView({ error, retry, as: Root = "main" }: Props) {
   useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error);
   }, [error]);
 
   return (
