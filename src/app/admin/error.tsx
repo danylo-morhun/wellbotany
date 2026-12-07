@@ -1,11 +1,11 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { EmptyState } from "@/app/admin/components/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { reportError } from "@/lib/report-error";
 
 export default function AdminError({
   error,
@@ -15,7 +15,7 @@ export default function AdminError({
   retry: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error);
   }, [error]);
 
   return (
