@@ -3,8 +3,8 @@
 import { Bell } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useId, useState } from "react";
-import { toast } from "sonner";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { toast } from "@/lib/toast";
 import { subscribeToStockAlert } from "../actions";
 
 /** Shown in place of the quantity picker when the chosen variant is sold out. */
