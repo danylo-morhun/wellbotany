@@ -344,8 +344,8 @@ export default async function RegulaminPage() {
             <li>
               Sprzedawca świadczy nieodpłatnie drogą elektroniczną następujące usługi: Konto,
               Newsletter (wysyłka informacji o promocjach, nowościach i poradach na podany adres
-              e-mail), formularz kontaktowy, formularz odstąpienia od umowy oraz możliwość
-              wystawienia opinii o kupionym produkcie.
+              e-mail), powiadomienie o dostępności produktu, formularz kontaktowy, formularz
+              odstąpienia od umowy oraz możliwość wystawienia opinii o kupionym produkcie.
             </li>
             <li>
               Umowa o korzystanie z formularza kontaktowego, formularza odstąpienia od umowy i
@@ -357,6 +357,13 @@ export default async function RegulaminPage() {
               w każdej chwili, bez ponoszenia kosztów, zrezygnować z Newslettera za pomocą linku
               „wypisz się” zamieszczonego w każdej wiadomości lub wiadomością na adres wskazany w
               §2.
+            </li>
+            <li>
+              Umowa o powiadomienie o dostępności produktu zawierana jest z chwilą potwierdzenia
+              zapisu linkiem z wiadomości e-mail. Sprzedawca wysyła jedną wiadomość, gdy produkt
+              wróci do sprzedaży, i wtedy umowa się rozwiązuje. Kupujący może wcześniej, bez
+              ponoszenia kosztów, anulować powiadomienie linkiem z wiadomości potwierdzającej lub
+              wiadomością na adres wskazany w §2. Powiadomienie nie jest rezerwacją produktu.
             </li>
             <li>Zasady korzystania z Konta określa Regulamin prowadzenia Konta poniżej.</li>
             <li>
