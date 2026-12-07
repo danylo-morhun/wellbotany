@@ -12,12 +12,15 @@ import { cardMetaLine } from "../lib/product-facts";
 type Props = {
   // servingSize is optional so listings that don't select it still type-check
   product: ProductListItem & { servingSize?: string | null };
+  /** Preload + eager: the card can be the page's LCP (top of a listing) */
   priority?: boolean;
+  /** Eager at low priority, no preload: near the first screen, but never the LCP */
+  eager?: boolean;
   /** h3 inside a page section that already has its own h2 */
   headingLevel?: 2 | 3;
 };
 
-export function ProductCard({ product, priority = false, headingLevel = 2 }: Props) {
+export function ProductCard({ product, priority = false, eager = false, headingLevel = 2 }: Props) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
   const displayBrand = product.brand ? resolveDisplayBrand(product.brand) : null;
   const defaultVariant = product.variants[0];
@@ -50,6 +53,9 @@ export function ProductCard({ product, priority = false, headingLevel = 2 }: Pro
                 }
                 fill
                 priority={priority}
+                loading={!priority && eager ? "eager" : undefined}
+                // Low: React would otherwise preload every eager <img> it renders
+                fetchPriority={!priority && eager ? "low" : undefined}
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className={`object-contain transition-transform spring group-hover:scale-[1.05] motion-reduce:group-hover:scale-100 ${
                   isOutOfStock ? "grayscale-[60%] opacity-50" : ""
