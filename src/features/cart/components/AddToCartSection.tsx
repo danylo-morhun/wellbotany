@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { DiscountBadge } from "@/components/ui/discount-badge";
 import { useVariantSelection } from "@/features/catalog/components/VariantSelection";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
+import { StockAlertForm } from "@/features/stock-alerts/components/StockAlertForm";
 import { trackItems } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { addToCart } from "../actions";
@@ -104,17 +105,18 @@ export function AddToCartSection({ variants, ordersPaused = false, productName }
               <button
                 key={v.id}
                 type="button"
+                // Sold-out variants stay selectable, so one can ask to be told when they're back
                 onClick={() => setSelectedId(v.id)}
-                disabled={v.stock <= 0}
                 aria-pressed={v.id === selectedId}
-                className={`inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm transition-press active:scale-[0.97] disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 ${
+                className={`inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm transition-press active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
                   v.id === selectedId
                     ? "border-primary bg-primary font-semibold text-primary-foreground"
                     : "border-input hover:border-primary hover:bg-muted"
-                }`}
+                } ${v.stock <= 0 && v.id !== selectedId ? "text-muted-foreground line-through" : ""}`}
               >
                 {v.id === selectedId && <Check className="size-3.5" aria-hidden />}
                 {v.optionValue}
+                {v.stock <= 0 && <span className="sr-only"> (niedostępny)</span>}
               </button>
             ))}
           </div>
@@ -205,6 +207,8 @@ export function AddToCartSection({ variants, ordersPaused = false, productName }
                   : "Dodaj do koszyka"}
         </span>
       </button>
+
+      {!ordersPaused && selected.stock <= 0 && <StockAlertForm variantId={selected.id} />}
     </div>
   );
 }
