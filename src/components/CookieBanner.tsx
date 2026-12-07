@@ -94,7 +94,9 @@ export function CookieBanner() {
         {MARKETING_ENABLED &&
           ` i marketingowych — do pomiaru i optymalizacji naszych reklam w ${MARKETING_TOOLS}`}
         . Zgodę zmienisz w każdej chwili w „Ustawieniach cookies” w stopce. Więcej w{" "}
-        <Link href="/cookies" className="underline">
+        {/* No prefetch: the banner is on screen during every first load, and the
+            policy's payload would share the phone's bandwidth with the LCP image */}
+        <Link href="/cookies" prefetch={false} className="underline">
           polityce cookies
         </Link>
         .
