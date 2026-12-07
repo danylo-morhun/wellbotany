@@ -326,6 +326,7 @@ model ProductVariant {
   giftSetItems GiftSetItem[]
   priceHistory PriceHistory[]
   stockLevels  StockLevel[]
+  stockAlerts  StockAlert[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -924,6 +925,22 @@ model NewsletterSubscriber {
   couponId  String?  @unique
   coupon    Coupon?  @relation(fields: [couponId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
+}
+
+// "Powiadom o dostępności": one e-mail when a sold-out variant is back.
+// Double opt-in — confirmedAt is set from the link in the confirmation e-mail
+// (or at once for a signed-in customer's own address). The row is deleted
+// after the e-mail goes out, and unconfirmed rows after a week.
+model StockAlert {
+  id          String         @id @default(cuid())
+  email       String
+  variantId   String
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  confirmedAt DateTime?
+  createdAt   DateTime       @default(now())
+
+  @@unique([email, variantId])
+  @@index([variantId])
 }
 
 // Cookie banner choices — Google's EU User Consent Policy requires keeping
