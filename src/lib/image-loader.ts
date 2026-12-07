@@ -11,9 +11,24 @@ const CLOUDINARY_UPLOAD = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/uploa
  * Allowed fetch domains are restricted in the Cloudinary console.
  */
 export default function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
-  // Local /public assets (logos, og image) are already small or SVG
-  if (src.startsWith("/")) return `${src}?w=${width}`;
+  if (src.startsWith("/")) return localImageUrl(src, width);
   return cloudinaryUrl(src, `f_auto,q_${quality ?? "auto"},c_limit,w_${width}`);
+}
+
+/** Widths of the pre-resized homepage packshots (scripts/images/home-variants.py) */
+export const HOME_VARIANT_WIDTHS = [256, 384] as const;
+const HOME_PACKSHOT = /^\/images\/home\/([^/]+\.webp)$/;
+
+/**
+ * Local /public assets are served as they are: logos are SVG, the og image is
+ * small. The homepage packshots are 400-640 px tall but shown ~110 px wide on
+ * phones, so narrow requests get a pre-resized copy (no optimizer runs here).
+ */
+export function localImageUrl(src: string, width: number): string {
+  const packshot = src.match(HOME_PACKSHOT);
+  const variant = packshot && HOME_VARIANT_WIDTHS.find((w) => width <= w);
+  if (packshot && variant) return `/images/home/w${variant}/${packshot[1]}`;
+  return `${src}?w=${width}`;
 }
 
 /**

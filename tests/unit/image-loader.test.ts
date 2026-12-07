@@ -50,3 +50,30 @@ describe("publicImageUrl", () => {
     expect(publicImageUrl("/og-image.jpg")).toBe("/og-image.jpg");
   });
 });
+
+describe("localImageUrl", () => {
+  it("serves narrow homepage packshots from the pre-resized copies", async () => {
+    const { localImageUrl } = await import("@/lib/image-loader");
+    expect(localImageUrl("/images/home/a.webp", 96)).toBe("/images/home/w256/a.webp");
+    expect(localImageUrl("/images/home/a.webp", 256)).toBe("/images/home/w256/a.webp");
+    expect(localImageUrl("/images/home/a.webp", 384)).toBe("/images/home/w384/a.webp");
+    expect(localImageUrl("/images/home/a.webp", 640)).toBe("/images/home/a.webp?w=640");
+  });
+
+  it("leaves other local assets alone", async () => {
+    const { localImageUrl } = await import("@/lib/image-loader");
+    expect(localImageUrl("/branding/logo.svg", 256)).toBe("/branding/logo.svg?w=256");
+  });
+
+  it("has every variant on disk (run scripts/images/home-variants.py)", async () => {
+    const { HOME_VARIANT_WIDTHS } = await import("@/lib/image-loader");
+    const { existsSync, readdirSync } = await import("node:fs");
+    const dir = "public/images/home";
+    const originals = readdirSync(dir).filter((f) => f.endsWith(".webp"));
+    expect(originals.length).toBeGreaterThan(0);
+    const missing = originals.flatMap((f) =>
+      HOME_VARIANT_WIDTHS.map((w) => `${dir}/w${w}/${f}`).filter((p) => !existsSync(p)),
+    );
+    expect(missing).toEqual([]);
+  });
+});
