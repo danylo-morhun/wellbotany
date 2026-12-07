@@ -463,7 +463,7 @@ export default async function RegulaminPage() {
         <section>
           <h2 className="mb-3 text-xl">Postanowienia końcowe</h2>
           <p className="text-muted-foreground">
-            Regulamin obowiązuje od dnia 15 listopada 2026 r. Do zamówień złożonych przed zmianą
+            Regulamin obowiązuje od dnia 7 grudnia 2026 r. Do zamówień złożonych przed zmianą
             Regulaminu stosuje się Regulamin w brzmieniu obowiązującym w dniu złożenia zamówienia.
           </p>
         </section>
