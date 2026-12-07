@@ -17,6 +17,8 @@ What runs on the production server, kept here so it can be rebuilt.
   7 days after shipping, unless already asked; shipments older than 30 days are skipped).
   `wb-shipment-tracking.timer` (every 30 min 07–22 Warsaw → `/api/cron/shipment-tracking`: epaka
   parcel state → SHIPPED / DELIVERED, problem or not-handed-over alert e-mailed to the shop once).
+  `wb-stock-alerts.timer` (every 30 min 08–21 Warsaw → `/api/cron/stock-alerts`: one "back in
+  stock" e-mail per confirmed alert, then the alert is deleted; unconfirmed alerts go after 7 days).
 - `wb-pg-backup` → `/usr/local/bin/wb-pg-backup`: dump → `/var/backups/wellbotany` (14 days)
   → B2 via rclone crypt; touches `.backup-ok` / `.offsite-ok`, which `/api/health` checks
   (`BACKUP_DIR` in the env file, Uptime alerts after 27 h).
