@@ -2,9 +2,9 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { markOrderInSubiekt } from "../actions";
 
 // Until the order is entered in Subiekt, the stock sync keeps its items off

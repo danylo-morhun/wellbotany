@@ -2,8 +2,8 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
+import { toast } from "@/lib/toast";
 import { addToCart } from "../actions";
 import { groupCartItems } from "../lib/grouping";
 import type { CartItem } from "../lib/session";

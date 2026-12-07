@@ -5,7 +5,6 @@ import { Gift } from "lucide-react";
 import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { EmptyState, PageHeader } from "@/app/admin/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,7 @@ import { FormSheet } from "@/features/admin/components/FormSheet";
 import { Field, Switch, TextInput } from "@/features/products/components/editor/fields";
 import { ImageUrlInput } from "@/features/products/components/editor/ImageUrlInput";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { deleteGiftPackaging, saveGiftPackaging } from "../actions";
 
 /** "12,50" / "12.50" → 1250; null when not a valid non-negative amount */

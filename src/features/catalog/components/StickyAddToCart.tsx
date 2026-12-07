@@ -4,11 +4,11 @@ import { Check } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { addToCart } from "@/features/cart/actions";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { trackItems } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 type Props = {
   productName: string;

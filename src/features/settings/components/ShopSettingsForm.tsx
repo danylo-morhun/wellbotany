@@ -2,7 +2,6 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -11,6 +10,7 @@ import {
   TextArea,
   TextInput,
 } from "@/features/products/components/editor/fields";
+import { toast } from "@/lib/toast";
 import { saveShopSettings } from "../actions";
 import type { ShopSettings } from "../lib/shop-settings";
 import { DEFAULT_ORDERS_PAUSED_MESSAGE_PL } from "../schema";

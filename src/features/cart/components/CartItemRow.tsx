@@ -3,9 +3,9 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
-import { toast } from "sonner";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { removeFromCart, updateQuantity } from "../actions";
 import { effectiveUnitPricePln } from "../lib/pricing";
 import type { CartItem } from "../lib/session";

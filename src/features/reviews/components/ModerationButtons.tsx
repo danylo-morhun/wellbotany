@@ -2,8 +2,8 @@
 
 import { Check, X } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { moderateReview } from "../actions";
 
 type Props = { id: string; status: "PENDING" | "APPROVED" | "REJECTED" };

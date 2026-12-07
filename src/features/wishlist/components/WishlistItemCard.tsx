@@ -4,10 +4,10 @@ import { ShoppingCart, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
-import { toast } from "sonner";
 import { addToCart } from "@/features/cart/actions";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { removeFromWishlist } from "../actions";
 import type { WishlistItem } from "../lib/session";
 

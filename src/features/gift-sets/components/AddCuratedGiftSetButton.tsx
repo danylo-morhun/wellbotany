@@ -3,8 +3,8 @@
 import { Check, Gift } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
+import { toast } from "@/lib/toast";
 import { addCuratedGiftSetToCart } from "../actions";
 
 type Props = { giftSetId: string; disabled?: boolean };

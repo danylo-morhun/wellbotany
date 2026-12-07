@@ -3,13 +3,13 @@
 import type { Tag, TagType } from "@prisma/client";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { PageHeader } from "@/app/admin/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { RowActions } from "@/components/ui/row-actions";
 import { FormSheet } from "@/features/admin/components/FormSheet";
 import { slugify } from "@/lib/slugify";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { deleteTag, saveTag } from "../actions";
 import { Field, inputClass, TextInput } from "./editor/fields";

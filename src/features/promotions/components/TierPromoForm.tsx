@@ -2,9 +2,9 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Section, Switch, TextInput } from "@/features/products/components/editor/fields";
+import { toast } from "@/lib/toast";
 import { saveTierPromo } from "../actions";
 import type { TierPromo } from "../lib/tiered";
 

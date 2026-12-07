@@ -2,9 +2,9 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { verifyCoupon } from "@/features/checkout/actions";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { clearSavedCoupon, readSavedCoupon, saveCoupon } from "../lib/saved-coupon";
 
 type CouponState = {

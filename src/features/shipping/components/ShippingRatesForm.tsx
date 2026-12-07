@@ -2,12 +2,12 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { table } from "@/app/admin/components/ui";
 import { Button } from "@/components/ui/button";
 import { CARRIERS, type ShippingMethodKey } from "@/features/checkout/lib/shipping";
 import { Switch, TextInput } from "@/features/products/components/editor/fields";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { loadEpakaPrices, saveShippingRates } from "../actions";
 

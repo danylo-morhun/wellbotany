@@ -2,7 +2,6 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -11,6 +10,7 @@ import {
   Segmented,
   TextInput,
 } from "@/features/products/components/editor/fields";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { createEpakaShipment, refreshEpakaShipment } from "../actions";
 import type { SenderPoint } from "../lib/epaka";
