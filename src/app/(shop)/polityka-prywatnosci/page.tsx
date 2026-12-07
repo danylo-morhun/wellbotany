@@ -62,6 +62,16 @@ const purposes = [
     consequence: "brak — sklep działa w pełni bez zapisu",
   },
   {
+    title: "Powiadomienie o dostępności produktu",
+    goal: "jednorazowa wiadomość e-mail, gdy niedostępny produkt, o który prosisz, wróci do sprzedaży — przetwarzamy Twój adres e-mail i wybrany produkt",
+    basis: [
+      "Twoja zgoda wyrażona przez zapis na stronie produktu i potwierdzenie linkiem z e-maila (art. 6 ust. 1 lit. a RODO)",
+    ],
+    duration:
+      "do wysłania powiadomienia, anulowania go (link w e-mailu potwierdzającym lub wiadomość do nas) albo usunięcia produktu ze Sklepu; niepotwierdzony zapis usuwamy po 7 dniach.",
+    consequence: "brak — powiadomienie jest dobrowolne",
+  },
+  {
     title: "Opinie o produktach",
     goal: "jednorazowa prośba e-mailem o opinię po dostarczeniu zamówienia oraz publikacja Twojej opinii z wybranym przez Ciebie podpisem i potwierdzenie, że pochodzi od osoby, która kupiła produkt",
     basis: [
@@ -171,7 +181,7 @@ const recipients = [
       ]
     : []),
   {
-    action: "wysyłka e-maili (potwierdzenia zamówień, newsletter)",
+    action: "wysyłka e-maili (potwierdzenia zamówień, newsletter, powiadomienia o dostępności)",
     recipient: "Resend Inc. (wysyłka e-maili)",
   },
   {
