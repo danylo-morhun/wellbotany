@@ -31,7 +31,13 @@ export function Breadcrumbs({ items }: Props) {
                     {item.name}
                   </span>
                 ) : (
-                  <Link href={item.href} className="hover:text-foreground">
+                  <Link
+                    href={item.href}
+                    // Home's payload preloads its own fonts and images: not while
+                    // this page's LCP image is loading
+                    prefetch={item.href === "/" ? false : undefined}
+                    className="hover:text-foreground"
+                  >
                     {item.name}
                   </Link>
                 )}
