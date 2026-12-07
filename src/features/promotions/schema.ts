@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { tiersSchema } from "./lib/tiered";
+import { tiersSchema } from "./lib/tier-schema";
 
 export const tierPromoSchema = z
   .object({

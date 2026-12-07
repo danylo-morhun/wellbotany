@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { parseTiers } from "@/features/promotions/lib/tier-schema";
 import {
   cartDiscount,
   isTierPromoLive,
   nextTier,
-  parseTiers,
   pickDiscount,
   tierDiscountPln,
 } from "@/features/promotions/lib/tiered";

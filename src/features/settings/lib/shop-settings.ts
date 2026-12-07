@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
-import { parseTiers, type TierPromo } from "@/features/promotions/lib/tiered";
+import { parseTiers } from "@/features/promotions/lib/tier-schema";
+import type { TierPromo } from "@/features/promotions/lib/tiered";
 import { ActionError } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_ORDERS_PAUSED_MESSAGE_PL } from "../schema";

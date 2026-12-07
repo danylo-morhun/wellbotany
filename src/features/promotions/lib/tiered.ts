@@ -1,15 +1,9 @@
-import { z } from "zod";
-
 // Cart-value discount („rabat progresywny”). The threshold counts the whole
 // cart; the discount only lines not already on sale (no kaskada rabatowa).
+// No zod here: the cart drawer imports this file into every page's client JS.
+// Parsing stored tiers lives in ./tier-schema.ts (server only).
 
-export const tierSchema = z.object({
-  minPln: z.number().int().min(100),
-  percent: z.number().int().min(1).max(50),
-});
-export const tiersSchema = z.array(tierSchema).max(3);
-
-export type Tier = z.infer<typeof tierSchema>;
+export type Tier = { minPln: number; percent: number };
 export type TierPromo = {
   name: string;
   tiers: Tier[];
@@ -17,12 +11,6 @@ export type TierPromo = {
   startsAt: string | null;
   endsAt: string | null;
 };
-
-/** Parses the stored JSON; anything malformed means no promotion. */
-export function parseTiers(raw: unknown): Tier[] {
-  const parsed = tiersSchema.safeParse(raw);
-  return parsed.success ? [...parsed.data].sort((a, b) => a.minPln - b.minPln) : [];
-}
 
 export function isTierPromoLive(promo: TierPromo | null, now = new Date()): promo is TierPromo {
   if (!promo || promo.tiers.length === 0) return false;
