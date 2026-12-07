@@ -100,7 +100,10 @@ export async function NavBar() {
                 alt="Well Botany"
                 width={177}
                 height={31}
-                priority
+                // Tiny and never the LCP. Low priority also stops React from adding a
+                // preload for it, which would compete with the LCP image
+                loading="eager"
+                fetchPriority="low"
                 className="h-6 w-auto min-[400px]:h-7 sm:h-8 dark:hidden"
               />
               <Image
@@ -108,7 +111,10 @@ export async function NavBar() {
                 alt="Well Botany"
                 width={177}
                 height={31}
-                priority
+                // Tiny and never the LCP. Low priority also stops React from adding a
+                // preload for it, which would compete with the LCP image
+                loading="eager"
+                fetchPriority="low"
                 className="hidden h-6 w-auto min-[400px]:h-7 sm:h-8 dark:block"
               />
             </Link>
