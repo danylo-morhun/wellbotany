@@ -39,8 +39,9 @@ export function BestsellerTabs({ tabs, lead = false }: Props) {
                 >
                   <ProductCard
                     product={p}
-                    // First visible row only: eager-load its images
-                    priority={tabIndex === 0 && i < (lead ? 4 : 2)}
+                    // First visible row only: eager-load its images. No preload: on
+                    // phones the row is below the hero, whose packshot is the LCP
+                    eager={tabIndex === 0 && i < (lead ? 4 : 2)}
                     headingLevel={3}
                   />
                 </div>
