@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SeeAllLink } from "./SectionHeading";
 
@@ -8,8 +8,9 @@ export type HomeTab = {
   id: string;
   label: string;
   /** Server-rendered. Only the active panel goes into the HTML; the rest wait in
-   * the RSC payload, so switching stays instant without tripling the page. */
-  panel: React.ReactNode;
+   * the RSC payload, so switching stays instant without tripling the page.
+   * Left out when `loadPanel` fetches it on first use instead. */
+  panel?: ReactNode;
   link?: { href: string; label: string };
 };
 
@@ -17,11 +18,36 @@ type Props = {
   tabs: HomeTab[];
   /** Accessible name of the tab list */
   label: string;
+  /** Server action that renders a tab's panel left out of the page */
+  loadPanel?: (id: string) => Promise<ReactNode>;
 };
 
 /** Pill tabs over server-rendered panels (WAI-ARIA tabs: arrows, Home/End, roving tabindex). */
-export function HomeTabs({ tabs, label }: Props) {
+export function HomeTabs({ tabs, label, loadPanel }: Props) {
   const [active, setActive] = useState(0);
+  const [loaded, setLoaded] = useState<Record<string, ReactNode>>({});
+  // Last panel shown: stays (dimmed) while the next one loads, so the page doesn't jump
+  const [lastShown, setLastShown] = useState<ReactNode>(tabs[0]?.panel ?? null);
+  const pending = useRef(new Set<string>());
+
+  const panelOf = (i: number) => tabs[i]?.panel ?? loaded[tabs[i]?.id ?? ""];
+
+  // Starts on hover/focus too, so the panel is usually there by the click
+  const prefetch = (i: number) => {
+    const tab = tabs[i];
+    if (!tab || !loadPanel || panelOf(i) !== undefined || pending.current.has(tab.id)) return;
+    pending.current.add(tab.id);
+    loadPanel(tab.id)
+      .then((node) => setLoaded((prev) => ({ ...prev, [tab.id]: node })))
+      .catch(() => pending.current.delete(tab.id));
+  };
+
+  const select = (i: number) => {
+    const current = panelOf(active);
+    if (current !== undefined) setLastShown(current);
+    setActive(i);
+    prefetch(i);
+  };
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
   const link = tabs[active]?.link;
@@ -44,7 +70,7 @@ export function HomeTabs({ tabs, label }: Props) {
               : null;
     if (next === null) return;
     e.preventDefault();
-    setActive(next);
+    select(next);
     tabRefs.current[next]?.focus();
   };
 
@@ -70,7 +96,9 @@ export function HomeTabs({ tabs, label }: Props) {
               aria-selected={i === active}
               aria-controls={i === active ? `${baseId}-panel-${i}` : undefined}
               tabIndex={i === active ? 0 : -1}
-              onClick={() => setActive(i)}
+              onClick={() => select(i)}
+              onPointerEnter={() => prefetch(i)}
+              onFocus={() => prefetch(i)}
               className={cn(
                 "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none",
                 i === active
@@ -94,8 +122,10 @@ export function HomeTabs({ tabs, label }: Props) {
           role="tabpanel"
           id={`${baseId}-panel-${active}`}
           aria-labelledby={`${baseId}-tab-${active}`}
+          aria-busy={panelOf(active) === undefined}
+          className={panelOf(active) === undefined ? "opacity-50" : undefined}
         >
-          {tabs[active].panel}
+          {panelOf(active) ?? lastShown}
         </div>
       )}
       {link && (
