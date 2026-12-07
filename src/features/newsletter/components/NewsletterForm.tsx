@@ -2,7 +2,7 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useId, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { subscribeToNewsletter } from "../actions";
 import { WELCOME_DISCOUNT_PERCENT } from "../lib/constants";

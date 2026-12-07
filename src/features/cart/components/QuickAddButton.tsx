@@ -3,9 +3,9 @@
 import { Check, ShoppingCart } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { trackItems } from "@/lib/analytics";
+import { toast } from "@/lib/toast";
 import { addToCart } from "../actions";
 
 type Props = {

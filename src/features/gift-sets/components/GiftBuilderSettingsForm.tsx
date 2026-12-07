@@ -4,7 +4,6 @@ import type { GiftBuilderPricingMode, GiftBuilderSettings } from "@prisma/client
 import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -13,6 +12,7 @@ import {
   Switch,
   TextInput,
 } from "@/features/products/components/editor/fields";
+import { toast } from "@/lib/toast";
 import { saveGiftBuilderSettings } from "../actions";
 import { DEFAULT_GIFT_BUILDER_POLICY } from "../lib/pricing";
 

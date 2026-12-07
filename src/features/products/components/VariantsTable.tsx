@@ -4,7 +4,6 @@ import type { ProductVariant } from "@prisma/client";
 import { AlertTriangle, MoreHorizontal, Plus } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,7 @@ import {
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { formatPrice } from "@/lib/format";
 import { discountPercent } from "@/lib/omnibus";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { deleteVariant, saveVariant } from "../actions";
 import { variantMargin } from "../lib/margin";

@@ -5,9 +5,9 @@ import { Check, Gift } from "lucide-react";
 import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { addCustomGiftSetToCart } from "../actions";
 import { allocateGiftBoxPrice, giftBuilderTargetTotalPln } from "../lib/pricing";
 

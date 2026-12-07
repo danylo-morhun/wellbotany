@@ -3,13 +3,13 @@
 import { Check, Minus, Plus, ShoppingCart, Truck } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { DiscountBadge } from "@/components/ui/discount-badge";
 import { useVariantSelection } from "@/features/catalog/components/VariantSelection";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { StockAlertForm } from "@/features/stock-alerts/components/StockAlertForm";
 import { trackItems } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { addToCart } from "../actions";
 
 export type Variant = {

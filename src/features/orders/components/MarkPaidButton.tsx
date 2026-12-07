@@ -2,9 +2,9 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { markOrderPaid } from "../actions";
 
 export function MarkPaidButton({ orderId }: { orderId: string }) {

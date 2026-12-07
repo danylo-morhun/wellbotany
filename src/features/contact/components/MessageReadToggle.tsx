@@ -4,8 +4,8 @@ import { Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useRef } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { setMessageRead } from "../actions";
 
 /** Marks an opened message as read once, and lets the admin flip it back to unread */

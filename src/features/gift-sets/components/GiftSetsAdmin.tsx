@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { PageHeader } from "@/app/admin/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +22,7 @@ import {
 import { ImageUrlInput } from "@/features/products/components/editor/ImageUrlInput";
 import { formatPrice } from "@/lib/format";
 import { slugify } from "@/lib/slugify";
+import { toast } from "@/lib/toast";
 import { deleteGiftSet, saveGiftSet } from "../actions";
 import { VariantSearchPicker } from "./VariantSearchPicker";
 

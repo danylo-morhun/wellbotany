@@ -3,10 +3,10 @@
 import type { OrderStatus } from "@prisma/client";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/features/products/components/editor/fields";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { updateOrderStatus } from "../actions";
 import {

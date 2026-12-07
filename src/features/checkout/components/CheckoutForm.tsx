@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { readFbc } from "@/components/MetaClickId";
 import { saleSubtotalPln } from "@/features/cart/lib/pricing";
 import { clearSavedCoupon, readSavedCoupon } from "@/features/cart/lib/saved-coupon";
@@ -12,6 +11,7 @@ import { cartDiscount, type TierPromo } from "@/features/promotions/lib/tiered";
 import { trackItems } from "@/lib/analytics";
 import { hasMarketingConsent } from "@/lib/consent";
 import type { PickupLocationKey } from "@/lib/pickup-locations";
+import { toast } from "@/lib/toast";
 import { placeOrder, verifyCoupon } from "../actions";
 import { clearDraft, readDraft, saveDraft } from "../lib/draft";
 import { defaultPaymentMethod, isPaymentMethodAvailable } from "../lib/payment";

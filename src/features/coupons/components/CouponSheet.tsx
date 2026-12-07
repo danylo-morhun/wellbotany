@@ -2,10 +2,10 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { inputClass as fieldInputClass } from "@/features/products/components/editor/fields";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { saveCoupon } from "../actions";
 

@@ -2,9 +2,9 @@
 
 import { Gift, MessageSquareText, Package, Trash2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
-import { toast } from "sonner";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { removeGiftSetFromCart } from "../actions";
 import { effectiveUnitPricePln } from "../lib/pricing";
 import type { CartItem } from "../lib/session";

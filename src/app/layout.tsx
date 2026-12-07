@@ -4,7 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { CookieBanner } from "@/components/CookieBanner";
 import { GoogleTag } from "@/components/GoogleTag";
 import { MetaClickId } from "@/components/MetaClickId";
-import { Toaster } from "@/components/ui/sonner";
+import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { COOKIE_CONSENT_BOOT_SCRIPT } from "@/lib/cookie-consent-script";
 import {
   buildOrganizationJsonLd,
@@ -110,7 +110,7 @@ export default function RootLayout({
           {/* Early in DOM order so keyboard users reach it first; it's fixed, so layout is unchanged */}
           <CookieBanner />
           {children}
-          <Toaster />
+          <LazyToaster />
         </ThemeProvider>
         <GoogleTag />
         <MetaClickId />

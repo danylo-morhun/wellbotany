@@ -3,9 +3,9 @@
 import type { OrderStatus } from "@prisma/client";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { updateOrderStatus } from "../actions";
 
 type Props = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useAction } from "next-safe-action/hooks";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { requestReviewForOrder } from "../actions";
 
 type Props = { orderId: string; requestedAt: Date | null };

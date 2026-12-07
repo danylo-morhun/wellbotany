@@ -2,8 +2,8 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { quickUpdateVariant } from "../actions";
 import { formatPlnInput, parsePlnInput } from "../lib/price-input";

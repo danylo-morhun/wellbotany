@@ -4,7 +4,6 @@ import type { BannerTextPosition, BannerTextTone, HomeBanner } from "@prisma/cli
 import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { PageHeader } from "@/app/admin/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +12,7 @@ import { RowActions } from "@/components/ui/row-actions";
 import { FormSheet } from "@/features/admin/components/FormSheet";
 import { Field, Segmented, Switch, TextInput } from "@/features/products/components/editor/fields";
 import { ImageUrlInput } from "@/features/products/components/editor/ImageUrlInput";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { deleteHomeBanner, saveHomeBanner } from "../actions";
 

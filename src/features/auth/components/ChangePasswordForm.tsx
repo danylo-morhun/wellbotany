@@ -2,9 +2,9 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useRef } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Section, TextInput } from "@/features/products/components/editor/fields";
+import { toast } from "@/lib/toast";
 import { changeAdminPassword } from "../password-actions";
 
 export function ChangePasswordForm() {

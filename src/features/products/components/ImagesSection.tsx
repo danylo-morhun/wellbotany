@@ -5,10 +5,10 @@ import { ArrowLeft, ArrowRight, Link2, Star, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { CloudinaryDropzone } from "@/components/ui/cloudinary-dropzone";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   addProductImage,

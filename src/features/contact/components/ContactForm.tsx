@@ -2,10 +2,10 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { PrivacyNote } from "@/components/PrivacyNote";
 import { FieldError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
+import { toast } from "@/lib/toast";
 import { sendContactMessage } from "../actions";
 
 export function ContactForm() {

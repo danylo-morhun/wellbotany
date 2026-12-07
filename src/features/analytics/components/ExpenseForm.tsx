@@ -4,8 +4,8 @@ import type { ExpenseCategory } from "@prisma/client";
 import { Trash2 } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useRef } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { addExpense, deleteExpense } from "../actions";
 import { EXPENSE_LABELS } from "../lib/expenses";
 

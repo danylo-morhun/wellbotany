@@ -3,7 +3,6 @@
 import { MoreHorizontal, Plus, TicketPercent } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { toast } from "sonner";
 import { EmptyState } from "@/app/admin/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { deleteCoupon, toggleCoupon } from "../actions";
 import { type CouponFormValues, CouponSheet } from "./CouponSheet";
 
