@@ -209,6 +209,8 @@ export function buildWebsiteJsonLd() {
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
     name: "Well Botany",
+    // Google's site name falls back to these, in order, before showing the bare domain
+    alternateName: ["WellBotany", "wellbotany.pl"],
     url: siteUrl,
     publisher: { "@id": organizationId(siteUrl) },
     potentialAction: {
