@@ -52,6 +52,15 @@ const nextConfig: NextConfig = {
     // proxy.ts: a proxy rewrite targets localhost while `next start -H
     // 127.0.0.1` serves 127.0.0.1, so Next proxies it out and returns 500.
     return {
+      // Same-origin product images (src/lib/image-loader.ts). On the VPS nginx
+      // serves /img/ from its own cache before Node sees it; this rewrite only
+      // covers dev, local builds and anything nginx misses.
+      afterFiles: [
+        {
+          source: "/img/:cloud/image/upload/:path*",
+          destination: "https://res.cloudinary.com/:cloud/image/upload/:path*",
+        },
+      ],
       beforeFiles: [
         {
           source: "/produkt/:slug",

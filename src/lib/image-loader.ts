@@ -12,7 +12,25 @@ const CLOUDINARY_UPLOAD = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/uploa
  */
 export default function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
   if (src.startsWith("/")) return localImageUrl(src, width);
-  return cloudinaryUrl(src, `f_auto,q_${quality ?? "auto"},c_limit,w_${width}`);
+  return sameOriginUrl(cloudinaryUrl(src, `f_auto,q_${quality ?? "auto"},c_limit,w_${width}`));
+}
+
+/** Path prefix that serves our Cloudinary uploads from the shop's own origin */
+export const IMAGE_PROXY_PREFIX = "/img";
+
+/**
+ * Our own uploads are served from /img/<cloud>/image/upload/... on the shop's
+ * domain: nginx on the VPS proxies and caches them (deploy/vps/nginx), with a
+ * next.config rewrite as fallback. The browser then reuses its connection to
+ * the shop instead of opening one to res.cloudinary.com, which on slow mobile
+ * networks costs ~0.5 s before the product photo (the LCP) can start.
+ * Fetch-delivery URLs stay on Cloudinary: their encoded source URL would not
+ * survive the proxy's path normalisation.
+ */
+function sameOriginUrl(url: string): string {
+  const prefix = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/`;
+  if (!CLOUD_NAME || !url.startsWith(prefix)) return url;
+  return `${IMAGE_PROXY_PREFIX}/${url.slice("https://res.cloudinary.com/".length)}`;
 }
 
 /** Widths of the pre-resized homepage packshots (scripts/images/home-variants.py) */
