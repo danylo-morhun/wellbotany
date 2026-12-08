@@ -8,6 +8,28 @@ beforeAll(async () => {
   ({ publicImageUrl, merchantImageUrl } = await import("@/lib/image-loader"));
 });
 
+describe("cloudinaryLoader", () => {
+  it("serves our own uploads from the shop's origin", async () => {
+    const { default: loader } = await import("@/lib/image-loader");
+    expect(
+      loader({
+        src: "https://res.cloudinary.com/demo/image/upload/v17/products/a.jpg",
+        width: 828,
+      }),
+    ).toBe("/img/demo/image/upload/f_auto,q_auto,c_limit,w_828/v17/products/a.jpg");
+  });
+
+  it("keeps fetch delivery and other clouds on Cloudinary", async () => {
+    const { default: loader } = await import("@/lib/image-loader");
+    expect(loader({ src: "https://example.com/a.jpg", width: 96 })).toBe(
+      "https://res.cloudinary.com/demo/image/fetch/f_auto,q_auto,c_limit,w_96/https%3A%2F%2Fexample.com%2Fa.jpg",
+    );
+    expect(
+      loader({ src: "https://res.cloudinary.com/other/image/upload/v1/a.jpg", width: 96 }),
+    ).toBe("https://res.cloudinary.com/other/image/upload/f_auto,q_auto,c_limit,w_96/v1/a.jpg");
+  });
+});
+
 describe("merchantImageUrl", () => {
   it("pads images under 500 px to a white square, limits the rest", () => {
     expect(
