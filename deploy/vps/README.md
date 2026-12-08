@@ -27,6 +27,7 @@ What runs on the production server, kept here so it can be rebuilt.
   `/etc/redis/conf.d-wellbotany.conf` (included from `redis.conf`), URL = `REDIS_URL`.
 - Kernel updates: unattended-upgrades reboots at 04:30 when needed (`52wellbotany-reboot`).
 - nginx: TLS + proxy, `/_next/static/` from disk, gzip + Brotli (`libnginx-mod-http-brotli-filter`, `conf.d/11-brotli.conf`), `admin.wellbotany.pl` vhost.
+- nginx: `/img/<cloud>/image/upload/` proxies and caches our Cloudinary uploads on disk (`/var/cache/nginx/wb-img`), so product photos come from the shop's origin. Files: `nginx/30-wellbotany-img.conf` → `conf.d/`, `nginx/wellbotany-img.conf` → `snippets/`, included in both shop server blocks. Check: `curl -sI https://wellbotany.pl/img/...` shows `X-Cache: HIT` on the second call.
 
 Deploys: `.github/workflows/deploy.yml` (nightly / by hand) or `scripts/deploy-prod.sh`.
 Rollback: `ssh wb-vps wb-deploy rollback`.
