@@ -172,7 +172,9 @@ function buildReturnPolicy() {
     returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
     merchantReturnDays: 14,
     returnMethod: "https://schema.org/ReturnByMail",
-    returnFees: "https://schema.org/ReturnShippingFees",
+    // The buyer pays the actual postage; ReturnShippingFees would need a fixed
+    // returnShippingFeesAmount, which we don't have.
+    returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
   };
 }
 
@@ -301,6 +303,15 @@ type JsonLdVariant = {
 };
 
 /**
+ * Google rejects SKUs with whitespace or over 50 characters (some imported
+ * SKUs are "BRAND-<product name>"); the variant id is what the Merchant feed
+ * uses as g:id, so it stands in for those.
+ */
+function merchantSku(v: JsonLdVariant): string {
+  return /^\S{1,50}$/.test(v.sku) ? v.sku : v.id;
+}
+
+/**
  * Product structured data. One variant → a Product with one Offer; several
  * (pack sizes) → a ProductGroup with a Product + Offer + GTIN per variant,
  * each pointing at its own `?wariant=` URL — Google's merchant listings
@@ -365,7 +376,9 @@ export function buildProductJsonLd(product: {
         v.optionValue && product.variants.length > 1
           ? `${product.name} – ${v.optionValue}`
           : product.name,
-      sku: v.sku,
+      sku: merchantSku(v),
+      ...(v.optionValue && product.variants.length > 1 && { size: v.optionValue }),
+      ...(description && { description }),
       ...(v.ean && { gtin: v.ean }),
       image:
         own.length > 0
