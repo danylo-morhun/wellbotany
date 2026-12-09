@@ -142,7 +142,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
   };
   const senderPoints =
     epakaCourierId && !order.epakaOrderId
-      ? await getEpakaSenderPoints(epakaCourierId, SENDER.city)
+      ? await getEpakaSenderPoints(epakaCourierId, SENDER.city, SENDER.street)
       : [];
 
   const timeline: { label: string; at: Date | null; done?: boolean }[] = [

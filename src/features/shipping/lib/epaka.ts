@@ -157,26 +157,43 @@ export async function getEpakaLabel(orderId: number): Promise<Buffer> {
 
 export type SenderPoint = { id: string; description: string };
 
-/** Points in `city` where the carrier accepts parcels from senders (public endpoint). */
+/**
+ * Points in `city` where the carrier accepts parcels from senders (public v2 endpoint;
+ * v1 ignores `couriers[]` since ~12.2026). Points on `street` come first, the rest by street.
+ */
 export async function getEpakaSenderPoints(
   courierId: number,
   city: string,
+  street?: string,
 ): Promise<SenderPoint[]> {
   const params = new URLSearchParams({
-    "couriers[]": String(courierId),
-    pointFunction: "sender",
+    courier: String(courierId),
+    function: "nadanie",
     query: city,
-    limit: "20",
   });
   try {
-    const res = await fetch(`${API}/v1/points?${params}`, {
+    const res = await fetch(`${API}/v2/points?${params}`, {
       headers: { Accept: "application/json", "Content-Type": "application/json" },
       signal: AbortSignal.timeout(8000),
       next: { revalidate: 86400 },
     });
     if (!res.ok) return [];
-    const data = (await res.json()) as { points?: { id: string; name: string }[] };
-    return (data.points ?? []).map((p) => ({ id: p.id, description: p.name }));
+    const data = (await res.json()) as { points?: EpakaV2Point[] };
+    const near = (p: EpakaV2Point) => (street && p.address?.street === street ? 0 : 1);
+    return (data.points ?? [])
+      .filter((p) => !p.address?.city || p.address.city === city)
+      .sort(
+        (a, b) =>
+          near(a) - near(b) ||
+          (a.address?.street ?? "").localeCompare(b.address?.street ?? "", "pl"),
+      )
+      .map((p) => {
+        const a = p.address ?? {};
+        const number = [a.buildingNumber, a.localeNumber].filter(Boolean).join("/");
+        const where = [a.street, number].filter(Boolean).join(" ");
+        const id = String(p.pointId);
+        return { id, description: [where, p.description, id].filter(Boolean).join(" — ") };
+      });
   } catch {
     return [];
   }
