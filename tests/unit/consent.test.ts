@@ -42,12 +42,20 @@ describe("needsConsentPrompt", () => {
     expect(needsConsentPrompt(null)).toBe(true);
   });
 
-  it("re-asks a v1 accept once the marketing category exists", async () => {
+  it("re-asks an analytics yes given to an older banner text", async () => {
     expect((await load(true)).needsConsentPrompt("accepted")).toBe(true);
-    expect((await load(false)).needsConsentPrompt("accepted")).toBe(false);
+    expect((await load(false)).needsConsentPrompt("accepted")).toBe(true);
+    expect(
+      (await load(false)).needsConsentPrompt('{"analytics":true,"marketing":false,"v":2,"id":"x"}'),
+    ).toBe(true);
   });
 
-  it("never re-asks a refusal or a v2 choice", async () => {
+  it("does not re-ask a current choice", async () => {
+    const { needsConsentPrompt } = await load(true);
+    expect(needsConsentPrompt('{"analytics":true,"marketing":true,"v":3,"id":"x"}')).toBe(false);
+  });
+
+  it("never re-asks a refusal", async () => {
     const { needsConsentPrompt } = await load(true);
     expect(needsConsentPrompt("rejected")).toBe(false);
     expect(needsConsentPrompt('{"analytics":false,"marketing":false,"v":2,"id":"x"}')).toBe(false);

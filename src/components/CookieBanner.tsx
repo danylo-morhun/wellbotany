@@ -40,14 +40,7 @@ export function CookieBanner() {
       setVisible(false);
       return;
     }
-    // A v1 "accepted" with no marketing category to ask about yet: same choice, new format
-    if (!MARKETING_ENABLED && readConsent()) {
-      saveConsent({ analytics: true, marketing: false }, { log: false });
-      setVisible(false);
-      return;
-    }
-    // Re-asked v1 "accepted" (analytics only) — keep that box ticked
-    setChoice(readConsent() ?? NONE);
+    // Re-asked after a banner text change: boxes start unticked again (Planet49, C-673/17)
   }, []);
 
   // "Ustawienia cookies" in the footer reopens the banner to change the choice
@@ -90,7 +83,7 @@ export function CookieBanner() {
     >
       <p className="text-sm">
         Cookie niezbędne (koszyk, logowanie) działają zawsze. Za Twoją zgodą użyjemy też cookies
-        analitycznych (Google Analytics)
+        analitycznych (Google Analytics i zapis, skąd do nas trafiłeś, przy zamówieniu)
         {MARKETING_ENABLED &&
           ` i marketingowych — do pomiaru i optymalizacji naszych reklam w ${MARKETING_TOOLS}`}
         . Zgodę zmienisz w każdej chwili w „Ustawieniach cookies” w stopce. Więcej w{" "}
@@ -117,7 +110,10 @@ export function CookieBanner() {
               onChange={(e) => setChoice((c) => ({ ...c, analytics: e.target.checked }))}
               className="mt-0.5 size-4 accent-primary"
             />
-            <span>Analityczne — Google Analytics: statystyki odwiedzin i zakupów</span>
+            <span>
+              Analityczne — Google Analytics: statystyki odwiedzin i zakupów; przy zamówieniu
+              zapisujemy, skąd do nas trafiłeś
+            </span>
           </label>
           {MARKETING_ENABLED && (
             <label htmlFor={marketingId} className="flex items-start gap-2">

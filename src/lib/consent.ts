@@ -8,8 +8,9 @@ import { MARKETING_ENABLED } from "./marketing-config";
 export const CONSENT_STORAGE_KEY = "cookie-consent";
 export const CONSENT_CHANGE_EVENT = "cookie-consent:change";
 export const OPEN_COOKIE_SETTINGS_EVENT = "cookie-consent:open";
-// Bump when the banner text changes in substance — logged with every choice
-export const CONSENT_VERSION = 2;
+// Bump when the banner text changes in substance — logged with every choice.
+// v3 (9.12.2026): analytics also covers the order's visit source (VisitSource.tsx)
+export const CONSENT_VERSION = 3;
 
 // The marketing category exists only once a Google Ads or Meta account is connected
 export { MARKETING_ENABLED };
@@ -53,18 +54,24 @@ export function readConsent(): Consent | null {
 }
 
 /**
- * True when the banner should ask: no choice yet, or a v1 "accepted" that
- * predates the marketing category (it covered analytics only). A v1
- * "rejected" refused everything, so it isn't asked again.
+ * True when the banner should ask: no choice yet, or an analytics "yes" given
+ * to an older banner text. A refusal of everything is never asked again.
  */
 export function needsConsentPrompt(raw: string | null = readRaw()): boolean {
   const stored = parseConsent(raw);
   if (!stored) return true;
-  return raw === LEGACY_ACCEPTED && MARKETING_ENABLED;
+  // An older analytics yes covered less (v1: no marketing, v2: no visit source)
+  return stored.analytics && stored.v < CONSENT_VERSION;
 }
 
 export function hasAnalyticsConsent() {
   return readConsent()?.analytics === true;
+}
+
+/** Analytics consent given to the v3+ banner, which names the visit source */
+export function hasVisitSourceConsent() {
+  const stored = parseConsent(readRaw());
+  return stored?.analytics === true && stored.v >= 3;
 }
 
 export function hasMarketingConsent() {
