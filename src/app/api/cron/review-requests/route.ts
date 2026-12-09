@@ -1,6 +1,7 @@
 // Daily (wb-review-requests.timer, 11:00): asks for a review once the parcel
 // has surely arrived, so the request doesn't depend on someone setting the
 // order to DELIVERED by hand. Polityka prywatności: one request after delivery.
+// Also clears order visit sources older than 14 months.
 import { NextResponse } from "next/server";
 import { requestOrderReview } from "@/features/reviews/lib/request";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,8 @@ const DAY = 86_400_000;
 const REVIEW_AFTER_DAYS = 7;
 // Older shipments are left alone — a request a month later would confuse
 const REVIEW_LOOKBACK_DAYS = 30;
+// ~14 months
+const SOURCE_KEEP_DAYS = 426;
 
 export async function GET(req: Request) {
   const header = req.headers.get("authorization") ?? "";
@@ -46,5 +49,19 @@ export async function GET(req: Request) {
     }
   }
 
-  return NextResponse.json({ ok: failed.length === 0, requested, failed });
+  // Visit source is kept 14 months, like Google Analytics (polityka prywatności)
+  const { count: sourcesCleared } = await prisma.order.updateMany({
+    where: { sourceCapturedAt: { lt: new Date(now - SOURCE_KEEP_DAYS * DAY) } },
+    data: {
+      sourceReferrer: null,
+      sourceUtmSource: null,
+      sourceUtmMedium: null,
+      sourceUtmCampaign: null,
+      sourceLanding: null,
+      sourceClickId: null,
+      sourceCapturedAt: null,
+    },
+  });
+
+  return NextResponse.json({ ok: failed.length === 0, requested, failed, sourcesCleared });
 }
