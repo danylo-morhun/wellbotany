@@ -2,8 +2,9 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
-import { GiftSetCard } from "@/features/gift-sets/components/GiftSetCard";
+import { GiftSetCard, type GiftSetListItem } from "@/features/gift-sets/components/GiftSetCard";
 import { GIFT_SET_ITEM_IMAGES, toGiftSetListItem } from "@/features/gift-sets/lib/homepage";
+import { getOwnGiftSets } from "@/features/gift-sets/lib/own-sets";
 import { prisma } from "@/lib/prisma";
 import { pageSeo } from "@/lib/seo";
 
@@ -13,19 +14,23 @@ export const metadata: Metadata = {
 };
 
 export default async function GiftSetsPage() {
-  const giftSets = await prisma.giftSet.findMany({
-    where: { status: "ACTIVE" },
-    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-    select: {
-      slug: true,
-      namePl: true,
-      imageUrl: true,
-      pricePln: true,
-      comparePricePln: true,
-      lowestPrice30dPln: true,
-      ...GIFT_SET_ITEM_IMAGES,
-    },
-  });
+  const [own, curated] = await Promise.all([
+    getOwnGiftSets(),
+    prisma.giftSet.findMany({
+      where: { status: "ACTIVE" },
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      select: {
+        slug: true,
+        namePl: true,
+        imageUrl: true,
+        pricePln: true,
+        comparePricePln: true,
+        lowestPrice30dPln: true,
+        ...GIFT_SET_ITEM_IMAGES,
+      },
+    }),
+  ]);
+  const giftSets: GiftSetListItem[] = [...own, ...curated.map(toGiftSetListItem)];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -66,7 +71,7 @@ export default async function GiftSetsPage() {
       {giftSets.length > 0 ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {giftSets.map((gs) => (
-            <GiftSetCard key={gs.slug} giftSet={toGiftSetListItem(gs)} />
+            <GiftSetCard key={gs.href ?? gs.slug} giftSet={gs} />
           ))}
         </div>
       ) : (
