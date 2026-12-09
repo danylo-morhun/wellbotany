@@ -350,9 +350,11 @@ export const placeOrder = actionClient
         sendOrderConfirmationEmail(order.orderNumber).catch((err) => {
           console.error(`[email] confirmation failed for ${order.orderNumber}:`, err);
         }),
-        sendShopOrderNotification(order.orderNumber).catch((err) => {
-          console.error(`[email] shop notification failed for ${order.orderNumber}:`, err);
-        }),
+        // Online payments: the shop hears about the order once P24 confirms it (api/p24/notify)
+        isOfflinePayment(input.paymentMethod) &&
+          sendShopOrderNotification(order.orderNumber).catch((err) => {
+            console.error(`[email] shop notification failed for ${order.orderNumber}:`, err);
+          }),
         // Placed order = conversion, also for bank transfer (same moment as GA4 purchase)
         input.marketingConsent &&
           sendMetaPurchase({
