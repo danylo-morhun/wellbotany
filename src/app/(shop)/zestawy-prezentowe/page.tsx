@@ -2,9 +2,14 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
+import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { GiftSetCard, type GiftSetListItem } from "@/features/gift-sets/components/GiftSetCard";
 import { GIFT_SET_ITEM_IMAGES, toGiftSetListItem } from "@/features/gift-sets/lib/homepage";
-import { getOwnGiftSets } from "@/features/gift-sets/lib/own-sets";
+import {
+  GIFT_CATEGORY_SLUG,
+  getOwnGiftSets,
+  getSmallGifts,
+} from "@/features/gift-sets/lib/own-sets";
 import { prisma } from "@/lib/prisma";
 import { pageSeo } from "@/lib/seo";
 
@@ -13,8 +18,13 @@ export const metadata: Metadata = {
   ...pageSeo("/zestawy-prezentowe"),
 };
 
+const GRID = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4";
+
+// Product edits revalidate this path; the hour bounds stock drift from orders
+export const revalidate = 3600;
+
 export default async function GiftSetsPage() {
-  const [own, curated] = await Promise.all([
+  const [own, curated, smallGifts] = await Promise.all([
     getOwnGiftSets(),
     prisma.giftSet.findMany({
       where: { status: "ACTIVE" },
@@ -29,8 +39,9 @@ export default async function GiftSetsPage() {
         ...GIFT_SET_ITEM_IMAGES,
       },
     }),
+    getSmallGifts(),
   ]);
-  const giftSets: GiftSetListItem[] = [...own, ...curated.map(toGiftSetListItem)];
+  const curatedSets: GiftSetListItem[] = curated.map(toGiftSetListItem);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -68,13 +79,57 @@ export default async function GiftSetsPage() {
         </span>
       </Link>
 
-      {giftSets.length > 0 ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {giftSets.map((gs) => (
+      {own.length > 0 && (
+        <div className={GRID}>
+          {own.map((gs) => (
             <GiftSetCard key={gs.href ?? gs.slug} giftSet={gs} />
           ))}
         </div>
-      ) : (
+      )}
+
+      {smallGifts.length > 0 && (
+        <section aria-labelledby="small-gifts-h" className="mt-14 space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <div>
+              <h2 id="small-gifts-h" className="text-2xl font-bold tracking-tight">
+                Drobne upominki
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Czekolady i inne drobiazgi: dorzuć do zestawu albo podaruj osobno.
+              </p>
+            </div>
+            <Link
+              href={`/kategoria/${GIFT_CATEGORY_SLUG}`}
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+            >
+              Wszystkie prezenty świąteczne
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:gap-5">
+            {smallGifts.map((p) => (
+              <div key={p.id} className="contents">
+                <ProductCard product={p} headingLevel={3} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {curatedSets.length > 0 && (
+        <section aria-labelledby="more-sets-h" className="mt-14 space-y-4">
+          <h2 id="more-sets-h" className="text-2xl font-bold tracking-tight">
+            Więcej zestawów
+          </h2>
+          <div className={GRID}>
+            {curatedSets.map((gs) => (
+              <GiftSetCard key={gs.slug} giftSet={gs} headingLevel={3} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {own.length + curatedSets.length + smallGifts.length === 0 && (
         <p className="py-12 text-center text-sm text-muted-foreground">
           Brak gotowych zestawów — złóż własny powyżej.
         </p>

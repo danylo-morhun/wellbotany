@@ -1,3 +1,4 @@
+import { PRODUCT_LIST_SELECT, type ProductListItem } from "@/features/catalog/actions";
 import type { GiftSetListItem } from "@/features/gift-sets/components/GiftSetCard";
 import { prisma } from "@/lib/prisma";
 
@@ -52,5 +53,25 @@ export async function getOwnGiftSets(take?: number): Promise<GiftSetListItem[]> 
         priceFrom: true,
       },
     ];
+  });
+}
+
+/** Catalog category that holds the shop's own sets and single Christmas gifts. */
+export const GIFT_CATEGORY_SLUG = "prezenty-swiateczne";
+
+/**
+ * Single gifts (chocolates and the like) from the gift category: every active product
+ * there except the own sets, which the gift page already lists as sets.
+ */
+export async function getSmallGifts(take = 8): Promise<ProductListItem[]> {
+  return prisma.product.findMany({
+    where: {
+      status: "ACTIVE",
+      categoryLinks: { some: { category: { slug: GIFT_CATEGORY_SLUG } } },
+      NOT: { variants: { some: { sku: { startsWith: OWN_SET_SKU_PREFIX } } } },
+    },
+    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+    take,
+    select: PRODUCT_LIST_SELECT,
   });
 }
