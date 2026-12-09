@@ -5,55 +5,18 @@
 //   GOOGLE_SERVICE_ACCOUNT_KEY   base64 of the service-account JSON key
 //   MERCHANT_ACCOUNT_ID          e.g. 5837849185
 //   MERCHANT_SUPPLEMENTAL_SOURCE data source id of the supplemental API source
-import crypto from "node:crypto";
 import type { Prisma } from "@prisma/client";
+import { GOOGLE_SCOPES, googleAccessToken, serviceAccount } from "@/lib/google/token";
 import { isBannedByGoogle } from "@/lib/google-policy";
 import { googlePrices } from "@/lib/omnibus";
 import { prisma } from "@/lib/prisma";
 
-type ServiceAccount = { client_email: string; private_key: string; token_uri: string };
-
-const SCOPE = "https://www.googleapis.com/auth/content";
-let cachedToken: { value: string; expiresAt: number } | null = null;
-
 function config() {
-  const key = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
+  const sa = serviceAccount();
   const account = process.env.MERCHANT_ACCOUNT_ID;
   const source = process.env.MERCHANT_SUPPLEMENTAL_SOURCE;
-  if (!key || !account || !source) return null;
-  return {
-    sa: JSON.parse(Buffer.from(key, "base64").toString("utf8")) as ServiceAccount,
-    account,
-    dataSource: `accounts/${account}/dataSources/${source}`,
-  };
-}
-
-async function accessToken(sa: ServiceAccount): Promise<string> {
-  if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
-  const b64 = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const now = Math.floor(Date.now() / 1000);
-  const unsigned = `${b64({ alg: "RS256", typ: "JWT" })}.${b64({
-    iss: sa.client_email,
-    scope: SCOPE,
-    aud: sa.token_uri,
-    iat: now,
-    exp: now + 3600,
-  })}`;
-  const signature = crypto
-    .sign("RSA-SHA256", Buffer.from(unsigned), sa.private_key)
-    .toString("base64url");
-  const res = await fetch(sa.token_uri, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${unsigned}.${signature}`,
-  });
-  const body = (await res.json()) as { access_token?: string; expires_in?: number };
-  if (!body.access_token) throw new Error(`Merchant token error: ${res.status}`);
-  cachedToken = {
-    value: body.access_token,
-    expiresAt: Date.now() + (body.expires_in ?? 3600) * 1000,
-  };
-  return body.access_token;
+  if (!sa || !account || !source) return null;
+  return { sa, account, dataSource: `accounts/${account}/dataSources/${source}` };
 }
 
 export type MerchantOffer = {
@@ -77,7 +40,7 @@ export type PushResult = { pushed: number; notInFeed: number; failed: number };
 export async function pushOffersToMerchant(offers: MerchantOffer[]): Promise<PushResult> {
   const cfg = config();
   if (!cfg || offers.length === 0) return { pushed: 0, notInFeed: 0, failed: 0 };
-  const token = await accessToken(cfg.sa);
+  const token = await googleAccessToken(cfg.sa, GOOGLE_SCOPES.merchant);
   const url = `https://merchantapi.googleapis.com/products/v1/accounts/${cfg.account}/productInputs:insert?dataSource=${encodeURIComponent(cfg.dataSource)}`;
   let failed = 0;
   let notInFeed = 0;
