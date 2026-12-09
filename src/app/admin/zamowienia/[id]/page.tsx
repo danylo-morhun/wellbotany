@@ -7,6 +7,7 @@ import { CopyButton, CopyField } from "@/app/admin/components/CopyButton";
 import { formatDateTime, OrderStatusBadge, PageHeader, Panel } from "@/app/admin/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { orderSource, sourceLabel } from "@/features/analytics/lib/visit-source";
 import { PAYMENT_LABELS } from "@/features/checkout/lib/payment";
 import { CARRIERS, isPointService, shippingLabel } from "@/features/checkout/lib/shipping";
 import { MarkPaidButton } from "@/features/orders/components/MarkPaidButton";
@@ -490,6 +491,28 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             {order.paymentRef && (
               <p className="mt-2 text-xs text-muted-foreground">
                 Transakcja P24: {order.paymentRef}
+              </p>
+            )}
+          </Panel>
+
+          <Panel title="Źródło wizyty">
+            <p className="text-sm">{sourceLabel(orderSource(order))}</p>
+            {order.sourceLanding && (
+              <p
+                className="mt-1 truncate text-xs text-muted-foreground"
+                title={order.sourceLanding}
+              >
+                Wejście: {order.sourceLanding}
+              </p>
+            )}
+            {order.sourceUtmCampaign && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Kampania: {order.sourceUtmCampaign}
+              </p>
+            )}
+            {!order.sourceCapturedAt && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Brak zgody na cookies analityczne albo zamówienie sprzed 9.12.2026.
               </p>
             )}
           </Panel>
