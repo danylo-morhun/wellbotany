@@ -12,7 +12,11 @@ export type GiftSetListItem = {
   pricePln: number;
   comparePricePln: number | null;
   lowestPrice30dPln: number | null;
-  itemCount: number;
+  itemCount: number | null;
+  /** Defaults to the GiftSet page; the shop's own sets are products */
+  href?: string;
+  /** Price is the cheapest packaging option ("od 45 zł") */
+  priceFrom?: boolean;
   /** Packshots of the first items — shown together when the set has no photo of its own */
   itemImages?: string[];
 };
@@ -31,7 +35,7 @@ export function GiftSetCard({ giftSet, headingLevel = 2 }: Props) {
 
   return (
     <Link
-      href={`/zestawy-prezentowe/${giftSet.slug}`}
+      href={giftSet.href ?? `/zestawy-prezentowe/${giftSet.slug}`}
       className="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-card transition-[box-shadow,transform] spring hover:-translate-y-0.5 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-square overflow-hidden bg-card">
@@ -77,12 +81,17 @@ export function GiftSetCard({ giftSet, headingLevel = 2 }: Props) {
         <Heading className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
           {giftSet.namePl}
         </Heading>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {giftSet.itemCount} {pluralPl(giftSet.itemCount, "produkt", "produkty", "produktów")}
-        </p>
+        {giftSet.itemCount != null && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {giftSet.itemCount} {pluralPl(giftSet.itemCount, "produkt", "produkty", "produktów")}
+          </p>
+        )}
 
         <div className="mt-3 flex items-baseline gap-2">
           <span className="text-base font-bold text-foreground">
+            {giftSet.priceFrom && (
+              <span className="text-sm font-normal text-muted-foreground">od </span>
+            )}
             {formatPrice(giftSet.pricePln)}
           </span>
           {struckPrice != null && (
