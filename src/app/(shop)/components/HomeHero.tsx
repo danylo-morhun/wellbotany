@@ -199,7 +199,7 @@ export function HomeHero({ productCount, hasDeals, campaign, cartDiscount }: Pro
     <HeroCopy
       poster={HERO.poster}
       lead={shown >= 100 ? `${HERO.lead} Ponad ${shown} produktów z pełnym składem.` : HERO.lead}
-      primary={{ href: "/zestawy-prezentowe", label: "Zestawy prezentowe" }}
+      primary={{ href: "/kategoria/prezenty-swiateczne", label: "Pomysły na prezent" }}
       secondary={
         hasDeals
           ? { href: "#teraz-taniej", label: "Teraz taniej" }

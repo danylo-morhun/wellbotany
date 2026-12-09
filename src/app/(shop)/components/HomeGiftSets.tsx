@@ -80,10 +80,10 @@ export function HomeGiftSets({ giftSets, builderActive }: Props) {
             </Link>
           )}
           <Link
-            href="/zestawy-prezentowe"
+            href="/kategoria/prezenty-swiateczne"
             className="group inline-flex min-h-11 items-center gap-1 font-bold text-matcha-forest underline-offset-4 hover:underline"
           >
-            Wszystkie zestawy
+            Wszystkie prezenty
             <ArrowRight
               className="size-4 transition-transform spring-snappy group-hover:translate-x-0.5 motion-reduce:transition-none"
               aria-hidden

@@ -37,7 +37,7 @@ export function HomeEntryTiles({ supplementsCount, foodCount, giftFromPln }: Pro
       tone: "bg-card shadow-card",
     },
     {
-      href: "/zestawy-prezentowe",
+      href: "/kategoria/prezenty-swiateczne",
       title: "Na prezent",
       note: giftFromPln ? `zestawy od ${formatPriceCompact(giftFromPln)}` : "złóż własny zestaw",
       img: { src: "/images/home/santini-serce-mleczna.webp", width: 421, height: 400 },
