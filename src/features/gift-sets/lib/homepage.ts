@@ -68,3 +68,25 @@ export const getHomeGiftSets = unstable_cache(
   ["home-gift-sets-v4"],
   { tags: [GIFT_SETS_TAG, "products"] },
 );
+
+/** What the gift category page says about the gift-set page: how many ready sets
+ * there are, from what price, and whether the builder is on. */
+export const getGiftHubTeaser = unstable_cache(
+  async (): Promise<{ setCount: number; fromPln: number | null; builderActive: boolean }> => {
+    const [agg, settings] = await Promise.all([
+      prisma.giftSet.aggregate({
+        where: { status: "ACTIVE" },
+        _count: true,
+        _min: { pricePln: true },
+      }),
+      prisma.giftBuilderSettings.findUnique({ where: { id: 1 }, select: { isActive: true } }),
+    ]);
+    return {
+      setCount: agg._count,
+      fromPln: agg._min.pricePln,
+      builderActive: (settings ?? DEFAULT_GIFT_BUILDER_POLICY).isActive,
+    };
+  },
+  ["gift-hub-teaser-v1"],
+  { tags: [GIFT_SETS_TAG] },
+);
