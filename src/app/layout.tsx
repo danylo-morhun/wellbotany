@@ -5,6 +5,7 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { GoogleTag } from "@/components/GoogleTag";
 import { MetaClickId } from "@/components/MetaClickId";
 import { LazyToaster } from "@/components/ui/lazy-toaster";
+import { VisitSource } from "@/components/VisitSource";
 import { COOKIE_CONSENT_BOOT_SCRIPT } from "@/lib/cookie-consent-script";
 import {
   buildOrganizationJsonLd,
@@ -114,6 +115,7 @@ export default function RootLayout({
         </ThemeProvider>
         <GoogleTag />
         <MetaClickId />
+        <VisitSource />
       </body>
     </html>
   );

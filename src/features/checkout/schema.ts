@@ -34,6 +34,16 @@ export const checkoutSchema = z
     couponCode: z.string().optional(),
     marketingConsent: z.boolean().default(false),
     fbc: z.string().max(500).optional(),
+    visitSource: z
+      .object({
+        referrer: z.string().max(120).nullable(),
+        utmSource: z.string().max(120).nullable(),
+        utmMedium: z.string().max(120).nullable(),
+        utmCampaign: z.string().max(120).nullable(),
+        landing: z.string().max(300),
+        clickId: z.enum(["gclid", "fbclid", "srsltid"]).nullable(),
+      })
+      .optional(),
     acceptedTerms: z.boolean().refine((v) => v, { message: "Wymagana akceptacja regulaminu" }),
   })
   .superRefine((data, ctx) => {
