@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readFbc } from "@/components/MetaClickId";
+import { readVisitSource } from "@/components/VisitSource";
 import { saleSubtotalPln } from "@/features/cart/lib/pricing";
 import { clearSavedCoupon, readSavedCoupon } from "@/features/cart/lib/saved-coupon";
 import type { CartItem } from "@/features/cart/lib/session";
@@ -292,6 +293,8 @@ export function CheckoutForm({
       acceptedTerms: formData.acceptedTerms,
       // Cookie banner choice: the server sends the Meta purchase event only with it
       ...(hasMarketingConsent() && { marketingConsent: true, fbc: readFbc() }),
+      // Only with analytics consent (readVisitSource checks it)
+      visitSource: readVisitSource(),
     });
   }
 

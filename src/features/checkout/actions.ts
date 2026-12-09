@@ -300,6 +300,15 @@ export const placeOrder = actionClient
           couponCode: couponCode ?? null,
           promotionName: promotionName ?? null,
           marketingConsent: input.marketingConsent,
+          ...(input.visitSource && {
+            sourceReferrer: input.visitSource.referrer,
+            sourceUtmSource: input.visitSource.utmSource,
+            sourceUtmMedium: input.visitSource.utmMedium,
+            sourceUtmCampaign: input.visitSource.utmCampaign,
+            sourceLanding: input.visitSource.landing,
+            sourceClickId: input.visitSource.clickId,
+            sourceCapturedAt: new Date(),
+          }),
           items: {
             create: cart.items.map((item) => {
               const unitPricePln = checkoutItemUnitPricePln(item);
