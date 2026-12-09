@@ -40,6 +40,10 @@ export const metadata: Metadata = {
 // Banners open/close on their dates without an admin edit
 export const revalidate = 3600;
 
+// Gifts move back down among the other blocks after Christmas Eve; until then the
+// banner slider replaces the hero
+const GIFTS_ON_TOP_UNTIL = new Date("2026-12-25T00:00:00+01:00");
+
 const maxDate = (a: Date, b: Date) => (a > b ? a : b);
 
 export default async function HomePage() {
@@ -92,6 +96,14 @@ export default async function HomePage() {
     );
   };
 
+  const giftsBlock = (giftSets.length > 0 || builderActive) && (
+    <FadeInView key="gifts">
+      <HomeGiftSets giftSets={giftSets} builderActive={builderActive} />
+    </FadeInView>
+  );
+  // Before Christmas the gift sets open the page, right under the three doors
+  const giftsOnTop = new Date() < GIFTS_ON_TOP_UNTIL;
+
   // Bestsellers, then the ways in (categories, ingredients), then the niche
   // shelves, mixed with guides so product rows do not stack. Bands alternate
   // mint/plain (DESIGN.md §5)
@@ -104,11 +116,7 @@ export default async function HomePage() {
       <IngredientTiles tiles={ingredientTiles} />
       <BrandStrip brands={brands} />
     </FadeInView>,
-    (giftSets.length > 0 || builderActive) && (
-      <FadeInView key="gifts">
-        <HomeGiftSets giftSets={giftSets} builderActive={builderActive} />
-      </FadeInView>
-    ),
+    !giftsOnTop && giftsBlock,
     picks.length > 0 && (
       <FadeInView key="picks">
         <HerbalistPicks picks={picks} />
@@ -129,14 +137,30 @@ export default async function HomePage() {
   ].filter(Boolean);
 
   // Hero, three doors, campaigns, then the deals (deals first on phones): the first screen sells
+  // Before Christmas the banner slider (the gift banner first) opens the page instead
+  // of the hero; the hero's H1 stays for search engines and screen readers
+  const sliderOnTop = giftsOnTop && banners.length > 0;
+  const slider = (
+    <section aria-label="Kampanie" className="overflow-hidden rounded-[1.75rem]">
+      <HeroSlider banners={banners} />
+    </section>
+  );
+
   return (
     <>
-      <HomeHero
-        productCount={productCount}
-        hasDeals={!campaign && deals.length > 0}
-        campaign={campaign}
-        cartDiscount={cartDiscount}
-      />
+      {sliderOnTop ? (
+        <>
+          <h1 className="sr-only">Suplementy diety, zioła i zdrowa żywność</h1>
+          <HomeBand className="pt-4 md:pt-6">{slider}</HomeBand>
+        </>
+      ) : (
+        <HomeHero
+          productCount={productCount}
+          hasDeals={!campaign && deals.length > 0}
+          campaign={campaign}
+          cartDiscount={cartDiscount}
+        />
+      )}
       <HomeBand className="pt-5 md:pt-8">
         <HomeEntryTiles
           supplementsCount={productCount - foodCount}
@@ -144,15 +168,12 @@ export default async function HomePage() {
           giftFromPln={giftFromPln}
         />
       </HomeBand>
+      {giftsOnTop && giftsBlock && <HomeBand className="pt-8 md:pt-12">{giftsBlock}</HomeBand>}
       {/* Phones: products before the banner slider, which repeats the hero */}
       <div className="flex flex-col">
-        {banners.length > 0 && (
+        {banners.length > 0 && !sliderOnTop && (
           <div className="max-md:order-2">
-            <HomeBand className="pt-8">
-              <section aria-label="Kampanie" className="overflow-hidden rounded-[1.75rem]">
-                <HeroSlider banners={banners} />
-              </section>
-            </HomeBand>
+            <HomeBand className="pt-8">{slider}</HomeBand>
           </div>
         )}
         <div className="max-md:order-1">
