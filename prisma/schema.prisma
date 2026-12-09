@@ -830,6 +830,16 @@ model Order {
   // event is sent only when true
   marketingConsent Boolean @default(false)
 
+  // Where the buyer came from (first page of the visit), only with analytics
+  // consent; cleared after 14 months (cron/review-requests). See lib/visit-source
+  sourceReferrer    String? // referring host, e.g. "chatgpt.com"; null = direct
+  sourceUtmSource   String?
+  sourceUtmMedium   String?
+  sourceUtmCampaign String?
+  sourceLanding     String? // first path on the site, e.g. "/produkt/burak-…"
+  sourceClickId     String? // which click id the landing URL had: gclid | fbclid | srsltid
+  sourceCapturedAt  DateTime?
+
   // Notes
   noteCustomer String? @db.Text
   noteAdmin    String? @db.Text
