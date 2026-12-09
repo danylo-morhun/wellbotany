@@ -7,7 +7,8 @@ import { pageSeo } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Kontakt",
   ...pageSeo("/kontakt"),
-  description: "Telefon, e-mail i godziny obsługi sklepu Well Botany.",
+  description:
+    "Kontakt ze sklepem Well Botany: telefon, e-mail i formularz kontaktowy. Obsługa pon–pt 9:00–18:00, sob 9:00–14:00 – zamówienia, wysyłka, zwroty.",
 };
 
 export default function KontaktPage() {

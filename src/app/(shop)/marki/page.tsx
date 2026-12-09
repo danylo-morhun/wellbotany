@@ -8,7 +8,7 @@ export const metadata = {
   title: "Marki",
   ...pageSeo("/marki"),
   description:
-    "Suplementy, witaminy i zdrowa żywność według marek: Yango, Kenay, Formeds, Singularis i inne.",
+    "Suplementy, witaminy, zdrowa żywność i kosmetyki według marek: Yango, Kenay, Formeds, Singularis, Aliness, BICAPS i inne. Pełna lista producentów.",
 };
 
 export default async function MarkiPage() {
