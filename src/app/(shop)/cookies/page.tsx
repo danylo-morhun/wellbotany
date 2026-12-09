@@ -29,7 +29,7 @@ const cookieTypes = [
   {
     name: "Analityczne (tylko za zgodą)",
     purpose:
-      "Google Analytics 4 (Google Ireland Ltd.): statystyki odwiedzin i zakupów, pliki _ga i _ga_*. Bez zgody nie są zapisywane.",
+      "Google Analytics 4 (Google Ireland Ltd.): statystyki odwiedzin i zakupów, pliki _ga i _ga_*. Do tego wpis wb_visit_source w pamięci karty przeglądarki (sessionStorage): skąd trafiłeś do Sklepu, przekazywany z zamówieniem; znika po zamknięciu karty. Bez zgody nic z tego nie jest zapisywane.",
     duration: "Do 2 lat",
   },
   ...(GOOGLE_ADS_ENABLED

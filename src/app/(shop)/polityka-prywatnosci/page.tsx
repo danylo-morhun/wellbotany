@@ -97,10 +97,10 @@ const purposes = [
     : []),
   {
     title: "Statystyki korzystania ze Sklepu",
-    goal: "analiza ruchu i zakupów w Sklepie za pomocą Google Analytics (identyfikatory pseudonimowe, bez celów reklamowych)",
+    goal: "analiza ruchu i zakupów w Sklepie za pomocą Google Analytics (identyfikatory pseudonimowe, bez celów reklamowych) oraz zapisanie przy zamówieniu, skąd trafiłeś do Sklepu: adres strony, z której przyszedłeś (np. google.com), parametry kampanii (utm) i pierwsza odwiedzona strona Sklepu",
     basis: ["Twoja zgoda wyrażona w banerze cookies (art. 6 ust. 1 lit. a RODO)"],
     duration:
-      "do wycofania zgody (przycisk „Ustawienia cookies” w stopce), nie dłużej niż 14 miesięcy w Google Analytics.",
+      "do wycofania zgody (przycisk „Ustawienia cookies” w stopce), nie dłużej niż 14 miesięcy w Google Analytics; informację o źródle wizyty przy zamówieniu usuwamy po 14 miesiącach.",
     consequence: "brak — sklep działa w pełni bez tej zgody",
   },
   ...(MARKETING_ENABLED
