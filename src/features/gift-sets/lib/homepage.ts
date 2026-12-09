@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import type { GiftSetListItem } from "@/features/gift-sets/components/GiftSetCard";
+import { getOwnGiftSets } from "@/features/gift-sets/lib/own-sets";
 import { DEFAULT_GIFT_BUILDER_POLICY } from "@/features/gift-sets/lib/pricing";
 import { prisma } from "@/lib/prisma";
 
@@ -40,7 +41,8 @@ const HOME_GIFT_SETS_LIMIT = 4;
 
 export const getHomeGiftSets = unstable_cache(
   async (): Promise<{ giftSets: GiftSetListItem[]; builderActive: boolean }> => {
-    const [sets, settings] = await Promise.all([
+    const [own, sets, settings] = await Promise.all([
+      getOwnGiftSets(HOME_GIFT_SETS_LIMIT),
       prisma.giftSet.findMany({
         where: { status: "ACTIVE" },
         orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
@@ -58,10 +60,11 @@ export const getHomeGiftSets = unstable_cache(
       prisma.giftBuilderSettings.findUnique({ where: { id: 1 }, select: { isActive: true } }),
     ]);
     return {
-      giftSets: sets.map(toGiftSetListItem),
+      // The shop's own sets first, GiftSet rows fill the rest of the row
+      giftSets: [...own, ...sets.map(toGiftSetListItem)].slice(0, HOME_GIFT_SETS_LIMIT),
       builderActive: (settings ?? DEFAULT_GIFT_BUILDER_POLICY).isActive,
     };
   },
-  ["home-gift-sets-v3"],
-  { tags: [GIFT_SETS_TAG] },
+  ["home-gift-sets-v4"],
+  { tags: [GIFT_SETS_TAG, "products"] },
 );
