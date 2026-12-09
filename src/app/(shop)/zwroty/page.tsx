@@ -10,7 +10,8 @@ export const dynamic = "force-static";
 export const metadata: Metadata = {
   title: "Zwroty i reklamacje",
   ...pageSeo("/zwroty"),
-  description: "Informacje o prawie odstąpienia od umowy, zwrotach i reklamacjach.",
+  description:
+    "Zwroty i reklamacje w Well Botany: 14 dni na odstąpienie od umowy bez podania przyczyny, jak odesłać produkt, zwrot pieniędzy i składanie reklamacji.",
 };
 
 export default function ZwrotyPage() {

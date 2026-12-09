@@ -11,7 +11,7 @@ export const metadata = {
   title: "Kategorie",
   ...pageSeo("/kategorie"),
   description:
-    "Suplementy, witaminy i zdrowa żywność według kategorii i potrzeb: odporność, sen, stawy, trawienie.",
+    "Suplementy, witaminy, zdrowa żywność i kosmetyki według kategorii i potrzeb: odporność, sen, stawy, trawienie, skóra i inne. Wszystkie działy sklepu.",
 };
 
 export default async function KategoriePage() {
