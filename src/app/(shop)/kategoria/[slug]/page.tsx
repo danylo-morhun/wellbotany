@@ -8,6 +8,9 @@ import { FilterDrawerButtonData } from "@/features/catalog/components/FilterDraw
 import { FilterSidebarData } from "@/features/catalog/components/FilterSidebarData";
 import { ProductGridSkeleton } from "@/features/catalog/components/ProductGridSkeleton";
 import { MIN_LISTED_PRODUCTS } from "@/features/catalog/lib/nav";
+import { GiftHubBand, GiftHubPills } from "@/features/gift-sets/components/GiftHubLinks";
+import { getGiftHubTeaser } from "@/features/gift-sets/lib/homepage";
+import { GIFT_CATEGORY_SLUG } from "@/features/gift-sets/lib/own-sets";
 import { pluralizeProducts } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/lib/sanitize";
@@ -85,6 +88,9 @@ export default async function KategoriaSlugPage({ params, searchParams }: Props)
     (c) => (countBySlug.get(c.slug) ?? 0) >= MIN_LISTED_PRODUCTS,
   );
 
+  // The gift category points on to the ready sets and the builder
+  const giftHub = category.slug === GIFT_CATEGORY_SLUG ? await getGiftHubTeaser() : null;
+
   const breadcrumbs = [
     { name: "Strona główna", href: "/" },
     { name: "Katalog", href: "/katalog" },
@@ -109,6 +115,8 @@ export default async function KategoriaSlugPage({ params, searchParams }: Props)
       {category.descriptionPl && (
         <p className="mt-2 max-w-3xl text-muted-foreground">{category.descriptionPl}</p>
       )}
+
+      {giftHub && <GiftHubPills {...giftHub} />}
 
       {subcategories.length > 0 && (
         <nav aria-label="Podkategorie" className="mt-4 flex flex-wrap gap-2">
@@ -155,6 +163,8 @@ export default async function KategoriaSlugPage({ params, searchParams }: Props)
           </Suspense>
         </div>
       </div>
+
+      {giftHub && <GiftHubBand {...giftHub} />}
 
       {showGuide && category.contentPl && (
         <section className="mt-16 max-w-3xl">
