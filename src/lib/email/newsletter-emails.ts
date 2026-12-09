@@ -15,7 +15,7 @@ export async function sendWelcomeCouponEmail(input: {
 
   const until = input.validUntil.toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" });
   // ?kod= is remembered by the storefront and pre-filled in the cart and at checkout
-  const shopUrl = `${SITE_URL}/?kod=${encodeURIComponent(input.code)}`;
+  const shopUrl = `${SITE_URL}/?kod=${encodeURIComponent(input.code)}&utm_source=newsletter&utm_medium=email&utm_campaign=powitanie`;
   const body = `
     <p>Dziękujemy za zapis do newslettera Well Botany!</p>
     <p>Twój kod na -${input.percent}% na zamówienie:</p>
@@ -48,7 +48,7 @@ export async function sendAlreadySubscribedEmail(input: { email: string }): Prom
   const body = `
     <p>Ten adres e-mail jest już zapisany do newslettera Well Botany — nic więcej nie trzeba robić.</p>
     <p>Kod powitalny wysyłamy raz na adres, przy pierwszym zapisie. O kolejnych promocjach napiszemy w newsletterze.</p>
-    <p style="margin-top:24px"><a href="${SITE_URL}/" style="display:inline-block;background:#0f7a5c;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:600">Przejdź do sklepu</a></p>
+    <p style="margin-top:24px"><a href="${SITE_URL}/?utm_source=newsletter&utm_medium=email" style="display:inline-block;background:#0f7a5c;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:600">Przejdź do sklepu</a></p>
     <p style="margin-top:24px;font-size:12px;color:#767676">To nie Ty? Zignoruj tę wiadomość albo <a href="${unsubscribePageUrl(input.email)}" style="color:#767676">wypisz się</a>.</p>`;
 
   await sendEmail(resend, {

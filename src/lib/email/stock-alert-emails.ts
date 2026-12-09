@@ -32,7 +32,7 @@ export async function sendBackInStockEmail(alert: Alert & { slug: string }): Pro
   const resend = resendClient();
   if (!resend) return;
 
-  const url = `${SITE_URL}/produkt/${encodeURIComponent(alert.slug)}`;
+  const url = `${SITE_URL}/produkt/${encodeURIComponent(alert.slug)}?utm_source=powiadomienie&utm_medium=email&utm_campaign=dostepnosc`;
   const body = `
     <p>Produkt <strong>${escapeHtml(alert.product)}</strong> jest znów dostępny w Well Botany.</p>
     <p>Liczba sztuk może być ograniczona.</p>
