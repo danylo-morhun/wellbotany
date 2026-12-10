@@ -56,7 +56,7 @@ export async function getOwnGiftSets(take?: number): Promise<GiftSetListItem[]> 
   });
 }
 
-/** Catalog category that holds the shop's own sets and single Christmas gifts. */
+/** Catalog category that holds the shop's own sets and single gifts (shown as "Pomysły na prezent"). */
 export const GIFT_CATEGORY_SLUG = "prezenty-swiateczne";
 
 /**

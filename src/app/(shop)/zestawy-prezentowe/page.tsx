@@ -92,17 +92,18 @@ export default async function GiftSetsPage() {
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <div>
               <h2 id="small-gifts-h" className="text-2xl font-bold tracking-tight">
-                Drobne upominki
+                Pojedyncze prezenty
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Czekolady i inne drobiazgi: dorzuć do zestawu albo podaruj osobno.
+                Czekolady, miedziane naczynia i inne upominki: dorzuć do zestawu albo podaruj
+                osobno.
               </p>
             </div>
             <Link
               href={`/kategoria/${GIFT_CATEGORY_SLUG}`}
               className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
-              Wszystkie prezenty świąteczne
+              Wszystkie pomysły na prezent
               <ArrowRight className="size-4" />
             </Link>
           </div>
