@@ -225,6 +225,10 @@ model Product {
   isFeatured   Boolean @default(false)
   isNewArrival Boolean @default(false)
 
+  // Default listing order ("Polecane"), higher first; computed nightly by
+  // /api/cron/catalog-rank from stock, promo, views, freshness, brand spread
+  rankScore Int @default(0)
+
   // Eligible for the customer-facing custom gift-set builder pool (opt-out)
   isGiftEligible Boolean @default(true)
 
@@ -281,6 +285,7 @@ model Product {
   @@index([categoryId])
   @@index([brandId])
   @@index([isFeatured])
+  @@index([rankScore])
 }
 
 // Each ProductVariant is a distinct physical SKU
