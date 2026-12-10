@@ -1,0 +1,9 @@
+[Unit]
+Description=Listing order (Polecane) daily at 04:30 Warsaw
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 Europe/Warsaw
+Persistent=true
+
+[Install]
+WantedBy=timers.target
