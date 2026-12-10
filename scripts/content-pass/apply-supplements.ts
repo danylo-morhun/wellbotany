@@ -74,6 +74,7 @@ type Item = {
 const NEW_CATEGORIES: Record<string, [string, string]> = {
   nukleotydy: ["Nukleotydy", "aminokwasy-i-bialko"],
   perfumy: ["Perfumy", "kosmetyki"],
+  "farby-do-wlosow": ["Farby do włosów", "kosmetyki"],
   "zapachy-do-domu": ["Zapachy do domu", "aromaterapia"],
   "syropy-i-napoje": ["Syropy, soki i napoje", "zywnosc"],
   "dzemy-i-kremy": ["Dżemy, musy i kremy", "zywnosc"],
