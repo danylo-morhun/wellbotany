@@ -62,6 +62,8 @@ type Item = {
   mayContain?: string[];
   certifications: string[];
   responsibleEntity: string;
+  /** shown as is on the product page, e.g. "Niemcy" */
+  countryOfOrigin?: string;
   image: string | null;
   costNet: number | null;
   vat: number;
@@ -214,6 +216,7 @@ async function main() {
         ageRestriction: it.ageRestriction,
         certifications: it.certifications,
         responsibleEntity: it.responsibleEntity,
+        countryOfOrigin: it.countryOfOrigin ?? null,
         variants: {
           create: variants.map((v, i) => ({
             sku: variantSku(v),
