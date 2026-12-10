@@ -9,11 +9,11 @@ type Props = {
 export function SortSelect({ basePath = "/katalog" }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const sort = searchParams.get("sortuj") ?? "newest";
+  const sort = searchParams.get("sortuj") ?? "recommended";
 
   const handleChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (value === "newest") {
+    if (value === "recommended") {
       params.delete("sortuj");
     } else {
       params.set("sortuj", value);
@@ -33,6 +33,7 @@ export function SortSelect({ basePath = "/katalog" }: Props) {
         onChange={(e) => handleChange(e.target.value)}
         className="rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground"
       >
+        <option value="recommended">Polecane</option>
         <option value="newest">Najnowsze</option>
         <option value="price_asc">Cena rosnąco</option>
         <option value="price_desc">Cena malejąco</option>
