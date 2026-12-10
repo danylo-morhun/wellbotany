@@ -19,6 +19,8 @@ What runs on the production server, kept here so it can be rebuilt.
   parcel state → SHIPPED / DELIVERED, problem or not-handed-over alert e-mailed to the shop once).
   `wb-stock-alerts.timer` (every 30 min 08–21 Warsaw → `/api/cron/stock-alerts`: one "back in
   stock" e-mail per confirmed alert, then the alert is deleted; unconfirmed alerts go after 7 days).
+  `wb-catalog-rank.timer` (04:30 Warsaw → `/api/cron/catalog-rank`: recomputes `Product.rankScore`,
+  the default "Polecane" listing order; weights in `src/features/catalog/lib/rank.ts`).
 - `wb-pg-backup` → `/usr/local/bin/wb-pg-backup`: dump → `/var/backups/wellbotany` (14 days)
   → B2 via rclone crypt; touches `.backup-ok` / `.offsite-ok`, which `/api/health` checks
   (`BACKUP_DIR` in the env file, Uptime alerts after 27 h).
