@@ -273,3 +273,25 @@ export function analyticsReport(range: Range, prev: Range): Promise<Report<Analy
     };
   });
 }
+
+/** Product page views per slug over the last `days` days (GA4), for the listing rank. */
+export async function productPageViews(days: number): Promise<Map<string, number>> {
+  const rows = await ga4({
+    dateRanges: [{ startDate: `${days}daysAgo`, endDate: "today" }],
+    dimensions: [{ name: "pagePath" }],
+    metrics: [{ name: "screenPageViews" }],
+    dimensionFilter: {
+      filter: {
+        fieldName: "pagePath",
+        stringFilter: { matchType: "BEGINS_WITH", value: "/produkt/" },
+      },
+    },
+    limit: 10000,
+  });
+  const views = new Map<string, number>();
+  for (const r of rows) {
+    const slug = r.dimensionValues?.[0]?.value.slice("/produkt/".length).split(/[/?#]/)[0];
+    if (slug) views.set(slug, (views.get(slug) ?? 0) + num(r.metricValues?.[0]?.value));
+  }
+  return views;
+}
