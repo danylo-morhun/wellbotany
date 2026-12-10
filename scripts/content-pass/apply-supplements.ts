@@ -1,17 +1,21 @@
-// Creates supplement products from one prepared JSON file (texts, composition
-// rows, regulatory fields, price) — used for the Norsan / Norsa Pharma import:
-//   DATABASE_URL=… npx tsx --env-file=.env.local scripts/content-pass/apply-supplements.ts <products.json> [--dry] [--prod]
+// Creates products from one prepared JSON file (texts, composition rows,
+// regulatory fields, price) — used for the Norsan / Norsa Pharma and Flagolie imports:
+//   DATABASE_URL=… npx tsx --env-file=.env.local scripts/content-pass/apply-supplements.ts <products.json> [--folder=products/x] [--dry] [--prod]
 // Images are local files next to the JSON (img/<file>), uploaded to Cloudinary.
 // Skips products whose EAN or SKU already exists. Progress is kept in
 // applied-<db name>.json next to the JSON so a rerun resumes.
 import fs from "node:fs";
 import path from "node:path";
 import { slugify } from "../../src/lib/slugify";
+import { refreshSite } from "../lib/refresh-site";
 import { connect } from "./db";
 
 const file = process.argv.slice(2).find((a) => !a.startsWith("--"));
 if (!file) throw new Error("usage: apply-supplements.ts <products.json> [--dry] [--prod]");
 const dry = process.argv.includes("--dry");
+const folder =
+  process.argv.find((a) => a.startsWith("--folder="))?.slice("--folder=".length) ??
+  "products/norsa";
 const dir = path.dirname(file);
 const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 const PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
@@ -19,6 +23,8 @@ const PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 type Row = { name: string; amount: string; rws?: string };
 /** Flavour variants of one card: each has its own EAN (= SKU) and price. */
 type Variant = {
+  /** own SKU when the variant has no EAN (e.g. packaging options of a gift set) */
+  sku?: string;
   ean: string | null;
   optionValue: string;
   image: string | null;
@@ -47,11 +53,13 @@ type Item = {
   storageInfo: string | null;
   usageInstructionsPl: string | null;
   ingredientsPl: string;
-  nutritionFacts: Row[];
+  /** rows, or a food label as { pl: "WARTOŚĆ ODŻYWCZA w 100 g\n…" } */
+  nutritionFacts: Row[] | { pl: string };
   healthWarnings: string[];
   contraindicationsPl: string | null;
   ageRestriction: number | null;
   allergens: string[];
+  mayContain?: string[];
   certifications: string[];
   responsibleEntity: string;
   image: string | null;
@@ -65,6 +73,11 @@ type Item = {
 /** New categories: slug → [name, parent slug]. */
 const NEW_CATEGORIES: Record<string, [string, string]> = {
   nukleotydy: ["Nukleotydy", "aminokwasy-i-bialko"],
+  perfumy: ["Perfumy", "kosmetyki"],
+  "zapachy-do-domu": ["Zapachy do domu", "aromaterapia"],
+  "syropy-i-napoje": ["Syropy, soki i napoje", "zywnosc"],
+  "dzemy-i-kremy": ["Dżemy, musy i kremy", "zywnosc"],
+  "prezenty-swiateczne": ["Prezenty świąteczne", "zywnosc"],
 };
 
 async function uploadImage(local: string, publicId: string): Promise<string> {
@@ -73,7 +86,7 @@ async function uploadImage(local: string, publicId: string): Promise<string> {
   const body = new FormData();
   body.set("file", new Blob([fs.readFileSync(local)]), path.basename(local));
   body.set("upload_preset", PRESET);
-  body.set("folder", "products/norsa");
+  body.set("folder", folder);
   body.set("public_id", publicId);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, {
     method: "POST",
@@ -140,7 +153,8 @@ async function main() {
         pricePln: it.pricePln,
       },
     ];
-    const codes = [...new Set([sku, ...variants.map((v) => v.ean)])].filter(
+    const variantSku = (v: Variant) => v.sku ?? ((it.variants && v.ean) || sku);
+    const codes = [...new Set([sku, ...variants.flatMap((v) => [v.ean, variantSku(v)])])].filter(
       (c): c is string => !!c,
     );
     if (
@@ -158,7 +172,7 @@ async function main() {
 
     if (dry) {
       console.log(
-        `would create ${it.status} ${slug} ${variants.map((v) => `${v.optionValue || v.ean}:${v.pricePln}`).join("/")} [${categories.join(",")}] rows:${it.nutritionFacts.length} img:${it.image ?? "-"}`,
+        `would create ${it.status} ${slug} ${variants.map((v) => `${v.optionValue || v.ean}:${v.pricePln}`).join("/")} [${categories.join(",")}] nutrition:${Array.isArray(it.nutritionFacts) ? it.nutritionFacts.length : "label"} img:${it.image ?? "-"}`,
       );
       continue;
     }
@@ -191,7 +205,9 @@ async function main() {
         usageInstructionsPl: it.usageInstructionsPl,
         ingredients: { pl: it.ingredientsPl },
         nutritionFacts: it.nutritionFacts,
-        ...(it.allergens.length && { allergenInfo: { contains: it.allergens, mayContain: [] } }),
+        ...((it.allergens.length > 0 || (it.mayContain?.length ?? 0) > 0) && {
+          allergenInfo: { contains: it.allergens, mayContain: it.mayContain ?? [] },
+        }),
         healthWarnings: it.healthWarnings,
         contraindicationsPl: it.contraindicationsPl,
         ageRestriction: it.ageRestriction,
@@ -199,7 +215,7 @@ async function main() {
         responsibleEntity: it.responsibleEntity,
         variants: {
           create: variants.map((v, i) => ({
-            sku: (it.variants && v.ean) || sku,
+            sku: variantSku(v),
             ean: v.ean,
             ...(it.variants && { optionLabel: it.optionLabel, optionValue: v.optionValue }),
             pricePln: v.pricePln,
@@ -218,12 +234,12 @@ async function main() {
     let sortOrder = 0;
     for (const v of variants) {
       if (!v.image) continue;
-      const vsku = (it.variants && v.ean) || sku;
+      const vsku = variantSku(v);
       const url = await uploadImage(path.join(dir, "img", v.image), vsku);
       await db.productImage.create({
         data: {
           productId: product.id,
-          variantId: it.variants ? product.variants.find((pv) => pv.ean === v.ean)?.id : null,
+          variantId: it.variants ? product.variants.find((pv) => pv.sku === vsku)?.id : null,
           url,
           altPl: `${it.brand} ${it.namePl}${v.optionValue ? `, ${it.optionLabel?.toLowerCase()} ${v.optionValue}` : ""}`,
           sortOrder,
@@ -238,6 +254,8 @@ async function main() {
   }
   console.log(`done: ${Object.keys(state).length} applied on ${dbName}${dry ? " (dry)" : ""}`);
   await db.$disconnect();
+  // Catalog caches have no TTL: without this, new products stay out of search and filters
+  if (process.argv.includes("--prod") && !dry) await refreshSite({ merchant: false });
 }
 
 main().catch((e) => {
