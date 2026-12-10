@@ -1,6 +1,12 @@
 import type { Prisma } from "@prisma/client";
 
-export type SortOption = "newest" | "name_asc" | "name_desc" | "price_asc" | "price_desc";
+export type SortOption =
+  | "recommended"
+  | "newest"
+  | "name_asc"
+  | "name_desc"
+  | "price_asc"
+  | "price_desc";
 
 export type CatalogFilters = {
   category?: string[];
@@ -20,7 +26,14 @@ export type CatalogFilters = {
 
 export const ITEMS_PER_PAGE = 24;
 
-const VALID_SORTS: SortOption[] = ["newest", "name_asc", "name_desc", "price_asc", "price_desc"];
+const VALID_SORTS: SortOption[] = [
+  "recommended",
+  "newest",
+  "name_asc",
+  "name_desc",
+  "price_asc",
+  "price_desc",
+];
 
 export function parseCatalogFilters(
   params: Record<string, string | string[] | undefined>,
@@ -30,7 +43,7 @@ export function parseCatalogFilters(
   const sort: SortOption =
     typeof sortRaw === "string" && VALID_SORTS.includes(sortRaw as SortOption)
       ? (sortRaw as SortOption)
-      : "newest";
+      : "recommended";
 
   return {
     category:
@@ -137,14 +150,17 @@ export function buildFacetWhere(
 // relation, so there's no DB `orderBy` for "cheapest active variant" without
 // a denormalized price field on `Product`. This function is only ever
 // called for the other sorts.
-export function buildProductOrderBy(sort: SortOption): Prisma.ProductOrderByWithRelationInput {
+export function buildProductOrderBy(sort: SortOption): Prisma.ProductOrderByWithRelationInput[] {
   switch (sort) {
     case "name_asc":
-      return { namePl: "asc" };
+      return [{ namePl: "asc" }];
     case "name_desc":
-      return { namePl: "desc" };
+      return [{ namePl: "desc" }];
+    case "newest":
+      return [{ createdAt: "desc" }, { id: "asc" }];
     default:
-      return { createdAt: "desc" };
+      // "Polecane": score from /api/cron/catalog-rank; id keeps pages stable on ties
+      return [{ rankScore: "desc" }, { createdAt: "desc" }, { id: "asc" }];
   }
 }
 
@@ -181,7 +197,7 @@ export function buildCatalogUrl(base: string, overrides: Partial<CatalogFilters>
   if (overrides.onlyNew) params.set("nowosci", "1");
   if (overrides.onlyFeatured) params.set("polecane", "1");
   if (overrides.inStockOnly) params.set("dostepne", "1");
-  if (overrides.sort && overrides.sort !== "newest") params.set("sortuj", overrides.sort);
+  if (overrides.sort && overrides.sort !== "recommended") params.set("sortuj", overrides.sort);
   if (overrides.page && overrides.page > 1) params.set("strona", String(overrides.page));
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
