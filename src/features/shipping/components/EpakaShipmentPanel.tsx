@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { createEpakaShipment, refreshEpakaShipment } from "../actions";
 import type { SenderPoint } from "../lib/epaka";
+import { needsHouseNumber } from "../lib/shipment";
 import type { CreateEpakaShipmentInput } from "../schema";
 
 type Receiver = CreateEpakaShipmentInput["receiver"];
@@ -134,9 +135,11 @@ export function EpakaShipmentPanel({
     );
   }
 
-  const receiverIncomplete = (
-    ["firstName", "lastName", "street", "houseNumber", "postCode", "city", "phone"] as const
-  ).some((k) => !receiver[k]?.trim());
+  const receiverIncomplete =
+    (["firstName", "lastName", "street", "postCode", "city", "phone"] as const).some(
+      (k) => !receiver[k]?.trim(),
+    ) ||
+    (needsHouseNumber(receiver) && !receiver.houseNumber?.trim());
 
   function submit() {
     if (mode === "dropOff" && !senderPoints.some((p) => p.id === senderPointId)) {
@@ -156,6 +159,7 @@ export function EpakaShipmentPanel({
       receiver: {
         ...receiver,
         company: receiver.company || undefined,
+        houseNumber: receiver.houseNumber || undefined,
         flatNumber: receiver.flatNumber || undefined,
         pointId: receiver.pointId || undefined,
       },

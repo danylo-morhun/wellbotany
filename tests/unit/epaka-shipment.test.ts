@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   buildEpakaOrderBody,
+  needsHouseNumber,
   parsePointAddress,
   splitStreet,
 } from "@/features/shipping/lib/shipment";
+import { createEpakaShipmentSchema } from "@/features/shipping/schema";
 
 describe("splitStreet", () => {
   it.each([
@@ -51,6 +53,15 @@ describe("buildEpakaOrderBody", () => {
     expect(body.sender).not.toHaveProperty("pointId");
   });
 
+  it("leaves out an empty house number (Orlen points have none)", () => {
+    const body = buildEpakaOrderBody({
+      ...base,
+      receiver: { ...base.receiver, street: "Głuska", houseNumber: "" },
+      pickup,
+    });
+    expect(body.receiver).not.toHaveProperty("houseNumber");
+  });
+
   it("drop-off at a point carries the sender point", () => {
     const body = buildEpakaOrderBody({
       ...base,
@@ -73,5 +84,44 @@ describe("parsePointAddress", () => {
   it("returns null for a manually typed code", () => {
     expect(parsePointAddress(null)).toBeNull();
     expect(parsePointAddress("Paczkomat KAL06M")).toBeNull();
+  });
+});
+
+describe("needsHouseNumber", () => {
+  it("door delivery needs it, point delivery does not", () => {
+    expect(needsHouseNumber({})).toBe(true);
+    expect(needsHouseNumber({ pointId: " " })).toBe(true);
+    expect(needsHouseNumber({ pointId: "LB-869795-RR-81" })).toBe(false);
+  });
+});
+
+describe("createEpakaShipmentSchema", () => {
+  const input = (receiver: Record<string, string>) => ({
+    orderId: "o1",
+    receiver: {
+      firstName: "Anna",
+      lastName: "Nowak",
+      street: "Głuska",
+      postCode: "20-380",
+      city: "Lublin",
+      phone: "500600700",
+      email: "a@example.com",
+      ...receiver,
+    },
+    package: { weight: 1, length: 30, width: 20, height: 10 },
+  });
+
+  it("accepts a point without a house number", () => {
+    expect(createEpakaShipmentSchema.safeParse(input({ pointId: "LB-869795-RR-81" })).success).toBe(
+      true,
+    );
+  });
+
+  it("asks for a house number for door delivery", () => {
+    const result = createEpakaShipmentSchema.safeParse(input({}));
+    expect(result.error?.issues[0]).toMatchObject({
+      path: ["receiver", "houseNumber"],
+      message: "Podaj numer domu",
+    });
   });
 });
