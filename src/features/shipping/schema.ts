@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SHIPPING_METHOD_KEYS } from "@/features/checkout/lib/shipping";
+import { needsHouseNumber } from "@/features/shipping/lib/shipment";
 
 export const saveShippingRatesSchema = z.object({
   rates: z
@@ -18,20 +19,25 @@ const postCode = z.string().regex(/^\d{2}-\d{3}$/, "Kod pocztowy w formacie 00-0
 
 export const createEpakaShipmentSchema = z.object({
   orderId: z.string().min(1),
-  receiver: z.object({
-    firstName: z.string().trim().min(1).max(60),
-    lastName: z.string().trim().min(1).max(60),
-    company: z.string().trim().max(100).optional(),
-    street: z.string().trim().min(1, "Podaj ulicę").max(100),
-    houseNumber: z.string().trim().min(1, "Podaj numer domu").max(20),
-    flatNumber: z.string().trim().max(20).optional(),
-    postCode,
-    city: z.string().trim().min(1).max(60),
-    phone: z.string().trim().min(9).max(20),
-    email: z.string().email(),
-    pointId: z.string().trim().max(60).optional(),
-    pointDescription: z.string().trim().max(200).optional(),
-  }),
+  receiver: z
+    .object({
+      firstName: z.string().trim().min(1).max(60),
+      lastName: z.string().trim().min(1).max(60),
+      company: z.string().trim().max(100).optional(),
+      street: z.string().trim().min(1, "Podaj ulicę").max(100),
+      houseNumber: z.string().trim().max(20).optional(),
+      flatNumber: z.string().trim().max(20).optional(),
+      postCode,
+      city: z.string().trim().min(1).max(60),
+      phone: z.string().trim().min(9).max(20),
+      email: z.string().email(),
+      pointId: z.string().trim().max(60).optional(),
+      pointDescription: z.string().trim().max(200).optional(),
+    })
+    .refine((r) => r.houseNumber || !needsHouseNumber(r), {
+      message: "Podaj numer domu",
+      path: ["houseNumber"],
+    }),
   package: z.object({
     weight: z.number().positive().max(30),
     length: z.number().positive().max(200),

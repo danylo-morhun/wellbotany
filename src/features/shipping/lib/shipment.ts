@@ -33,6 +33,14 @@ export function splitStreet(line: string): {
 }
 
 /**
+ * House number is needed only for door delivery. A point parcel goes by point code,
+ * and Orlen Paczka points in epaka have no house number at all.
+ */
+export function needsHouseNumber(receiver: { pointId?: string }): boolean {
+  return !receiver.pointId?.trim();
+}
+
+/**
  * Point address from the name saved at checkout ("PL82690 — Ostrowska 53B, 62-800 Kalisz",
  * see PointPicker) — epaka can't look up every carrier's point by its code.
  */
@@ -48,7 +56,7 @@ export type ShipmentReceiver = {
   lastName: string;
   company?: string;
   street: string;
-  houseNumber: string;
+  houseNumber?: string;
   flatNumber?: string;
   postCode: string;
   city: string;
@@ -91,7 +99,7 @@ export function buildEpakaOrderBody(input: ShipmentInput) {
       country: "PL",
       city: r.city,
       street: r.street,
-      houseNumber: r.houseNumber,
+      ...(r.houseNumber && { houseNumber: r.houseNumber }),
       ...(r.flatNumber && { flatNumber: r.flatNumber }),
       postCode: r.postCode,
       phone: r.phone,
