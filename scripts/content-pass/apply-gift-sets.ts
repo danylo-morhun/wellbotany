@@ -1,5 +1,5 @@
 // Creates gift sets (GiftSet) from producer sets — used for the Norsan / Norsa Pharma import:
-//   DATABASE_URL=… npx tsx --env-file=.env.local scripts/content-pass/apply-gift-sets.ts <sets.json> [--dry] [--prod]
+//   DATABASE_URL=… npx tsx --env-file=.env.local scripts/content-pass/apply-gift-sets.ts <sets.json> [--folder=gift-sets/x] [--dry] [--prod]
 // Components are looked up by variant SKU. Price = producer set price, raised to the
 // 30 % margin floor when all component costs are known, capped at the sum of the
 // singles. comparePricePln = sum of the singles, only when the set is cheaper.
@@ -12,6 +12,9 @@ import { connect } from "./db";
 const file = process.argv.slice(2).find((a) => !a.startsWith("--"));
 if (!file) throw new Error("usage: apply-gift-sets.ts <sets.json> [--dry] [--prod]");
 const dry = process.argv.includes("--dry");
+const folder =
+  process.argv.find((a) => a.startsWith("--folder="))?.slice("--folder=".length) ??
+  "gift-sets/norsa";
 const dir = path.dirname(file);
 const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 const PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
@@ -31,7 +34,7 @@ async function uploadImage(local: string, publicId: string): Promise<string> {
   const body = new FormData();
   body.set("file", new Blob([fs.readFileSync(local)]), path.basename(local));
   body.set("upload_preset", PRESET);
-  body.set("folder", "gift-sets/norsa");
+  body.set("folder", folder);
   body.set("public_id", publicId);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, {
     method: "POST",
