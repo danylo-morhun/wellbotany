@@ -72,8 +72,8 @@ const purposes = [
     consequence: "brak — powiadomienie jest dobrowolne",
   },
   {
-    title: "Opinie o produktach",
-    goal: "jednorazowa prośba e-mailem o opinię po dostarczeniu zamówienia oraz publikacja Twojej opinii z wybranym przez Ciebie podpisem i potwierdzenie, że pochodzi od osoby, która kupiła produkt",
+    title: "Opinie o produktach i o Sklepie",
+    goal: "jednorazowa prośba e-mailem o opinię po dostarczeniu zamówienia oraz publikacja Twojej opinii (o produkcie na jego stronie, o zakupach w Sklepie i najnowszych opinii na stronie głównej) z wybranym przez Ciebie podpisem i potwierdzenie, że pochodzi od osoby, która złożyła zamówienie",
     basis: [
       "prośba o opinię — nasz prawnie uzasadniony interes w poznaniu opinii klientów (art. 6 ust. 1 lit. f RODO); możesz się temu sprzeciwić, pisząc do nas",
       "publikacja opinii — Twoja zgoda wyrażona przez wysłanie opinii (art. 6 ust. 1 lit. a RODO)",

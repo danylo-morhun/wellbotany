@@ -345,7 +345,8 @@ export default async function RegulaminPage() {
               Sprzedawca świadczy nieodpłatnie drogą elektroniczną następujące usługi: Konto,
               Newsletter (wysyłka informacji o promocjach, nowościach i poradach na podany adres
               e-mail), powiadomienie o dostępności produktu, formularz kontaktowy, formularz
-              odstąpienia od umowy oraz możliwość wystawienia opinii o kupionym produkcie.
+              odstąpienia od umowy oraz możliwość wystawienia opinii o kupionym produkcie i o
+              zakupach w Sklepie.
             </li>
             <li>
               Umowa o korzystanie z formularza kontaktowego, formularza odstąpienia od umowy i
@@ -440,22 +441,30 @@ export default async function RegulaminPage() {
         </section>
 
         <section id="opinie" className="scroll-mt-24">
-          <h2 className="mb-3 text-xl">Opinie o produktach</h2>
+          <h2 className="mb-3 text-xl">Opinie o produktach i o Sklepie</h2>
           <ol className="list-inside list-decimal space-y-2 text-muted-foreground">
             <li>
-              Opinię o produkcie może wystawić wyłącznie osoba, która kupiła go w Sklepie. Link do
+              Opinię może wystawić wyłącznie osoba, która złożyła zamówienie w Sklepie. Link do
               formularza Sprzedawca wysyła e-mailem po dostarczeniu zamówienia; każda opinia jest
-              powiązana z zamówieniem, a jeden produkt z zamówienia można ocenić raz.
+              powiązana z zamówieniem. W formularzu można ocenić zakupy w Sklepie (zamawianie,
+              dostawę, obsługę) oraz każdy produkt z zamówienia — każde z nich raz.
+            </li>
+            <li>
+              Opinia o zakupach w Sklepie składa się z oceny w skali 1–5 i nieobowiązkowego
+              komentarza. Sprzedawca pokazuje średnią z opublikowanych ocen oraz komentarze. Opinia
+              o produkcie składa się z oceny i komentarza i jest publikowana na stronie produktu.
             </li>
             <li>
               Sprzedawca publikuje opinie pozytywne i negatywne, w kolejności od najnowszych, bez
-              zmiany ich treści, i nie oferuje za nie wynagrodzenia ani rabatów.
+              zmiany ich treści, i nie oferuje za nie wynagrodzenia ani rabatów. Na stronie głównej
+              Sprzedawca pokazuje najnowsze opublikowane opinie, wybrane wyłącznie według daty, z
+              oznaczeniem, czy dotyczą Sklepu, czy konkretnego produktu.
             </li>
             <li>
               Sprzedawca nie publikuje opinii, które zawierają wulgaryzmy, dane osobowe, treści
-              niezwiązane z produktem, reklamę lub obietnice leczenia — w tym ostatnim przypadku z
-              uwagi na zakaz przypisywania żywności, w tym suplementom diety, właściwości
-              leczniczych.
+              niezwiązane z produktem lub z zakupami w Sklepie, reklamę lub obietnice leczenia — w
+              tym ostatnim przypadku z uwagi na zakaz przypisywania żywności, w tym suplementom
+              diety, właściwości leczniczych.
             </li>
           </ol>
         </section>
@@ -463,7 +472,7 @@ export default async function RegulaminPage() {
         <section>
           <h2 className="mb-3 text-xl">Postanowienia końcowe</h2>
           <p className="text-muted-foreground">
-            Regulamin obowiązuje od dnia 7 grudnia 2026 r. Do zamówień złożonych przed zmianą
+            Regulamin obowiązuje od dnia 14 grudnia 2026 r. Do zamówień złożonych przed zmianą
             Regulaminu stosuje się Regulamin w brzmieniu obowiązującym w dniu złożenia zamówienia.
           </p>
         </section>
