@@ -775,6 +775,7 @@ model Order {
   reviewToken       String?   @unique
   reviewRequestedAt DateTime?
   reviews           Review[]
+  storeReview       StoreReview?
 
   // Withdrawal statements filed online (/odstapienie)
   withdrawals Withdrawal[]
@@ -1030,6 +1031,22 @@ model Review {
 
   @@unique([orderId, productId])
   @@index([productId, status])
+  @@index([status, createdAt])
+}
+
+// "Jak oceniasz zakupy w Well Botany?" — one per order, asked on the same
+// /opinia/[token] form as product reviews; the comment is optional
+model StoreReview {
+  id         String       @id @default(cuid())
+  orderId    String       @unique
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorName String
+  rating     Int // 1–5
+  content    String?      @db.Text
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
   @@index([status, createdAt])
 }
 
