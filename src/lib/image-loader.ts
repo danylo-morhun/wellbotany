@@ -73,6 +73,17 @@ export function merchantImageUrl(src: string): string {
   );
 }
 
+/**
+ * Recipe photo in the three aspect ratios Google asks for in Recipe structured
+ * data (1:1, 4:3, 16:9), cropped around the subject by Cloudinary.
+ */
+export function recipeImageUrls(src: string): string[] {
+  if (src.startsWith("/")) return [src];
+  return ["1:1", "4:3", "16:9"].map((ar) =>
+    cloudinaryUrl(src, `c_fill,g_auto,ar_${ar},w_1200,f_jpg,q_auto`),
+  );
+}
+
 // Transformation segments already baked into a stored delivery URL
 // (e.g. "f_auto,q_auto/") — dropped so ours is the only one applied.
 const STORED_TRANSFORMATION = /^(?:[a-z]{1,3}_[^/,]+(?:,[a-z]{1,3}_[^/,]+)*\/)+/;
