@@ -38,6 +38,7 @@ export const SITEMAP_IDS = [
   "gift-sets",
   "ingredients",
   "posts",
+  "recipes",
 ] as const;
 type SitemapId = (typeof SITEMAP_IDS)[number];
 
@@ -132,6 +133,23 @@ export default async function sitemap(props: {
           url: `${SITE_URL}/poradnik/${p.slug}`,
           lastModified: p.updatedAt,
           ...(p.coverImage && { images: [publicImageUrl(p.coverImage)] }),
+        })),
+      ];
+    }
+
+    case "recipes": {
+      const recipes = await prisma.recipe.findMany({
+        where: { isPublished: true },
+        select: { slug: true, updatedAt: true, images: true },
+      });
+      // An empty listing stays out of the sitemap until the first recipe is live
+      if (recipes.length === 0) return [];
+      return [
+        { url: `${SITE_URL}/przepisy` },
+        ...recipes.map((r) => ({
+          url: `${SITE_URL}/przepisy/${r.slug}`,
+          lastModified: r.updatedAt,
+          ...(r.images[0] && { images: [publicImageUrl(r.images[0])] }),
         })),
       ];
     }
