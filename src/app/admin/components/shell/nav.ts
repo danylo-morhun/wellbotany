@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChartColumn,
   ClipboardList,
+  CookingPot,
   FolderTree,
   Gift,
   House,
@@ -79,6 +80,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/strona-glowna", label: "Strona główna", icon: House },
       { href: "/admin/poradnik", label: "Poradnik", icon: BookOpen },
+      { href: "/admin/przepisy", label: "Przepisy", icon: CookingPot },
       {
         href: "/admin/wiadomosci",
         label: "Wiadomości",
