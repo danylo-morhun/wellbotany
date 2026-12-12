@@ -214,12 +214,13 @@ model Product {
   // Taxonomy — categoryId is the primary category (breadcrumbs, canonical,
   // feed); categoryLinks lists every category the product appears in and
   // always includes the primary one.
-  categoryId    String?
-  category      Category?         @relation(fields: [categoryId], references: [id])
-  categoryLinks ProductCategory[]
-  reviews       Review[]
-  brandId       String?
-  brand         Brand?            @relation(fields: [brandId], references: [id])
+  categoryId        String?
+  category          Category?          @relation(fields: [categoryId], references: [id])
+  categoryLinks     ProductCategory[]
+  reviews           Review[]
+  recipeIngredients RecipeIngredient[]
+  brandId           String?
+  brand             Brand?             @relation(fields: [brandId], references: [id])
 
   // Homepage / listing flags
   isFeatured   Boolean @default(false)
@@ -772,7 +773,7 @@ model Order {
   customerName  String
 
   // Review request (post-delivery email) — the token opens /opinia/[token]
-  reviewToken       String?   @unique
+  reviewToken       String?      @unique
   reviewRequestedAt DateTime?
   reviews           Review[]
   storeReview       StoreReview?
@@ -1202,4 +1203,53 @@ model Expense {
   createdAt DateTime        @default(now())
 
   @@index([date])
+}
+
+// Recipe on /przepisy: real dish photos only (no AI), no health claims.
+// Ingredients may link a Product → "Przepisy z tym produktem" on its page.
+model Recipe {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  titlePl     String
+  // One or two sentences: list card + meta description fallback
+  excerptPl   String
+  metaTitlePl String?
+  metaDescPl  String?
+  // Intro HTML above the ingredients (same allow-list as posts)
+  introPl     String             @db.Text
+  // Steps in order: [{ text }]
+  steps       Json
+  prepMinutes Int?
+  cookMinutes Int?
+  servings    Int?
+  // Free text yield, e.g. "2 kubki"; falls back to servings
+  yieldPl     String?
+  // Cloudinary URLs; first = main photo (required to publish: Recipe rich results need it)
+  images      String[]
+  // Filters on /przepisy: "napoje", "sniadania", "desery", "przekaski"
+  tags        String[]
+  faqPl       Json?
+  isPublished Boolean            @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  ingredients RecipeIngredient[]
+
+  @@index([isPublished, publishedAt])
+}
+
+model RecipeIngredient {
+  id        String   @id @default(cuid())
+  recipeId  String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  position  Int
+  // "1 łyżeczka", "250 ml"
+  amountPl  String?
+  namePl    String
+  // Product, not variant: pack sizes change, the product stays
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([recipeId, position])
+  @@index([productId])
 }
