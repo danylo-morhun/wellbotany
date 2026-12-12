@@ -31,6 +31,54 @@ export const getProductReviews = unstable_cache(
   { tags: [REVIEWS_TAG] },
 );
 
+const HOME_REVIEWS = 6;
+
+/**
+ * Homepage "Opinie klientów": the newest approved reviews, shop and product mixed,
+ * picked by date only (never by rating), plus the shop average over all approved
+ * store reviews. Store reviews without a comment count in the average only.
+ */
+export const getHomeReviews = unstable_cache(
+  async () => {
+    const approved = { status: "APPROVED" as const };
+    const [store, products, aggregate] = await Promise.all([
+      prisma.storeReview.findMany({
+        where: { ...approved, content: { not: null } },
+        orderBy: { createdAt: "desc" },
+        take: HOME_REVIEWS,
+        select: { id: true, authorName: true, rating: true, content: true, createdAt: true },
+      }),
+      prisma.review.findMany({
+        where: approved,
+        orderBy: { createdAt: "desc" },
+        take: HOME_REVIEWS,
+        select: {
+          id: true,
+          authorName: true,
+          rating: true,
+          content: true,
+          createdAt: true,
+          product: { select: { slug: true, namePl: true, status: true } },
+        },
+      }),
+      prisma.storeReview.aggregate({ where: approved, _avg: { rating: true }, _count: true }),
+    ]);
+    const items = [
+      ...store.map((r) => ({ ...r, content: r.content ?? "", product: null })),
+      ...products,
+    ]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, HOME_REVIEWS);
+    return {
+      items,
+      storeCount: aggregate._count,
+      storeAverage: aggregate._avg.rating ? Math.round(aggregate._avg.rating * 10) / 10 : null,
+    };
+  },
+  ["home-reviews"],
+  { tags: [REVIEWS_TAG] },
+);
+
 /** The order behind a review link, with its distinct products; null when invalid/expired. */
 export async function getReviewableOrder(token: string) {
   const order = await prisma.order.findUnique({
@@ -58,6 +106,7 @@ export async function getReviewableOrder(token: string) {
         },
       },
       reviews: { select: { productId: true, rating: true, content: true, status: true } },
+      storeReview: { select: { rating: true, content: true, status: true } },
     },
   });
   if (!order || !(REVIEWABLE_STATUSES as readonly string[]).includes(order.status)) return null;
