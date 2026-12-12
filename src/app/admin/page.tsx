@@ -102,7 +102,12 @@ export default async function AdminPage() {
         shippedAt: { lt: new Date(now.getTime() - STALE_SHIPMENT_DAYS * DAY) },
       },
     }),
-    prisma.review.count({ where: { status: "PENDING" } }),
+    prisma
+      .$transaction([
+        prisma.review.count({ where: { status: "PENDING" } }),
+        prisma.storeReview.count({ where: { status: "PENDING" } }),
+      ])
+      .then(([product, store]) => product + store),
     prisma.contactMessage.count({ where: { isRead: false } }),
     prisma.productVariant.count({ where: lowStockWhere }),
     prisma.product.count({ where: { status: "ACTIVE", images: { none: {} } } }),

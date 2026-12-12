@@ -6,9 +6,13 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { moderateReview } from "../actions";
 
-type Props = { id: string; status: "PENDING" | "APPROVED" | "REJECTED" };
+type Props = {
+  id: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  kind?: "product" | "store";
+};
 
-export function ModerationButtons({ id, status }: Props) {
+export function ModerationButtons({ id, status, kind = "product" }: Props) {
   const { execute, isPending } = useAction(moderateReview, {
     onSuccess: ({ input }) =>
       toast.success(input.status === "APPROVED" ? "Opinia opublikowana" : "Opinia odrzucona"),
@@ -17,7 +21,7 @@ export function ModerationButtons({ id, status }: Props) {
   return (
     <div className="flex gap-2">
       {status !== "APPROVED" && (
-        <Button disabled={isPending} onClick={() => execute({ id, status: "APPROVED" })}>
+        <Button disabled={isPending} onClick={() => execute({ id, kind, status: "APPROVED" })}>
           <Check aria-hidden />
           Opublikuj
         </Button>
@@ -26,7 +30,7 @@ export function ModerationButtons({ id, status }: Props) {
         <Button
           variant="ghost"
           disabled={isPending}
-          onClick={() => execute({ id, status: "REJECTED" })}
+          onClick={() => execute({ id, kind, status: "REJECTED" })}
           className="text-muted-foreground hover:text-destructive"
         >
           <X aria-hidden />
