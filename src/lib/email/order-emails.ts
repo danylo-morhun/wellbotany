@@ -157,7 +157,7 @@ export async function sendPickupReadyEmail(orderId: string): Promise<void> {
   });
 }
 
-/** "Jak Ci się podobają produkty?" — link to /opinia/[token] (verified-buyer reviews). */
+/** "Jak oceniasz zamówienie?" — link to /opinia/[token]: shop + product reviews (verified buyers). */
 export async function sendReviewRequestEmail(orderId: string): Promise<void> {
   const resend = resendClient();
   if (!resend) return;
@@ -181,7 +181,7 @@ export async function sendReviewRequestEmail(orderId: string): Promise<void> {
     .join("");
   const body = `
     <p>Cześć ${escapeHtml(order.customerName)}, dziękujemy za zakupy w Well Botany!</p>
-    <p>Jak sprawdzają się produkty z zamówienia <strong>${escapeHtml(order.orderNumber)}</strong>? Twoja opinia pomoże innym klientom w wyborze.</p>
+    <p>Jak oceniasz zakupy w naszym sklepie i produkty z zamówienia <strong>${escapeHtml(order.orderNumber)}</strong>? Twoja opinia pomoże innym klientom w wyborze.</p>
     <ul>${products}</ul>
     <p><a href="${link}" style="display:inline-block;padding:10px 18px;background:#07674A;color:#fff;border-radius:999px;text-decoration:none">Wystaw opinię</a></p>
     <p style="font-size:12px;color:#767676">Opinie publikujemy po weryfikacji. Link jest ważny przez 120 dni.</p>
