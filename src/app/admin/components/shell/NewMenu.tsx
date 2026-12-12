@@ -1,6 +1,6 @@
 "use client";
 
-import { FilePlus, PackagePlus, Plus, TicketPercent } from "lucide-react";
+import { CookingPot, FilePlus, PackagePlus, Plus, TicketPercent } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
@@ -14,6 +14,7 @@ const ITEMS = [
   { href: "/admin/produkty/nowy", label: "Produkt", icon: PackagePlus },
   { href: "/admin/kupony?nowy=1", label: "Kod rabatowy", icon: TicketPercent },
   { href: "/admin/poradnik/nowy", label: "Wpis w poradniku", icon: FilePlus },
+  { href: "/admin/przepisy/nowy", label: "Przepis", icon: CookingPot },
 ];
 
 export function NewMenu() {
