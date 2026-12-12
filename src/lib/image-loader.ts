@@ -79,9 +79,11 @@ export function merchantImageUrl(src: string): string {
  */
 export function recipeImageUrls(src: string): string[] {
   if (src.startsWith("/")) return [src];
-  return ["1:1", "4:3", "16:9"].map((ar) =>
+  const urls = ["1:1", "4:3", "16:9"].map((ar) =>
     cloudinaryUrl(src, `c_fill,g_auto,ar_${ar},w_1200,f_jpg,q_auto`),
   );
+  // Without a cloud name (dev) every crop is the bare source
+  return [...new Set(urls)];
 }
 
 // Transformation segments already baked into a stored delivery URL
