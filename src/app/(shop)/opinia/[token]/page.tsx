@@ -3,7 +3,7 @@ import { ReviewForm } from "@/features/reviews/components/ReviewForm";
 import { getReviewableOrder, publicName } from "@/features/reviews/lib/queries";
 
 export const metadata: Metadata = {
-  title: "Oceń zakupione produkty",
+  title: "Oceń zakupy",
   robots: { index: false, follow: false },
 };
 
@@ -15,12 +15,12 @@ export default async function OpiniaPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="font-heading text-3xl text-foreground">Oceń zakupione produkty</h1>
+      <h1 className="font-heading text-3xl text-foreground">Oceń zakupy</h1>
       {order ? (
         <>
           <p className="mt-3 text-muted-foreground">
-            Zamówienie {order.orderNumber}. Twoja opinia pomoże innym klientom – wystarczy ocena w
-            gwiazdkach i kilka zdań.
+            Zamówienie {order.orderNumber}. Oceń zakupy w naszym sklepie i kupione produkty – możesz
+            wypełnić tylko część formularza. Twoja opinia pomoże innym klientom.
           </p>
           <div className="mt-8">
             <ReviewForm
@@ -28,6 +28,7 @@ export default async function OpiniaPage({ params }: Props) {
               suggestedName={publicName(order.customerName)}
               products={order.products}
               existing={order.reviews}
+              existingStore={order.storeReview}
             />
           </div>
         </>
