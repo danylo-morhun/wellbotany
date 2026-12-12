@@ -27,7 +27,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     auth(),
     prisma.order.count({ where: { status: { in: TO_PACK_STATUSES } } }),
     prisma.productVariant.count({ where: lowStockWhere }),
-    prisma.review.count({ where: { status: "PENDING" } }),
+    prisma
+      .$transaction([
+        prisma.review.count({ where: { status: "PENDING" } }),
+        prisma.storeReview.count({ where: { status: "PENDING" } }),
+      ])
+      .then(([product, store]) => product + store),
     prisma.contactMessage.count({ where: { isRead: false } }),
   ]);
   const badges: NavBadges = { orders: toPack, lowStock, reviews, messages };
