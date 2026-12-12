@@ -158,8 +158,8 @@ function buildGroups(
           a: "Skorzystaj z kategorii Suplementy wegańskie. W składzie zwróć uwagę na otoczkę kapsułki – HPMC (celuloza) lub pullulan zamiast żelatyny.",
         },
         {
-          q: "Czy mogę wystawić opinię o produkcie?",
-          a: "Tak. Po doręczeniu zamówienia wyślemy e-mail z linkiem do formularza opinii. Publikujemy wyłącznie opinie zweryfikowanych kupujących – zarówno pozytywne, jak i negatywne.",
+          q: "Czy mogę wystawić opinię o produkcie lub o sklepie?",
+          a: "Tak. Po doręczeniu zamówienia wyślemy e-mail z linkiem do formularza, w którym ocenisz zakupy w naszym sklepie i kupione produkty. Publikujemy wyłącznie opinie zweryfikowanych kupujących – zarówno pozytywne, jak i negatywne.",
         },
       ],
     },
