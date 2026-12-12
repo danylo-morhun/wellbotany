@@ -5,6 +5,7 @@ import { SHIPPING_RATES_TAG } from "@/features/checkout/lib/shipping-rates";
 import { GIFT_SETS_TAG } from "@/features/gift-sets/lib/homepage";
 import { GLOSSARY_TAG } from "@/features/glossary/lib/queries";
 import { HOME_BANNERS_TAG } from "@/features/home/lib/banners";
+import { RECIPES_TAG } from "@/features/recipes/lib/queries";
 import { SHOP_SETTINGS_TAG } from "@/features/settings/lib/shop-settings";
 import { auth } from "@/lib/auth";
 import { safeCompare } from "@/lib/timing-safe-equal";
@@ -20,6 +21,7 @@ const TAGS = [
   SHOP_SETTINGS_TAG,
   GLOSSARY_TAG,
   POSTS_TAG,
+  RECIPES_TAG,
   HOME_BANNERS_TAG,
   SHIPPING_RATES_TAG,
   GIFT_SETS_TAG,
