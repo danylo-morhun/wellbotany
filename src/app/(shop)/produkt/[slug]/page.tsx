@@ -15,6 +15,8 @@ import { findIngredientSlug, getIngredientLinkIndex } from "@/features/glossary/
 import { contactHref, manufacturerInfo } from "@/features/products/lib/gpsr";
 import { parseNutritionLabel, readNutritionFacts } from "@/features/products/lib/nutrition-facts";
 import { productKind } from "@/features/products/lib/product-kind";
+import { RecipeCard } from "@/features/recipes/components/RecipeCard";
+import { getRecipesForProduct } from "@/features/recipes/lib/queries";
 import { ProductReviews } from "@/features/reviews/components/ProductReviews";
 import { Stars } from "@/features/reviews/components/Stars";
 import { pluralize } from "@/features/reviews/lib/plural";
@@ -110,11 +112,13 @@ export default async function ProduktPage({ params }: Props) {
     brandName: product.brand?.name ?? null,
   });
 
-  const [{ freeShippingThresholdPln, ordersPaused }, reviews, shippingRates] = await Promise.all([
-    getShopSettings(),
-    getProductReviews(product.id),
-    getShippingRates(),
-  ]);
+  const [{ freeShippingThresholdPln, ordersPaused }, reviews, shippingRates, recipes] =
+    await Promise.all([
+      getShopSettings(),
+      getProductReviews(product.id),
+      getShippingRates(),
+      getRecipesForProduct(product.id),
+    ]);
   const jsonLd = buildProductJsonLd({
     name: product.namePl,
     description: product.descriptionPl,
@@ -599,6 +603,19 @@ export default async function ProduktPage({ params }: Props) {
             <ProductReviews {...reviews} />
           </div>
         </div>
+
+        {recipes.length > 0 && (
+          <section className="mt-16">
+            <h2 className="mb-6 font-heading text-2xl">Przepisy z tym produktem</h2>
+            <ul className="grid gap-4 sm:grid-cols-3">
+              {recipes.map((r) => (
+                <li key={r.slug}>
+                  <RecipeCard recipe={r} headingLevel={3} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {related.length > 0 && (
           <section className="mt-16">
