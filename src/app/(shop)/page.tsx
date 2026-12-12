@@ -15,6 +15,7 @@ import { HomeGiftSets } from "@/app/(shop)/components/HomeGiftSets";
 import { HomeHero } from "@/app/(shop)/components/HomeHero";
 import { HomeIntro } from "@/app/(shop)/components/HomeIntro";
 import { HomeNewArrivals } from "@/app/(shop)/components/HomeNewArrivals";
+import { HomeReviews } from "@/app/(shop)/components/HomeReviews";
 import { IngredientTiles } from "@/app/(shop)/components/IngredientTiles";
 import { NewsletterSection } from "@/app/(shop)/components/NewsletterSection";
 import { TrustStrip } from "@/app/(shop)/components/TrustStrip";
@@ -26,6 +27,7 @@ import { getHomeBanners } from "@/features/home/lib/banners";
 import { campaignToRender } from "@/features/home/lib/campaign";
 import { HideIfSubscribed } from "@/features/newsletter/components/HideIfSubscribed";
 import { isTierPromoLive } from "@/features/promotions/lib/tiered";
+import { getHomeReviews } from "@/features/reviews/lib/queries";
 import { getShopSettings } from "@/features/settings/lib/shop-settings";
 import { formatPriceCompact } from "@/lib/format";
 import { pageSeo } from "@/lib/seo";
@@ -66,12 +68,14 @@ export default async function HomePage() {
     brands,
     { giftSets, builderActive },
     { tierPromo, ordersPaused },
+    reviews,
   ] = await Promise.all([
     getHomepageData(),
     getHomeBanners(),
     getBrands(),
     getHomeGiftSets(),
     getShopSettings(),
+    getHomeReviews(),
   ]);
 
   // While a campaign runs it shows the biggest reductions; "Teraz taniej" would repeat them
@@ -129,6 +133,11 @@ export default async function HomePage() {
       <HomeFoodShelf products={foodShelf} categories={foodCategories} />
     </FadeInView>,
     shelf(0),
+    reviews.items.length > 0 && (
+      <FadeInView key="reviews">
+        <HomeReviews {...reviews} />
+      </FadeInView>
+    ),
     <FadeInView key="help">
       <HelpAndGuides categories={categories} />
     </FadeInView>,
