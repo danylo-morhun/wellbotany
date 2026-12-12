@@ -141,7 +141,10 @@ async function bing(q: string): Promise<string[]> {
     `https://api.bing.com/osjson.aspx?query=${encodeURIComponent(q)}&mkt=pl-PL`,
   );
   if (!res.ok) return [];
-  return ((await res.json()) as [string, string[]])[1] ?? [];
+  // Bing sometimes answers 200 with an empty body
+  const text = await res.text();
+  if (!text) return [];
+  return (JSON.parse(text) as [string, string[]])[1] ?? [];
 }
 
 type Row = {
