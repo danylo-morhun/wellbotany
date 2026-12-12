@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pluralize } from "@/features/reviews/lib/plural";
 import { publicName } from "@/features/reviews/lib/queries";
+import { submitReviewsSchema } from "@/features/reviews/schema";
 import { buildProductJsonLd } from "@/lib/seo";
 
 const base = {
@@ -65,5 +66,39 @@ describe("buildProductJsonLd reviews", () => {
     expect(withReviews.aggregateRating).toMatchObject({ ratingValue: "4.5", reviewCount: 2 });
     expect(withReviews.review).toHaveLength(2);
     expect(withReviews.review[0].author.name).toBe("Anna K.");
+  });
+});
+
+describe("submitReviewsSchema store review", () => {
+  const token = "t".repeat(24);
+  const product = { productId: "p1", rating: 5, content: "Bardzo dobry produkt" };
+
+  it("accepts stars alone for the shop", () => {
+    const r = submitReviewsSchema.safeParse({
+      token,
+      authorName: "Anna K.",
+      store: { rating: 5, content: "" },
+      reviews: [],
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("rejects a shop comment shorter than the minimum", () => {
+    const r = submitReviewsSchema.safeParse({
+      token,
+      authorName: "Anna K.",
+      store: { rating: 4, content: "ok" },
+      reviews: [],
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it("needs the shop or at least one product", () => {
+    expect(
+      submitReviewsSchema.safeParse({ token, authorName: "Anna K.", reviews: [] }).success,
+    ).toBe(false);
+    expect(
+      submitReviewsSchema.safeParse({ token, authorName: "Anna K.", reviews: [product] }).success,
+    ).toBe(true);
   });
 });
