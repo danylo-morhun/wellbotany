@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { publicImageUrl } from "@/lib/image-loader";
+import { publicImageUrl, recipeImageUrls } from "@/lib/image-loader";
 import { SOCIAL_LINKS } from "@/lib/seller";
 
 /** Default meta description: the home page's and every page without its own. */
@@ -252,6 +252,57 @@ export function buildArticleJsonLd(article: {
     ...(article.reviewedBy && {
       reviewedBy: { "@type": "Person", name: article.reviewedBy },
     }),
+  };
+}
+
+/** ISO 8601 duration for schema.org ("PT15M") */
+function isoMinutes(minutes: number) {
+  return `PT${minutes}M`;
+}
+
+export function buildRecipeJsonLd(recipe: {
+  name: string;
+  description: string;
+  path: string;
+  images: string[];
+  datePublished: Date;
+  prepMinutes?: number | null;
+  cookMinutes?: number | null;
+  recipeYield?: string | null;
+  ingredients: string[];
+  steps: string[];
+  category?: string;
+  keywords?: string[];
+}) {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wellbotany.pl";
+  const url = `${siteUrl}${recipe.path}`;
+  const prep = recipe.prepMinutes ?? 0;
+  const cook = recipe.cookMinutes ?? 0;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name: recipe.name,
+    description: recipe.description,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url, url },
+    image: recipe.images.flatMap((src) => recipeImageUrls(src)),
+    datePublished: recipe.datePublished.toISOString(),
+    inLanguage: "pl-PL",
+    author: { "@id": organizationId(siteUrl) },
+    publisher: { "@id": organizationId(siteUrl) },
+    ...(recipe.prepMinutes != null && { prepTime: isoMinutes(prep) }),
+    ...(recipe.cookMinutes != null && { cookTime: isoMinutes(cook) }),
+    ...(prep + cook > 0 && { totalTime: isoMinutes(prep + cook) }),
+    ...(recipe.recipeYield && { recipeYield: recipe.recipeYield }),
+    ...(recipe.category && { recipeCategory: recipe.category }),
+    ...(recipe.keywords?.length && { keywords: recipe.keywords.join(", ") }),
+    recipeIngredient: recipe.ingredients,
+    recipeInstructions: recipe.steps.map((text, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      text,
+      url: `${url}#krok-${i + 1}`,
+    })),
   };
 }
 
