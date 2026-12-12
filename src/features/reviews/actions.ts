@@ -24,10 +24,24 @@ export const submitReviews = actionClient
     const toSave = input.reviews.filter(
       (r) => allowed.has(r.productId) && !locked.has(r.productId),
     );
-    if (toSave.length === 0) throw new ActionError("Te produkty zostały już ocenione");
+    // A store review can be changed only until it is moderated, like a product review
+    const store =
+      input.store && (!order.storeReview || order.storeReview.status === "PENDING")
+        ? { ...input.store, content: input.store.content || null }
+        : null;
+    if (toSave.length === 0 && !store) throw new ActionError("Te zakupy zostały już ocenione");
 
-    await prisma.$transaction(
-      toSave.map((r) =>
+    await prisma.$transaction([
+      ...(store
+        ? [
+            prisma.storeReview.upsert({
+              where: { orderId: order.id },
+              create: { orderId: order.id, authorName: input.authorName, ...store },
+              update: { authorName: input.authorName, ...store },
+            }),
+          ]
+        : []),
+      ...toSave.map((r) =>
         prisma.review.upsert({
           where: { orderId_productId: { orderId: order.id, productId: r.productId } },
           create: {
@@ -40,14 +54,21 @@ export const submitReviews = actionClient
           update: { authorName: input.authorName, rating: r.rating, content: r.content },
         }),
       ),
-    );
+    ]);
     revalidatePath("/admin/opinie");
-    return { saved: toSave.length };
+    return { saved: toSave.length + (store ? 1 : 0) };
   });
 
 export const moderateReview = adminActionClient
   .schema(moderateReviewSchema)
-  .action(async ({ parsedInput: { id, status } }) => {
+  .action(async ({ parsedInput: { id, kind, status } }) => {
+    if (kind === "store") {
+      await prisma.storeReview.update({ where: { id }, data: { status } });
+      updateTag(REVIEWS_TAG);
+      revalidatePath("/");
+      revalidatePath("/admin/opinie");
+      return { success: true };
+    }
     const review = await prisma.review.update({
       where: { id },
       data: { status },
@@ -55,6 +76,7 @@ export const moderateReview = adminActionClient
     });
     updateTag(REVIEWS_TAG);
     revalidatePath(`/produkt/${review.product.slug}`);
+    revalidatePath("/");
     revalidatePath("/admin/opinie");
     return { success: true };
   });
