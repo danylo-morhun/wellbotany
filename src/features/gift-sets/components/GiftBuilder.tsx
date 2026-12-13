@@ -5,6 +5,7 @@ import { Check, Gift } from "lucide-react";
 import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
 import { useMemo, useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -250,8 +251,9 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
             <span className="font-bold">{formatPrice(totalPln)}</span>
           </div>
 
-          <button
-            type="button"
+          <Cta
+            size="lg"
+            wide
             disabled={!canSubmit}
             onClick={() =>
               execute({
@@ -260,10 +262,10 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
                 giftMessage: giftMessage.trim() || undefined,
               })
             }
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
+            className="mt-4"
           >
             {isExecuting ? "Dodawanie…" : "Dodaj zestaw do koszyka"}
-          </button>
+          </Cta>
         </div>
       </div>
     </div>
