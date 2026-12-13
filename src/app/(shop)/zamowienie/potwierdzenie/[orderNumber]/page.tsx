@@ -2,6 +2,7 @@ import { CheckCircle, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ctaClass } from "@/components/ui/cta";
 import { hashedContact } from "@/features/ads/lib/user-data";
 import { BankTransferDetails } from "@/features/checkout/components/BankTransferDetails";
 import { TrackPurchase } from "@/features/checkout/components/TrackPurchase";
@@ -216,10 +217,7 @@ export default async function PotwierdzeniePage({ params, searchParams }: Props)
       )}
 
       <div className="mt-8 flex flex-col items-center gap-3">
-        <Link
-          href="/katalog"
-          className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary-deep motion-reduce:transition-none"
-        >
+        <Link href="/katalog" className={ctaClass()}>
           Kontynuuj zakupy
         </Link>
         <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
