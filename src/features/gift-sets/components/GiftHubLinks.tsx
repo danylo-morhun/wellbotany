@@ -51,7 +51,7 @@ export function GiftHubBand({ setCount, fromPln, builderActive }: Props) {
   return (
     <section
       aria-labelledby="gift-hub-h"
-      className="relative isolate mt-12 overflow-hidden rounded-[2rem] bg-matcha-paper p-6 text-matcha-ink sm:p-8"
+      className="relative isolate mt-12 overflow-hidden rounded-3xl bg-matcha-paper p-6 text-matcha-ink sm:p-8"
     >
       <div
         aria-hidden
