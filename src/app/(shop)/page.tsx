@@ -150,7 +150,7 @@ export default async function HomePage() {
   // of the hero; the hero's H1 stays for search engines and screen readers
   const sliderOnTop = giftsOnTop && banners.length > 0;
   const slider = (
-    <section aria-label="Kampanie" className="overflow-hidden rounded-[1.75rem]">
+    <section aria-label="Kampanie" className="overflow-hidden rounded-3xl">
       <HeroSlider banners={banners} />
     </section>
   );

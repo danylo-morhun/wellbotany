@@ -31,7 +31,7 @@ export function HomeGiftSets({ giftSets, builderActive }: Props) {
   return (
     <section
       aria-labelledby="gift-sets-h"
-      className="relative isolate overflow-hidden rounded-[2rem] bg-matcha-paper p-5 text-matcha-ink sm:p-8 lg:p-10"
+      className="relative isolate overflow-hidden rounded-3xl bg-matcha-paper p-5 text-matcha-ink sm:p-8 lg:p-10"
     >
       {/* Faint paper grid */}
       <div
