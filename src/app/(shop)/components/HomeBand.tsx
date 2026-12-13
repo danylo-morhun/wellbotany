@@ -1,3 +1,4 @@
+import { PAGE_EDGE } from "@/components/PageContainer";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -12,7 +13,7 @@ export function HomeBand({ children, tone = "plain", className }: Props) {
   return (
     // A section that renders nothing (no posts, no brands…) takes its band's padding with it
     <div className={cn("[&:not(:has(section))]:hidden", tone === "mint" && "bg-secondary")}>
-      <div className={cn("container mx-auto px-4", className)}>{children}</div>
+      <div className={cn(PAGE_EDGE, className)}>{children}</div>
     </div>
   );
 }
