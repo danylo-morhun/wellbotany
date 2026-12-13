@@ -2,6 +2,7 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useId, useState } from "react";
+import { ctaClass } from "@/components/ui/cta";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { subscribeToNewsletter } from "../actions";
@@ -82,10 +83,8 @@ export function NewsletterForm({ variant = "band", onSubscribed }: Props) {
         type="submit"
         disabled={isExecuting}
         className={cn(
-          "rounded-full px-6 py-3 text-sm font-semibold transition-press active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100",
-          band
-            ? "bg-band-foreground text-band hover:bg-secondary"
-            : "bg-primary text-primary-foreground hover:bg-primary-deep",
+          ctaClass({ size: "lg" }),
+          band && "bg-band-foreground text-band hover:bg-secondary",
         )}
       >
         <span
