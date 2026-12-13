@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import {
   GCR_MERCHANT_ID,
@@ -74,7 +75,7 @@ export default function CookiesPage() {
           { name: "Polityka cookies", href: "/cookies" },
         ]}
       />
-      <h1 className="mb-8 text-3xl">Polityka cookies</h1>
+      <PageTitle className="mb-8">Polityka cookies</PageTitle>
 
       <div className="space-y-10 text-sm leading-relaxed">
         <section>

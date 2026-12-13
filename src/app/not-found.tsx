@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
+import { PageTitle } from "@/components/PageTitle";
 import { ctaClass } from "@/components/ui/cta";
 
 // Renders inside the shop layout's <main> (see (shop)/[...missing]); keep it small:
@@ -10,7 +11,7 @@ export default function NotFound() {
       <p aria-hidden className="text-7xl font-extrabold tracking-tight text-primary/20">
         404
       </p>
-      <h1 className="mt-4 text-2xl">Nie znaleziono strony</h1>
+      <PageTitle className="mt-4">Nie znaleziono strony</PageTitle>
       <p className="mt-2 max-w-md text-muted-foreground">
         Strona, której szukasz, nie istnieje lub została przeniesiona.
       </p>

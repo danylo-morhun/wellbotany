@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { StockAlertLinkButton } from "@/features/stock-alerts/components/StockAlertLinkButton";
 import { variantLabel } from "@/features/stock-alerts/lib/label";
 import { isValidAlertToken } from "@/features/stock-alerts/lib/link";
@@ -30,7 +31,7 @@ export default async function StockAlertPage({ searchParams }: Props) {
 
   return (
     <PageContainer width="prose" className="py-12">
-      <h1 className="mb-4 text-3xl">Powiadomienie o dostępności</h1>
+      <PageTitle className="mb-4">Powiadomienie o dostępności</PageTitle>
       {alert ? (
         <>
           <p className="mb-6 text-sm text-muted-foreground">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { getPublishedPosts } from "@/features/blog/lib/queries";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { pageSeo } from "@/lib/seo";
@@ -26,7 +27,7 @@ export default async function PoradnikPage() {
           { name: "Poradnik", href: "/poradnik" },
         ]}
       />
-      <h1 className="mt-4 font-heading text-3xl text-foreground">Poradnik</h1>
+      <PageTitle className="mt-4">Poradnik</PageTitle>
       <p className="mt-3 max-w-3xl text-muted-foreground">
         Praktyczne poradniki o suplementach diety, witaminach i ziołach – jak wybierać, czytać
         etykiety i bezpiecznie łączyć produkty. Krótkie opisy składników znajdziesz też w{" "}

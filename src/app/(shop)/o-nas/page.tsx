@@ -2,6 +2,7 @@ import { Leaf, ShieldCheck, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { getShopSettings } from "@/features/settings/lib/shop-settings";
 import { formatPriceCompact } from "@/lib/format";
@@ -43,7 +44,7 @@ export default async function ONasPage() {
           { name: "O nas", href: "/o-nas" },
         ]}
       />
-      <h1 className="mb-8 text-3xl">O nas</h1>
+      <PageTitle className="mb-8">O nas</PageTitle>
 
       <div className="space-y-10 text-sm leading-relaxed">
         <section className="space-y-3 text-muted-foreground">

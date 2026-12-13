@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
 import { isP24Enabled } from "@/features/przelewy24/lib/config";
@@ -52,7 +53,7 @@ export default async function RegulaminPage() {
           { name: "Regulamin", href: "/regulamin" },
         ]}
       />
-      <h1 className="mb-2 text-3xl">Regulamin sklepu internetowego</h1>
+      <PageTitle className="mb-2">Regulamin sklepu internetowego</PageTitle>
       <p className="mb-8 text-sm text-muted-foreground">
         Określa m.in. zasady zawierania umów sprzedaży poprzez Sklep oraz najważniejsze informacje o
         Sprzedawcy i prawach Konsumenta. Postanowienia dotyczące Przedsiębiorcy uprzywilejowanego

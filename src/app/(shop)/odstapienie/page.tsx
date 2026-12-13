@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { WithdrawalForm } from "@/features/withdrawal/components/WithdrawalForm";
 import { pageSeo } from "@/lib/seo";
@@ -23,7 +24,7 @@ export default async function OdstapieniePage({ searchParams }: Props) {
           { name: "Odstąpienie od umowy", href: "/odstapienie" },
         ]}
       />
-      <h1 className="mb-4 text-3xl">Odstąpienie od umowy</h1>
+      <PageTitle className="mb-4">Odstąpienie od umowy</PageTitle>
       <p className="mb-8 text-sm text-muted-foreground">
         Masz 14 dni od otrzymania zamówienia, aby odstąpić od umowy bez podania przyczyny. Wypełnij
         formularz — od razu wyślemy potwierdzenie na Twój e-mail. Możesz też napisać do nas w

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { RecipeCard } from "@/features/recipes/components/RecipeCard";
 import { getPublishedRecipes } from "@/features/recipes/lib/queries";
@@ -29,7 +30,7 @@ export default async function PrzepisyPage() {
           { name: "Przepisy", href: "/przepisy" },
         ]}
       />
-      <h1 className="mt-4 font-heading text-3xl text-foreground">Przepisy</h1>
+      <PageTitle className="mt-4">Przepisy</PageTitle>
       <p className="mt-3 max-w-3xl text-muted-foreground">
         Proste przepisy z produktami z naszego sklepu – od matchy i kawy po śniadania i domowe
         przekąski. Więcej o samych produktach przeczytasz w{" "}

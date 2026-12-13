@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { readFaq } from "@/features/glossary/lib/queries";
@@ -91,7 +92,7 @@ export default async function PrzepisPage({ params }: Props) {
       />
 
       <article className="mt-4 max-w-3xl">
-        <h1 className="font-heading text-3xl text-foreground md:text-4xl">{recipe.titlePl}</h1>
+        <PageTitle>{recipe.titlePl}</PageTitle>
         <p className="mt-3 text-lg text-muted-foreground">{recipe.excerptPl}</p>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
           {recipe.prepMinutes != null && <li>Przygotowanie: {recipe.prepMinutes} min</li>}

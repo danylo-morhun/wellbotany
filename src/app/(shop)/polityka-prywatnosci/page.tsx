@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { isP24Enabled } from "@/features/przelewy24/lib/config";
 import {
@@ -204,7 +205,7 @@ export default function PolitykaPrywatnosciPage() {
           { name: "Polityka prywatności", href: "/polityka-prywatnosci" },
         ]}
       />
-      <h1 className="mb-2 text-3xl">Polityka prywatności</h1>
+      <PageTitle className="mb-2">Polityka prywatności</PageTitle>
       <p className="mb-8 text-sm text-muted-foreground">
         Poniżej znajdziesz najważniejsze informacje o zasadach przetwarzania Twoich danych osobowych
         oraz plikach cookies w sklepie Well Botany, przygotowane zgodnie z Rozporządzeniem
