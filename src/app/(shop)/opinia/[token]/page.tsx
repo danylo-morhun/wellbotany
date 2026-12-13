@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/PageContainer";
 import { PageTitle } from "@/components/PageTitle";
 import { ReviewForm } from "@/features/reviews/components/ReviewForm";
 import { getReviewableOrder, publicName } from "@/features/reviews/lib/queries";
@@ -15,7 +16,7 @@ export default async function OpiniaPage({ params }: Props) {
   const order = await getReviewableOrder(token);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <PageContainer width="2xl" className="py-10">
       <PageTitle>Oceń zakupy</PageTitle>
       {order ? (
         <>
@@ -39,6 +40,6 @@ export default async function OpiniaPage({ params }: Props) {
           napisz do nas na kontakt@wellbotany.pl.
         </p>
       )}
-    </div>
+    </PageContainer>
   );
 }

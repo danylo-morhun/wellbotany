@@ -2,6 +2,7 @@ import { Heart } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { PageTitle } from "@/components/PageTitle";
 import { ctaClass } from "@/components/ui/cta";
 import { WishlistItemCard } from "@/features/wishlist/components/WishlistItemCard";
@@ -36,13 +37,13 @@ export default async function UlubinonePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer width="2xl" className="py-8">
       <PageTitle className="mb-8">Ulubione ({items.length})</PageTitle>
       <div className="space-y-3">
         {items.map((item) => (
           <WishlistItemCard key={item.id} item={item} />
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }

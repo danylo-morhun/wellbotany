@@ -2,6 +2,7 @@ import { CheckCircle, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageContainer } from "@/components/PageContainer";
 import { PageTitle } from "@/components/PageTitle";
 import { ctaClass } from "@/components/ui/cta";
 import { hashedContact } from "@/features/ads/lib/user-data";
@@ -88,7 +89,7 @@ export default async function PotwierdzeniePage({ params, searchParams }: Props)
   const contact = hashedContact(order.customerEmail, order.customerPhone);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer width="2xl" className="py-8">
       <TrackPurchase
         orderNumber={order.orderNumber}
         totalPln={order.totalPln}
@@ -225,6 +226,6 @@ export default async function PotwierdzeniePage({ params, searchParams }: Props)
           Strona główna
         </Link>
       </div>
-    </div>
+    </PageContainer>
   );
 }

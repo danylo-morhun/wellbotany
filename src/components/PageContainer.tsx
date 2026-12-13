@@ -6,6 +6,7 @@ export const PAGE_EDGE = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
 
 const WIDTHS = {
   prose: "max-w-prose",
+  "2xl": "max-w-2xl",
   "3xl": "max-w-3xl",
   "5xl": "max-w-5xl",
   "6xl": "max-w-6xl",
