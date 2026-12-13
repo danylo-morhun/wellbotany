@@ -53,7 +53,7 @@ export default async function MarkiPage() {
         <div>
           {Array.from(groups.entries()).map(([letter, letterBrands]) => (
             <section key={letter} className="flex gap-4 md:gap-8">
-              <div className="w-6 shrink-0 pt-5 text-sm font-semibold text-muted-foreground/60 md:w-10 md:text-base">
+              <div className="w-6 shrink-0 pt-5 text-sm font-semibold text-muted-foreground md:w-10 md:text-base">
                 {letter}
               </div>
               <div className="flex-1 divide-y divide-border/60 border-b border-border/60">
