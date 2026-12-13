@@ -269,7 +269,7 @@
   --matcha-tint: #cbd7ae;
   --matcha-lime: #cfe09b;
   --matcha-ink: #1f3326;
-  --matcha-muted: #4a6152;
+  --matcha-muted: #435849; /* 5:1 on matcha-tint (was #4a6152, 4.44) */
 
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
