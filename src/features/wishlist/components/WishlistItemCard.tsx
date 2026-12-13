@@ -4,6 +4,7 @@ import { ShoppingCart, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
+import { Cta } from "@/components/ui/cta";
 import { addToCart } from "@/features/cart/actions";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
@@ -93,15 +94,14 @@ export function WishlistItemCard({ item }: Props) {
           <Trash2 className="size-4" />
         </button>
         {variant && inStock && (
-          <button
-            type="button"
+          <Cta
+            size="sm"
             onClick={() => doAddToCart({ variantId: variant.id, quantity: 1 })}
             disabled={adding}
-            className="flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none disabled:opacity-50"
           >
             <ShoppingCart className="size-3" />
             {adding ? "…" : "Do koszyka"}
-          </button>
+          </Cta>
         )}
       </div>
     </div>
