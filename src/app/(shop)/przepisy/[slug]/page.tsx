@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/PageTitle";
+import { pageSectionTitleClass } from "@/components/SectionHeading";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { readFaq } from "@/features/glossary/lib/queries";
@@ -18,6 +19,7 @@ import {
   pageSeo,
   toJsonLdScript,
 } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -137,7 +139,7 @@ export default async function PrzepisPage({ params }: Props) {
         )}
 
         <section className="mt-8 rounded-2xl bg-card p-6 shadow-card">
-          <h2 className="font-heading text-xl text-foreground">Składniki</h2>
+          <h2 className={pageSectionTitleClass}>Składniki</h2>
           <ul className="mt-4 space-y-2 text-sm">
             {recipe.ingredients.map((i) => (
               <li key={i.id} className="flex gap-2">
@@ -163,7 +165,7 @@ export default async function PrzepisPage({ params }: Props) {
         </section>
 
         <section className="mt-8">
-          <h2 className="font-heading text-xl text-foreground">Przygotowanie</h2>
+          <h2 className={pageSectionTitleClass}>Przygotowanie</h2>
           <ol className="mt-4 space-y-4">
             {steps.map((step, i) => (
               <li key={step.text} id={`krok-${i + 1}`} className="flex scroll-mt-28 gap-4">
@@ -194,9 +196,7 @@ export default async function PrzepisPage({ params }: Props) {
             // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by toJsonLdScript
             dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildFaqJsonLd(faq)) }}
           />
-          <h2 className="mb-4 font-heading text-xl text-foreground">
-            Najczęściej zadawane pytania
-          </h2>
+          <h2 className={cn(pageSectionTitleClass, "mb-4")}>Najczęściej zadawane pytania</h2>
           <div className="space-y-3">
             {faq.map((row) => (
               <details key={row.q} className="group rounded-2xl bg-card shadow-card">
@@ -212,7 +212,7 @@ export default async function PrzepisPage({ params }: Props) {
 
       {products.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-6 font-heading text-2xl text-foreground">Produkty z przepisu</h2>
+          <h2 className={cn(pageSectionTitleClass, "mb-6")}>Produkty z przepisu</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {products.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} headingLevel={3} />
