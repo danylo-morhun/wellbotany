@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { Cta } from "@/components/ui/cta";
 import { submitReviews } from "../actions";
 import { REVIEW_MIN_LENGTH } from "../schema";
 
@@ -205,13 +206,9 @@ export function ReviewForm({ token, suggestedName, products, existing, existingS
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={isPending || total === 0 || authorName.trim().length < 2}
-        className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-deep disabled:opacity-50"
-      >
+      <Cta type="submit" disabled={isPending || total === 0 || authorName.trim().length < 2}>
         {isPending ? "Wysyłanie…" : `Wyślij opinie (${total})`}
-      </button>
+      </Cta>
       <p className="text-xs text-muted-foreground">
         Opinie publikujemy po weryfikacji. Pod opinią pokażemy wyłącznie podany podpis — nie wpisuj
         pełnego nazwiska.

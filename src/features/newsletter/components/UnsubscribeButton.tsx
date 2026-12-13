@@ -1,6 +1,7 @@
 "use client";
 
 import { useAction } from "next-safe-action/hooks";
+import { Cta } from "@/components/ui/cta";
 import { unsubscribeFromNewsletter } from "../actions";
 
 export function UnsubscribeButton({ email, token }: { email: string; token: string }) {
@@ -15,14 +16,9 @@ export function UnsubscribeButton({ email, token }: { email: string; token: stri
 
   return (
     <div className="space-y-3">
-      <button
-        type="button"
-        onClick={() => execute({ email, token })}
-        disabled={isPending}
-        className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-deep disabled:opacity-60"
-      >
+      <Cta onClick={() => execute({ email, token })} disabled={isPending}>
         {isPending ? "Wypisywanie…" : "Wypisz mnie z newslettera"}
-      </button>
+      </Cta>
       {result.serverError && <p className="text-sm text-destructive">{result.serverError}</p>}
     </div>
   );

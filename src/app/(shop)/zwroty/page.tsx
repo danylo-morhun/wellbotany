@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PrintButton } from "@/components/PrintButton";
+import { ctaClass } from "@/components/ui/cta";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { SELLER } from "@/lib/seller";
 import { pageSeo } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-static";
 
@@ -45,10 +47,7 @@ export default function ZwrotyPage() {
             przed upływem terminu albo skorzystaj z formularza online — potwierdzenie otrzymasz od
             razu na e-mail. Wzór formularza odstąpienia do wydruku znajdziesz poniżej.
           </p>
-          <Link
-            href="/odstapienie"
-            className="mt-4 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-deep"
-          >
+          <Link href="/odstapienie" className={cn(ctaClass(), "mt-4")}>
             Odstąp od umowy tutaj
           </Link>
         </section>

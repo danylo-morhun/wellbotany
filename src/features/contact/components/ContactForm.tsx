@@ -3,6 +3,7 @@
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { Cta } from "@/components/ui/cta";
 import { FieldError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
 import { toast } from "@/lib/toast";
@@ -126,18 +127,14 @@ export function ContactForm() {
         />
         <FieldError id={a11y.message.errorId} message={errors.message} />
       </div>
-      <button
-        type="submit"
-        disabled={isExecuting}
-        className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100"
-      >
+      <Cta type="submit" disabled={isExecuting}>
         <span
           key={isExecuting ? "loading" : "idle"}
           className="inline-block animate-text-in motion-reduce:animate-none"
         >
           {isExecuting ? "Wysyłanie…" : "Wyślij wiadomość"}
         </span>
-      </button>
+      </Cta>
       <PrivacyNote purpose="Dane przetwarzamy, aby odpowiedzieć na Twoją wiadomość." />
     </form>
   );

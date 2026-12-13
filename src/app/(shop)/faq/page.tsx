@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ctaClass } from "@/components/ui/cta";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
 import { isP24Enabled } from "@/features/przelewy24/lib/config";
@@ -7,6 +8,7 @@ import { getShopSettings } from "@/features/settings/lib/shop-settings";
 import { formatPriceCompact } from "@/lib/format";
 import { PICKUP_HOLD_DAYS } from "@/lib/pickup-locations";
 import { buildFaqJsonLd, pageSeo, toJsonLdScript } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-static";
 
@@ -278,10 +280,7 @@ export default async function FaqPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           Napisz do nas — odpowiemy w ciągu jednego dnia roboczego.
         </p>
-        <Link
-          href="/kontakt"
-          className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none"
-        >
+        <Link href="/kontakt" className={cn(ctaClass(), "mt-4")}>
           Napisz do nas
         </Link>
       </div>
