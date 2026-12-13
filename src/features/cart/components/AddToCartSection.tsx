@@ -3,6 +3,7 @@
 import { Check, Minus, Plus, ShoppingCart, Truck } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { DiscountBadge } from "@/components/ui/discount-badge";
 import { useVariantSelection } from "@/features/catalog/components/VariantSelection";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
@@ -181,11 +182,11 @@ export function AddToCartSection({ variants, ordersPaused = false, productName }
         </div>
       )}
 
-      <button
-        type="button"
+      <Cta
+        size="lg"
+        wide
         disabled={isExecuting || !available}
         onClick={() => execute({ variantId: selected.id, quantity })}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         {succeeded && !isExecuting ? (
           <Check className="size-4" aria-hidden />
@@ -206,7 +207,7 @@ export function AddToCartSection({ variants, ordersPaused = false, productName }
                   ? "Dodano"
                   : "Dodaj do koszyka"}
         </span>
-      </button>
+      </Cta>
 
       {!ordersPaused && selected.stock <= 0 && <StockAlertForm variantId={selected.id} />}
     </div>

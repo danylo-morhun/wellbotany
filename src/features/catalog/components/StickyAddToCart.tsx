@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { addToCart } from "@/features/cart/actions";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { trackItems } from "@/lib/analytics";
@@ -78,11 +79,9 @@ export function StickyAddToCart({
           <p className="line-clamp-1 text-sm font-semibold">{productName}</p>
           <p className="text-lg font-bold text-primary">{formatPrice(price)}</p>
         </div>
-        <button
-          type="button"
+        <Cta
           onClick={() => execute({ variantId: selectedVariantId, quantity: 1 })}
           disabled={isExecuting || stock <= 0}
-          className="min-h-11 rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
         >
           <span
             key={stock <= 0 ? "brak" : isExecuting ? "loading" : succeeded ? "success" : "idle"}
@@ -101,7 +100,7 @@ export function StickyAddToCart({
               "Dodaj do koszyka"
             )}
           </span>
-        </button>
+        </Cta>
       </div>
     </div>
   );
