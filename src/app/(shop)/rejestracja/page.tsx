@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { PageTitle } from "@/components/PageTitle";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
 
 export const metadata = {
@@ -13,7 +14,7 @@ export default async function RegisterPage() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
       <div className="rounded-2xl bg-card p-6 shadow-card sm:p-8">
-        <h1 className="mb-8 text-balance text-2xl">Utwórz konto</h1>
+        <PageTitle className="mb-8">Utwórz konto</PageTitle>
         <RegisterForm />
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Masz już konto?{" "}

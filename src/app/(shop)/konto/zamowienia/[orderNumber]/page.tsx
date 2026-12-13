@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { BankTransferDetails } from "@/features/checkout/components/BankTransferDetails";
 import { PAYMENT_LABELS } from "@/features/checkout/lib/payment";
 import { shippingLabel } from "@/features/checkout/lib/shipping";
@@ -71,7 +72,7 @@ export default async function OrderDetailPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">{order.orderNumber}</h1>
+          <PageTitle>{order.orderNumber}</PageTitle>
           <p className="text-sm text-muted-foreground">
             {order.createdAt.toLocaleDateString("pl-PL", {
               day: "numeric",

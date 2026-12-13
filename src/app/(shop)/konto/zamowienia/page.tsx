@@ -1,6 +1,7 @@
 import { PackageSearch } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { ctaClass } from "@/components/ui/cta";
 import { orderStatusLabel } from "@/features/orders/lib/status-labels";
 import { auth } from "@/lib/auth";
@@ -29,7 +30,7 @@ export default async function ZamowieniaPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Zamówienia</h1>
+      <PageTitle>Zamówienia</PageTitle>
 
       {orders.length === 0 && (
         <div className="flex flex-col items-center gap-4 rounded-2xl bg-card p-10 text-center shadow-card">
