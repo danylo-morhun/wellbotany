@@ -11,6 +11,14 @@ export const metadata: Metadata = {
   ...pageSeo("/zestawy-prezentowe/stworz"),
 };
 
+type CategoryChain = { namePl: string; parent?: CategoryChain | null } | null;
+
+function rootCategoryName(category: CategoryChain): string | null {
+  let c = category;
+  while (c?.parent) c = c.parent;
+  return c?.namePl ?? null;
+}
+
 export default async function GiftBuilderPage() {
   const savedSettings = await prisma.giftBuilderSettings.findUnique({ where: { id: 1 } });
   const settings = savedSettings ?? DEFAULT_GIFT_BUILDER_POLICY;
@@ -35,6 +43,13 @@ export default async function GiftBuilderPage() {
         product: {
           select: {
             namePl: true,
+            // Root category names the filter chips (Suplementy, Zdrowa żywność, …)
+            category: {
+              select: {
+                namePl: true,
+                parent: { select: { namePl: true, parent: { select: { namePl: true } } } },
+              },
+            },
             images: {
               select: { url: true },
               take: 1,
@@ -59,6 +74,7 @@ export default async function GiftBuilderPage() {
     pricePln: v.pricePln,
     stock: v.stock,
     imageUrl: v.product.images[0]?.url ?? null,
+    group: rootCategoryName(v.product.category),
   }));
 
   return (
