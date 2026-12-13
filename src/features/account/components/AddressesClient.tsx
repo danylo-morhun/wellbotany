@@ -28,7 +28,7 @@ export function AddressesClient({ addresses }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <PageTitle>Adresy dostawy</PageTitle>
+        <PageTitle size="compact">Adresy dostawy</PageTitle>
         {!editing && <Cta onClick={() => setEditing({})}>+ Dodaj adres</Cta>}
       </div>
 
