@@ -428,7 +428,7 @@ export default async function ProduktPage({ params }: Props) {
               <section id="opis" className="scroll-mt-28 lg:scroll-mt-44">
                 <SectionHeading size="page" title="Opis" />
                 <div
-                  className="prose prose-sm mt-3 max-w-none text-muted-foreground prose-headings:font-semibold prose-headings:text-foreground prose-strong:text-foreground prose-ul:my-3 prose-li:my-1 prose-li:marker:text-primary"
+                  className="prose prose-sm mt-3 max-w-none text-muted-foreground prose-headings:font-sans prose-headings:font-semibold prose-headings:tracking-normal prose-headings:text-foreground prose-h2:text-base prose-h3:text-sm prose-strong:text-foreground prose-ul:my-3 prose-li:my-1 prose-li:marker:text-primary"
                   dangerouslySetInnerHTML={{ __html: sanitizeRichText(product.descriptionPl) }}
                 />
               </section>
