@@ -2,6 +2,7 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { FieldError, FormError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
 import { formatPostalCode } from "@/lib/postal-code";
@@ -213,20 +214,12 @@ export function AddressForm({ initial, onDone }: Props) {
       </label>
 
       <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none disabled:opacity-50"
-        >
+        <Cta type="submit" disabled={isPending}>
           {isPending ? "Zapisywanie..." : "Zapisz"}
-        </button>
-        <button
-          type="button"
-          onClick={onDone}
-          className="rounded-lg border border-border px-5 py-2 text-sm font-medium hover:bg-muted"
-        >
+        </Cta>
+        <Cta tone="outline" onClick={onDone}>
           Anuluj
-        </button>
+        </Cta>
       </div>
     </form>
   );

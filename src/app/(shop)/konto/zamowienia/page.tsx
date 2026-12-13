@@ -1,6 +1,7 @@
 import { PackageSearch } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ctaClass } from "@/components/ui/cta";
 import { orderStatusLabel } from "@/features/orders/lib/status-labels";
 import { auth } from "@/lib/auth";
 import { formatPrice } from "@/lib/format";
@@ -37,10 +38,7 @@ export default async function ZamowieniaPage() {
           <p className="text-sm text-muted-foreground">
             Twoje zamówienia pojawią się tutaj, gdy tylko coś kupisz.
           </p>
-          <Link
-            href="/katalog"
-            className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary-deep motion-reduce:transition-none"
-          >
+          <Link href="/katalog" className={ctaClass()}>
             Przejdź do katalogu
           </Link>
         </div>

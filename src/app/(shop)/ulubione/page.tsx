@@ -2,6 +2,7 @@ import { Heart } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { ctaClass } from "@/components/ui/cta";
 import { WishlistItemCard } from "@/features/wishlist/components/WishlistItemCard";
 import { getWishlist, WISHLIST_COOKIE_NAME } from "@/features/wishlist/lib/session";
 
@@ -25,10 +26,7 @@ export default async function UlubinonePage() {
           <p className="text-muted-foreground">
             Dodaj produkty do ulubionych, klikając ikonę serca na stronie produktu.
           </p>
-          <Link
-            href="/katalog"
-            className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary-deep motion-reduce:transition-none"
-          >
+          <Link href="/katalog" className={ctaClass()}>
             Przejdź do katalogu
           </Link>
         </div>

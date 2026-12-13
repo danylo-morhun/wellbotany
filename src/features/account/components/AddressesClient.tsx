@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import type { AddressInput } from "../schema";
 import { AddressCard } from "./AddressCard";
 import { AddressForm } from "./AddressForm";
@@ -27,15 +28,7 @@ export function AddressesClient({ addresses }: Props) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Adresy dostawy</h1>
-        {!editing && (
-          <button
-            type="button"
-            onClick={() => setEditing({})}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none"
-          >
-            + Dodaj adres
-          </button>
-        )}
+        {!editing && <Cta onClick={() => setEditing({})}>+ Dodaj adres</Cta>}
       </div>
 
       {editing && <AddressForm initial={editing} onDone={() => setEditing(null)} />}
