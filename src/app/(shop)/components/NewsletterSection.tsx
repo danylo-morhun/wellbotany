@@ -22,7 +22,7 @@ export function NewsletterSection() {
         <PrivacyNote
           consent
           purpose="Zapisując się, zgadzasz się na newsletter — e-mail przetwarzamy, aby wysyłać kod rabatowy, promocje i porady."
-          className="mx-auto mt-3 max-w-md text-xs text-band-foreground/60"
+          className="mx-auto mt-3 max-w-md text-xs text-band-foreground/80"
           linkClassName="underline hover:text-band-foreground"
         />
       </div>
