@@ -2,9 +2,11 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useState } from "react";
+import { inputClass } from "@/components/ui/field";
 import { verifyCoupon } from "@/features/checkout/actions";
 import { formatPrice } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import { clearSavedCoupon, readSavedCoupon, saveCoupon } from "../lib/saved-coupon";
 
 type CouponState = {
@@ -69,7 +71,7 @@ export function CouponInput({ subtotal, saleSubtotal, onDiscount }: Props) {
           onKeyDown={(e) => e.key === "Enter" && handleVerify()}
           autoComplete="off"
           aria-describedby="cart-coupon-result"
-          className="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm uppercase tracking-wider focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-[border-color,box-shadow] duration-150"
+          className={cn(inputClass, "min-w-0 flex-1 uppercase tracking-wider")}
         />
         <button
           type="button"
