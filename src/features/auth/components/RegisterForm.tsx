@@ -4,6 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useMemo, useState } from "react";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { Cta } from "@/components/ui/cta";
 import { FieldError, FormError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
 import { registerCustomer } from "../actions";
@@ -205,13 +206,9 @@ export function RegisterForm() {
         <FieldError id={a11y.acceptedTerms.errorId} message={errors.acceptedTerms} />
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending || !form.acceptedTerms}
-        className="w-full rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
-      >
+      <Cta type="submit" size="lg" wide disabled={isPending || !form.acceptedTerms}>
         {isPending ? "Rejestracja..." : "Zarejestruj się"}
-      </button>
+      </Cta>
       <PrivacyNote purpose="Dane przetwarzamy, aby prowadzić Twoje konto." />
     </form>
   );
