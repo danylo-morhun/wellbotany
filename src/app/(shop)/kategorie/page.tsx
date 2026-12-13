@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { getCategories } from "@/features/catalog/actions";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { childrenOf } from "@/features/catalog/lib/nav";
@@ -31,7 +32,7 @@ export default async function KategoriePage() {
         ]}
       />
       <div className="mb-10">
-        <h1 className="text-4xl font-bold tracking-tight">Kategorie</h1>
+        <PageTitle>Kategorie</PageTitle>
         <p className="mt-2 text-muted-foreground">Znajdź produkty dopasowane do Twoich potrzeb</p>
       </div>
 

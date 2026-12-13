@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageTitle } from "@/components/PageTitle";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { CategoryProductResults } from "@/features/catalog/components/CategoryProductResults";
 import { FilterDrawerButtonData } from "@/features/catalog/components/FilterDrawerButtonData";
@@ -73,9 +74,7 @@ export default async function MarkiSlugPage({ params, searchParams }: Props) {
           />
         )}
         <div>
-          <h1 className="text-balance text-2xl text-foreground">
-            {brand.name} – suplementy, sklep
-          </h1>
+          <PageTitle>{brand.name} – suplementy, sklep</PageTitle>
           {brand.description && <p className="mt-1 text-muted-foreground">{brand.description}</p>}
           {brand.website && (
             <a

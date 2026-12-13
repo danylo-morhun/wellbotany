@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle } from "@/components/PageTitle";
 import { MAIN_IMAGE_FIRST } from "@/features/catalog/lib/main-image";
 import { GiftBuilder } from "@/features/gift-sets/components/GiftBuilder";
 import { DEFAULT_GIFT_BUILDER_POLICY } from "@/features/gift-sets/lib/pricing";
@@ -17,7 +18,7 @@ export default async function GiftBuilderPage() {
   if (!settings.isActive) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-bold">Kreator zestawów jest chwilowo niedostępny</h1>
+        <PageTitle>Kreator zestawów jest chwilowo niedostępny</PageTitle>
         <p className="mt-2 text-muted-foreground">Zajrzyj do gotowych zestawów prezentowych.</p>
       </div>
     );
@@ -63,7 +64,7 @@ export default async function GiftBuilderPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">{settings.namePl}</h1>
+        <PageTitle>{settings.namePl}</PageTitle>
         <p className="mt-2 text-muted-foreground">
           Wybierz od {settings.minItems} do {settings.maxItems} produktów i złóż zestaw dokładnie
           dla siebie.

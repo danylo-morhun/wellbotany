@@ -2,6 +2,7 @@ import { ShoppingCart } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { PageTitle } from "@/components/PageTitle";
 import { ctaClass } from "@/components/ui/cta";
 import { CartList } from "@/features/cart/components/CartList";
 import { CartSummary } from "@/features/cart/components/CartSummary";
@@ -45,7 +46,7 @@ export default async function KoszykPage() {
             <ShoppingCart className="size-9 text-muted-foreground" />
           </div>
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold">Twój koszyk jest pusty</h1>
+            <PageTitle>Twój koszyk jest pusty</PageTitle>
             <p className="text-muted-foreground">Przejrzyj katalog i dodaj produkty do koszyka.</p>
           </div>
           <Link href="/katalog" className={ctaClass()}>
@@ -65,12 +66,12 @@ export default async function KoszykPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <PageTitle>
           Koszyk{" "}
           <span className="text-lg font-normal text-muted-foreground">
             ({itemCount} {pluralPl(itemCount, "produkt", "produkty", "produktów")})
           </span>
-        </h1>
+        </PageTitle>
         <Link
           href="/katalog"
           className="group flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"

@@ -1,6 +1,7 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import { GiftSetCard, type GiftSetListItem } from "@/features/gift-sets/components/GiftSetCard";
@@ -52,7 +53,7 @@ export default async function GiftSetsPage() {
         ]}
       />
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Zestawy prezentowe</h1>
+        <PageTitle>Zestawy prezentowe</PageTitle>
         <p className="mt-2 text-muted-foreground">
           Gotowe zestawy dobrane przez nas albo złóż własny, dokładnie taki, jaki chcesz podarować.
         </p>
