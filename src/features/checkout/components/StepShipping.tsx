@@ -3,6 +3,7 @@
 import { Store } from "lucide-react";
 import Image from "next/image";
 import { Fragment, type RefObject, useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { FieldError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
 import { formatPrice } from "@/lib/format";
@@ -359,19 +360,12 @@ export function StepShipping({
       </fieldset>
 
       <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex-1 rounded-full border border-border px-4 py-3 text-sm font-medium hover:bg-muted/50"
-        >
+        <Cta tone="outline" size="lg" onClick={onBack} className="flex-1">
           Wstecz
-        </button>
-        <button
-          type="submit"
-          className="flex-1 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none"
-        >
+        </Cta>
+        <Cta type="submit" size="lg" className="flex-1">
           Dalej: Płatność
-        </button>
+        </Cta>
       </div>
     </form>
   );

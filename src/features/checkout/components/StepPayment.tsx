@@ -3,6 +3,7 @@
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { type RefObject, useRef, useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { FieldError, FormError, inputClass } from "@/components/ui/field";
 import { groupCartItems } from "@/features/cart/lib/grouping";
 import { effectiveUnitPricePln } from "@/features/cart/lib/pricing";
@@ -262,25 +263,20 @@ export function StepPayment({
 
       {/* Phones: the long legally-worded button gets the full width, Wstecz goes under it */}
       <div className="flex flex-col-reverse gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={pending}
-          className="flex-1 rounded-full border border-border px-4 py-3 text-sm font-medium transition-press hover:bg-muted/50 active:scale-[0.97] disabled:opacity-50 motion-reduce:active:scale-100"
-        >
+        <Cta tone="outline" size="lg" onClick={onBack} disabled={pending} className="flex-1">
           Wstecz
-        </button>
-        <button
-          type="button"
+        </Cta>
+        <Cta
+          size="lg"
           onClick={handleSubmit}
           disabled={pending}
-          className="flex-1 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="h-auto min-h-12 flex-1 whitespace-normal py-3 text-center"
         >
           {/* Wording required by art. 17 ust. 3 ustawy o prawach konsumenta */}
           {pending
             ? "Składam zamówienie…"
             : `Zamawiam z obowiązkiem zapłaty — ${formatPrice(total)}`}
-        </button>
+        </Cta>
       </div>
       <div className="space-y-1.5 text-center text-xs text-muted-foreground">
         {!isOfflinePayment(data.paymentMethod) && (
