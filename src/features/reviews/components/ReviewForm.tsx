@@ -6,6 +6,8 @@ import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import { PrivacyNote } from "@/components/PrivacyNote";
 import { Cta } from "@/components/ui/cta";
+import { inputClass } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 import { submitReviews } from "../actions";
 import { REVIEW_MIN_LENGTH } from "../schema";
 
@@ -127,7 +129,7 @@ export function ReviewForm({ token, suggestedName, products, existing, existingS
           onChange={(e) => setAuthorName(e.target.value)}
           maxLength={40}
           required
-          className="mt-1 w-full max-w-xs rounded-lg border border-input bg-background px-3 py-2 text-sm"
+          className={cn(inputClass, "mt-1 max-w-xs")}
         />
         <p className="mt-1 text-xs text-muted-foreground">Np. imię i pierwsza litera nazwiska.</p>
       </div>
@@ -154,7 +156,7 @@ export function ReviewForm({ token, suggestedName, products, existing, existingS
               maxLength={2000}
               placeholder="Komentarz (nieobowiązkowy)"
               aria-label="Opinia o zakupach w Well Botany"
-              className="mt-3 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              className={cn(inputClass, "mt-3")}
             />
           </>
         )}
@@ -190,7 +192,7 @@ export function ReviewForm({ token, suggestedName, products, existing, existingS
                   maxLength={2000}
                   placeholder="Jak sprawdza się produkt? Smak, forma, wygoda stosowania…"
                   aria-label={`Opinia o produkcie ${product.namePl}`}
-                  className="mt-3 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  className={cn(inputClass, "mt-3")}
                 />
               </>
             )}
