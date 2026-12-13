@@ -11,6 +11,7 @@ import type { CartItem } from "@/features/cart/lib/session";
 import { cartDiscount, type TierPromo } from "@/features/promotions/lib/tiered";
 import { trackItems } from "@/lib/analytics";
 import { hasMarketingConsent } from "@/lib/consent";
+import { formatPrice } from "@/lib/format";
 import type { PickupLocationKey } from "@/lib/pickup-locations";
 import { toast } from "@/lib/toast";
 import { placeOrder, verifyCoupon } from "../actions";
@@ -302,7 +303,7 @@ export function CheckoutForm({
     <div className="relative">
       {/* Step indicator */}
       <nav aria-label="Etapy zamówienia" className="mb-8">
-        <ol className="flex items-center justify-center gap-2">
+        <ol className="flex items-center justify-center gap-2 lg:justify-start">
           {STEP_LABELS.map((label, i) => {
             const n = i + 1;
             const active = step === n;
@@ -345,6 +346,16 @@ export function CheckoutForm({
         </ol>
       </nav>
 
+      {/* Phones: the summary comes after the form, so the amount is named up front (audit option C) */}
+      {(step === 1 || step === 2) && (
+        <a
+          href="#podsumowanie"
+          className="mb-6 flex min-h-11 items-center justify-between rounded-2xl bg-secondary px-4 text-sm lg:hidden"
+        >
+          <span>Produkty w koszyku</span>
+          <span className="font-semibold">{formatPrice(totals.productsPln)}</span>
+        </a>
+      )}
       {(step === 1 || step === 2) && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           {step === 1 && (
@@ -387,26 +398,29 @@ export function CheckoutForm({
           />
         </div>
       )}
+      {/* Same column as steps 1–2, so the form does not jump wider on the last step */}
       {step === 3 && (
-        <StepPayment
-          headingRef={headingRef}
-          data={formData}
-          onChange={update}
-          onBack={() => goToStep(2)}
-          onSubmit={handlePlaceOrder}
-          items={items}
-          subtotal={subtotal}
-          discount={discount}
-          promoName={promo?.name}
-          totals={totals}
-          couponResult={couponResult}
-          verifyingCoupon={verifyingCoupon}
-          onVerifyCoupon={verifyCouponCode}
-          onCouponEdit={() => setCouponResult(null)}
-          onlinePaymentsEnabled={onlinePaymentsEnabled}
-          pending={isPending || redirecting}
-          error={error}
-        />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <StepPayment
+            headingRef={headingRef}
+            data={formData}
+            onChange={update}
+            onBack={() => goToStep(2)}
+            onSubmit={handlePlaceOrder}
+            items={items}
+            subtotal={subtotal}
+            discount={discount}
+            promoName={promo?.name}
+            totals={totals}
+            couponResult={couponResult}
+            verifyingCoupon={verifyingCoupon}
+            onVerifyCoupon={verifyCouponCode}
+            onCouponEdit={() => setCouponResult(null)}
+            onlinePaymentsEnabled={onlinePaymentsEnabled}
+            pending={isPending || redirecting}
+            error={error}
+          />
+        </div>
       )}
 
       {redirecting && (
