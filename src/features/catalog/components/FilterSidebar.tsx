@@ -496,7 +496,7 @@ export function FilterSidebar({
                   aria-pressed={isActive}
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-secondary font-semibold text-primary ring-1 ring-primary"
+                      ? "bg-secondary font-semibold text-primary-ink ring-1 ring-primary"
                       : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}
                 >

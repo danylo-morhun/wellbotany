@@ -51,7 +51,7 @@ export default async function PrzepisyPage() {
               <a
                 key={t}
                 href={`#${t}`}
-                className="rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-primary hover:bg-secondary/70"
+                className="rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-primary-ink hover:bg-secondary/70"
               >
                 {RECIPE_TAGS[t]}
               </a>
