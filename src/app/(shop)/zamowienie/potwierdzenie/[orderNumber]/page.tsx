@@ -2,6 +2,7 @@ import { CheckCircle, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { ctaClass } from "@/components/ui/cta";
 import { hashedContact } from "@/features/ads/lib/user-data";
 import { BankTransferDetails } from "@/features/checkout/components/BankTransferDetails";
@@ -109,9 +110,9 @@ export default async function PotwierdzeniePage({ params, searchParams }: Props)
         ) : (
           <Clock className="size-12 text-warning" aria-hidden />
         )}
-        <h1 className="text-balance text-2xl">
+        <PageTitle>
           {order.paymentStatus === "CAPTURED" ? "Zamówienie opłacone" : "Zamówienie złożone"}
-        </h1>
+        </PageTitle>
         <p className="text-muted-foreground">
           Numer zamówienia:{" "}
           <span className="font-semibold text-foreground">{order.orderNumber}</span>
