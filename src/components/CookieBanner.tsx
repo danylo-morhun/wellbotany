@@ -15,7 +15,7 @@ import { MARKETING_TOOLS } from "@/lib/marketing-config";
 
 // Equal weight on purpose: rejecting must be as easy and visible as accepting (PKE art. 399, EDPB)
 const BUTTON =
-  "rounded-lg bg-background px-4 py-2 text-sm font-medium text-foreground transition-opacity hover:opacity-90";
+  "min-h-10 rounded-full bg-background px-3 py-2 text-xs font-medium text-foreground transition-opacity hover:opacity-90 sm:px-4 sm:text-sm";
 
 const NONE: Consent = { analytics: false, marketing: false };
 const ALL: Consent = { analytics: true, marketing: true };
@@ -79,9 +79,10 @@ export function CookieBanner() {
       aria-modal="false"
       aria-live="polite"
       aria-label="Zgoda na pliki cookie"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-2xl flex-col gap-3 rounded-2xl bg-foreground p-4 text-background shadow-float print:hidden"
+      className="fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl bg-foreground p-3 text-background shadow-float sm:inset-x-4 sm:bottom-4 sm:gap-3 sm:p-4 print:hidden"
     >
-      <p className="text-sm">
+      {/* Phones: the same words in a smaller size, so the banner covers less of the first screen */}
+      <p className="text-xs leading-snug sm:text-sm">
         Cookie niezbędne (koszyk, logowanie) działają zawsze. Za Twoją zgodą użyjemy też cookies
         analitycznych (Google Analytics i zapis, skąd do nas trafiłeś, przy zamówieniu)
         {MARKETING_ENABLED &&
@@ -96,7 +97,7 @@ export function CookieBanner() {
       </p>
 
       {settings && (
-        <fieldset className="flex flex-col gap-2 text-sm">
+        <fieldset className="flex flex-col gap-2 text-xs sm:text-sm">
           <legend className="sr-only">Wybierz kategorie cookies</legend>
           <label className="flex items-start gap-2 opacity-70">
             <input type="checkbox" checked disabled className="mt-0.5 size-4" />
