@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { SectionHeading } from "@/components/SectionHeading";
 import { Stars } from "@/features/reviews/components/Stars";
 import { pluralize } from "@/features/reviews/lib/plural";
 import type { getHomeReviews } from "@/features/reviews/lib/queries";
-import { SectionHeading } from "./SectionHeading";
 
 const MOBILE_LIMIT = 3;
 const dateFormat = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium" });

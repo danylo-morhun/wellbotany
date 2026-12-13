@@ -1,11 +1,11 @@
 import { ArrowRight, Clock, Mail, Phone } from "lucide-react";
 import Link from "next/link";
+import { SectionHeading, sectionTitleClass } from "@/components/SectionHeading";
 import { ctaClass } from "@/components/ui/cta";
 import type { CategoryItem } from "@/features/catalog/actions";
 import { getHomeGuides } from "@/features/catalog/lib/homepage";
 import { SELLER } from "@/lib/seller";
 import { cn } from "@/lib/utils";
-import { SectionHeading, sectionTitleClass } from "./SectionHeading";
 
 // Same hours as /kontakt and the footer
 

@@ -1,6 +1,6 @@
+import { SectionHeading } from "@/components/SectionHeading";
 import type { ProductListItem } from "@/features/catalog/actions";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
-import { SectionHeading } from "./SectionHeading";
 
 // Two rows on phones; the rest is one tap away
 const MOBILE_LIMIT = 4;

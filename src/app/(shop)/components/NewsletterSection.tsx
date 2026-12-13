@@ -1,7 +1,7 @@
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { sectionTitleClass } from "@/components/SectionHeading";
 import { NewsletterForm } from "@/features/newsletter/components/NewsletterForm";
 import { WELCOME_DISCOUNT_PERCENT } from "@/features/newsletter/lib/constants";
-import { sectionTitleClass } from "./SectionHeading";
 
 export function NewsletterSection() {
   return (
