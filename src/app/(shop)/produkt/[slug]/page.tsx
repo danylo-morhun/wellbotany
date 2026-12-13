@@ -353,7 +353,7 @@ export default async function ProduktPage({ params }: Props) {
                     {keyRowsHaveRws ? <p>%RWS – referencyjna wartość spożycia</p> : <span />}
                     <a
                       href="#sklad"
-                      className="font-medium text-primary underline-offset-4 hover:underline"
+                      className="inline-flex min-h-6 items-center font-medium text-primary-deep underline-offset-4 hover:underline"
                     >
                       Pełny skład
                     </a>
