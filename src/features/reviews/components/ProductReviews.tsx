@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionHeading } from "@/components/SectionHeading";
 import { pluralize } from "../lib/plural";
 import { Stars } from "./Stars";
 
@@ -13,9 +14,7 @@ const dateFormat = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium" });
 export function ProductReviews({ average, count, items }: Props) {
   return (
     <section id="opinie" aria-labelledby="opinie-heading" className="scroll-mt-28 lg:scroll-mt-44">
-      <h2 id="opinie-heading" className="text-lg font-semibold text-foreground">
-        Opinie klientów
-      </h2>
+      <SectionHeading id="opinie-heading" size="page" title="Opinie klientów" />
       {count > 0 && average ? (
         <>
           <div className="mt-3 flex items-center gap-3">
