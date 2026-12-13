@@ -52,9 +52,9 @@ export function Pagination({ filters, total, basePath = "/katalog" }: Props) {
           key={p}
           href={pageUrl(p)}
           aria-current={p === page ? "page" : undefined}
-          className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-sm ${
+          className={`flex h-10 min-w-10 items-center justify-center rounded-full border px-3 text-sm ${
             p === page
-              ? "border-primary bg-primary text-primary-foreground"
+              ? "border-primary bg-secondary font-semibold text-primary"
               : "border-border hover:bg-muted"
           }`}
         >
