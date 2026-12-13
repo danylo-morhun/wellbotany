@@ -103,7 +103,7 @@ export function VariantSearchPicker({ excludeIds, onPick }: Props) {
           role="listbox"
           aria-label="Wyniki wyszukiwania"
           aria-busy={isExecuting}
-          className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-border bg-card shadow-float"
+          className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg bg-card shadow-float"
         >
           {isExecuting && <p className="px-3 py-2 text-xs text-muted-foreground">Szukanie…</p>}
           {!isExecuting &&

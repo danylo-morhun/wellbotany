@@ -54,7 +54,7 @@ export function GiftSetCard({ giftSet, headingLevel = 2 }: Props) {
               <div
                 key={url}
                 className={cn(
-                  "relative aspect-square w-[36%] shrink-0 overflow-hidden rounded-xl bg-card shadow-card",
+                  "relative aspect-square w-[36%] shrink-0 overflow-hidden rounded-xl bg-muted/50",
                   i > 0 && "-ml-[6%]",
                   // The middle packshot sits in front and slightly larger
                   i === 1 ? "z-10 w-[42%]" : "translate-y-[6%]",
