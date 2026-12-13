@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { PageTitle } from "@/components/PageTitle";
+import { SectionHeading } from "@/components/SectionHeading";
 import { AdminEditBar } from "@/features/catalog/components/AdminEditBar";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { ProductActionsClient } from "@/features/catalog/components/ProductActionsClient";
@@ -425,7 +426,7 @@ export default async function ProduktPage({ params }: Props) {
           <div className="max-w-3xl space-y-10">
             {product.descriptionPl && (
               <section id="opis" className="scroll-mt-28 lg:scroll-mt-44">
-                <h2 className="text-lg font-semibold text-foreground">Opis</h2>
+                <SectionHeading size="page" title="Opis" />
                 <div
                   className="prose prose-sm mt-3 max-w-none text-muted-foreground prose-headings:font-semibold prose-headings:text-foreground prose-strong:text-foreground prose-ul:my-3 prose-li:my-1 prose-li:marker:text-primary"
                   dangerouslySetInnerHTML={{ __html: sanitizeRichText(product.descriptionPl) }}
@@ -435,7 +436,7 @@ export default async function ProduktPage({ params }: Props) {
 
             {hasComposition && (
               <section id="sklad" className="scroll-mt-28 lg:scroll-mt-44">
-                <h2 className="text-lg font-semibold text-foreground">Skład</h2>
+                <SectionHeading size="page" title="Skład" />
                 {ingredients?.pl && (
                   <p className="mt-3 text-sm text-muted-foreground">{ingredients.pl}</p>
                 )}
@@ -537,14 +538,14 @@ export default async function ProduktPage({ params }: Props) {
 
             {product.usageInstructionsPl && (
               <section id="sposob-uzycia" className="scroll-mt-28 lg:scroll-mt-44">
-                <h2 className="text-lg font-semibold text-foreground">Sposób użycia</h2>
+                <SectionHeading size="page" title="Sposób użycia" />
                 <p className="mt-3 text-sm text-muted-foreground">{product.usageInstructionsPl}</p>
               </section>
             )}
 
             {product.storageInfo && (
               <section>
-                <h2 className="text-lg font-semibold text-foreground">Przechowywanie</h2>
+                <SectionHeading size="page" title="Przechowywanie" />
                 <p className="mt-3 text-sm text-muted-foreground">{product.storageInfo}</p>
               </section>
             )}
@@ -605,7 +606,7 @@ export default async function ProduktPage({ params }: Props) {
 
         {recipes.length > 0 && (
           <section className="mt-16">
-            <h2 className="mb-6 font-heading text-2xl">Przepisy z tym produktem</h2>
+            <SectionHeading size="page" title="Przepisy z tym produktem" className="mb-6" />
             <ul className="grid gap-4 sm:grid-cols-3">
               {recipes.map((r) => (
                 <li key={r.slug}>
@@ -618,7 +619,7 @@ export default async function ProduktPage({ params }: Props) {
 
         {related.length > 0 && (
           <section className="mt-16">
-            <h2 className="mb-6 font-heading text-2xl">Podobne produkty</h2>
+            <SectionHeading size="page" title="Podobne produkty" className="mb-6" />
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {related.map((p) => (
                 <ProductCard key={p.id} product={p} headingLevel={3} />
