@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { CircleCheck, LoaderCircle, LocateFixed, MapPin, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ctaClass } from "@/components/ui/cta";
 import {
   type Bbox,
   bboxContains,
@@ -270,7 +271,7 @@ export function PointPicker({ service, pointName, onSelect }: Props) {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none">
+      <Dialog.Trigger className={ctaClass({ tone: "secondary", size: "sm" })}>
         <MapPin className="size-4" aria-hidden />
         Wybierz na mapie
       </Dialog.Trigger>
@@ -425,8 +426,8 @@ export function PointPicker({ service, pointName, onSelect }: Props) {
                             onClick={() => choose(point)}
                             className={`shrink-0 rounded-full border border-primary px-3 py-1 text-sm font-medium ${
                               selected
-                                ? "bg-primary text-primary-foreground hover:bg-primary-deep"
-                                : "text-primary hover:bg-primary hover:text-primary-foreground"
+                                ? "bg-secondary text-primary"
+                                : "text-primary hover:bg-secondary"
                             }`}
                           >
                             Wybierz
