@@ -5,6 +5,8 @@ import { CircleCheck, LoaderCircle, LocateFixed, MapPin, Search, X } from "lucid
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ctaClass } from "@/components/ui/cta";
+import { inputClass } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 import {
   type Bbox,
   bboxContains,
@@ -315,7 +317,7 @@ export function PointPicker({ service, pointName, onSelect }: Props) {
                 }}
                 placeholder="Miasto, ulica lub kod punktu"
                 autoComplete="off"
-                className="min-w-0 flex-1 rounded-lg border border-border py-2 pr-9 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className={cn(inputClass, "min-w-0 flex-1 pr-9 pl-9")}
               />
               {searchStatus === "loading" && (
                 <LoaderCircle
