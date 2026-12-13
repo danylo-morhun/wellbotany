@@ -236,7 +236,7 @@ function Slide({
           >
             <p
               className={cn(
-                "text-balance font-heading text-2xl font-extrabold leading-tight tracking-tight md:text-[2.75rem] lg:text-5xl",
+                "text-balance font-heading text-2xl font-extrabold leading-tight tracking-tight md:text-4xl lg:text-5xl",
                 // A glow behind light text only — on dark text it reads as blur
                 light && "drop-shadow-md",
               )}
