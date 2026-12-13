@@ -9,7 +9,7 @@ import { useVariantSelection } from "@/features/catalog/components/VariantSelect
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { StockAlertForm } from "@/features/stock-alerts/components/StockAlertForm";
 import { trackItems } from "@/lib/analytics";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatPriceCompact } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { addToCart } from "../actions";
 
@@ -37,6 +37,8 @@ type Props = {
   ordersPaused?: boolean;
   /** Names the product in the confirmation toast */
   productName?: string;
+  /** Shop setting; null = no free delivery, so the line names none */
+  freeShippingThresholdPln?: number | null;
 };
 
 /** "Magnez ATA (60 kaps.)", the name alone, or just the variant when the name is unknown. */
@@ -46,7 +48,12 @@ function addedLabel(name?: string, variant?: string | null): string | undefined 
   return name ?? variant ?? undefined;
 }
 
-export function AddToCartSection({ variants, ordersPaused = false, productName }: Props) {
+export function AddToCartSection({
+  variants,
+  ordersPaused = false,
+  productName,
+  freeShippingThresholdPln = null,
+}: Props) {
   const refresh = useRefreshStorefront();
   const defaultVariant = variants.find((v) => v.isDefault) ?? variants[0];
   const [localId, setLocalId] = useState(defaultVariant?.id ?? "");
@@ -152,6 +159,11 @@ export function AddToCartSection({ variants, ordersPaused = false, productName }
             <Truck className="size-3.5 shrink-0" aria-hidden />
             Wysyłka w ciągu 2 dni roboczych · paczkomat, punkt odbioru lub kurier
           </p>
+          {freeShippingThresholdPln !== null && (
+            <p className="pl-5 text-xs font-medium text-foreground">
+              Darmowa dostawa od {formatPriceCompact(freeShippingThresholdPln)}
+            </p>
+          )}
         </div>
       )}
 

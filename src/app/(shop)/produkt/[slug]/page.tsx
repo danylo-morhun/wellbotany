@@ -297,6 +297,7 @@ export default async function ProduktPage({ params }: Props) {
                     variants={variantsWithUnitPrice}
                     productName={product.namePl}
                     ordersPaused={ordersPaused}
+                    freeShippingThresholdPln={freeShippingThresholdPln}
                   />
                 </div>
                 <div className="flex items-end pb-0.5">
