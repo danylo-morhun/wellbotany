@@ -76,7 +76,7 @@ export async function NavBar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-band-foreground/80 transition-colors hover:text-band-foreground"
+                  className="inline-flex min-h-6 items-center text-band-foreground/80 transition-colors hover:text-band-foreground"
                 >
                   {link.label}
                 </Link>
