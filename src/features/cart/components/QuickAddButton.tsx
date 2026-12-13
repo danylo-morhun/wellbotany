@@ -3,6 +3,7 @@
 import { Check, ShoppingCart } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { trackItems } from "@/lib/analytics";
 import { toast } from "@/lib/toast";
@@ -37,14 +38,16 @@ export function QuickAddButton({ variantId, disabled = false }: Props) {
   });
 
   return (
-    <button
-      type="button"
+    <Cta
+      tone="secondary"
+      size="sm"
+      wide
       disabled={disabled || isExecuting}
       onClick={(e) => {
         e.preventDefault();
         execute({ variantId, quantity: 1 });
       }}
-      className="flex w-full items-center justify-center gap-1.5 rounded-full bg-secondary px-2 py-2.5 text-sm font-semibold text-secondary-foreground transition-press hover:bg-primary hover:text-primary-foreground active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
+      className="px-2"
     >
       {succeeded && !isExecuting ? (
         <Check className="size-4" strokeWidth={2} aria-hidden />
@@ -57,6 +60,6 @@ export function QuickAddButton({ variantId, disabled = false }: Props) {
       >
         {isExecuting ? "Dodawanie…" : succeeded ? "Dodano" : "Do koszyka"}
       </span>
-    </button>
+    </Cta>
   );
 }

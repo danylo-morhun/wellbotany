@@ -2,6 +2,7 @@
 
 import { ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
+import { ctaClass } from "@/components/ui/cta";
 import {
   Sheet,
   SheetClose,
@@ -58,7 +59,7 @@ export function CartSheet({
               <Link
                 href="/katalog"
                 onClick={() => setOpen(false)}
-                className="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
+                className={ctaClass({ tone: "secondary" })}
               >
                 Przeglądaj katalog
               </Link>
@@ -94,7 +95,7 @@ export function CartSheet({
               <Link
                 href="/koszyk"
                 onClick={() => setOpen(false)}
-                className="block w-full rounded-full bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none"
+                className={ctaClass({ size: "lg", wide: true })}
               >
                 Przejdź do koszyka
               </Link>

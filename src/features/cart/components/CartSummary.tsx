@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ctaClass } from "@/components/ui/cta";
 import { DeliveryEstimateValue } from "@/features/checkout/components/DeliveryEstimateValue";
 import { deliveryEstimate, orderTotals } from "@/features/checkout/lib/shipping";
 import { cartDiscount, nextTier, type TierPromo } from "@/features/promotions/lib/tiered";
@@ -95,10 +96,7 @@ export function CartSummary({
       </div>
 
       <div className="px-6 pb-5">
-        <Link
-          href="/zamowienie"
-          className="block w-full rounded-full bg-primary px-4 py-3.5 text-center text-sm font-semibold text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
-        >
+        <Link href="/zamowienie" className={ctaClass({ size: "lg", wide: true })}>
           Przejdź do kasy
         </Link>
         <p className="mt-3 text-center text-xs text-muted-foreground">

@@ -2,6 +2,7 @@ import { ShoppingCart } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { ctaClass } from "@/components/ui/cta";
 import { CartList } from "@/features/cart/components/CartList";
 import { CartSummary } from "@/features/cart/components/CartSummary";
 import { effectiveUnitPricePln, saleSubtotalPln } from "@/features/cart/lib/pricing";
@@ -47,10 +48,7 @@ export default async function KoszykPage() {
             <h1 className="text-2xl font-bold">Twój koszyk jest pusty</h1>
             <p className="text-muted-foreground">Przejrzyj katalog i dodaj produkty do koszyka.</p>
           </div>
-          <Link
-            href="/katalog"
-            className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-          >
+          <Link href="/katalog" className={ctaClass()}>
             Przejdź do katalogu
           </Link>
         </div>
