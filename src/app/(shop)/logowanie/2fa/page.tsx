@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { TotpSetup } from "@/features/auth/components/TotpSetup";
 import { auth } from "@/lib/auth";
 
@@ -15,7 +16,7 @@ export default async function TotpSetupPage() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
       <div className="rounded-2xl bg-card p-6 shadow-card sm:p-8">
-        <h1 className="mb-3 text-balance text-2xl">Włącz weryfikację dwuetapową</h1>
+        <PageTitle className="mb-3">Włącz weryfikację dwuetapową</PageTitle>
         <p className="mb-6 text-sm text-muted-foreground">
           Panel admina wymaga kodu z aplikacji w telefonie (Google Authenticator, Authy, 1Password
           lub podobnej). Bez tego konto nie ma uprawnień administratora.

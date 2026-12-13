@@ -2,6 +2,7 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
+import { PageTitle } from "@/components/PageTitle";
 import { Cta } from "@/components/ui/cta";
 import { FieldError, FormError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
@@ -49,7 +50,7 @@ export function ProfileForm({ firstName, lastName, phone, email }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
-      <h1 className="text-xl font-semibold">Profil</h1>
+      <PageTitle>Profil</PageTitle>
 
       <FormError message={error} />
       {saved && (

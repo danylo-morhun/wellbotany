@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PageTitle } from "@/components/PageTitle";
 import { Cta } from "@/components/ui/cta";
 import type { AddressInput } from "../schema";
 import { AddressCard } from "./AddressCard";
@@ -27,7 +28,7 @@ export function AddressesClient({ addresses }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Adresy dostawy</h1>
+        <PageTitle>Adresy dostawy</PageTitle>
         {!editing && <Cta onClick={() => setEditing({})}>+ Dodaj adres</Cta>}
       </div>
 
