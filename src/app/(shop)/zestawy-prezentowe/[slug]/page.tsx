@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { AddCuratedGiftSetButton } from "@/features/gift-sets/components/AddCuratedGiftSetButton";
 import { formatPrice } from "@/lib/format";
@@ -88,7 +89,7 @@ export default async function GiftSetDetailPage({ params }: Props) {
         </div>
 
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{giftSet.namePl}</h1>
+          <PageTitle>{giftSet.namePl}</PageTitle>
 
           <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
             <span className="text-2xl font-bold text-foreground">

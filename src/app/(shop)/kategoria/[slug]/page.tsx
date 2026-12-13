@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+import { PageTitle } from "@/components/PageTitle";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { CategoryProductResults } from "@/features/catalog/components/CategoryProductResults";
 import { FilterDrawerButtonData } from "@/features/catalog/components/FilterDrawerButtonData";
@@ -109,9 +110,7 @@ export default async function KategoriaSlugPage({ params, searchParams }: Props)
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs items={breadcrumbs} />
 
-      <h1 className="mt-4 text-balance text-2xl text-foreground">
-        {category.headingPl ?? category.namePl}
-      </h1>
+      <PageTitle className="mt-4">{category.headingPl ?? category.namePl}</PageTitle>
       {category.descriptionPl && (
         <p className="mt-2 max-w-3xl text-muted-foreground">{category.descriptionPl}</p>
       )}

@@ -1,4 +1,5 @@
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { getBrands } from "@/features/catalog/actions";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { pluralPl } from "@/lib/format";
@@ -39,7 +40,7 @@ export default async function MarkiPage() {
         ]}
       />
       <div className="mb-10 md:mb-14">
-        <h1 className="font-heading text-3xl text-foreground md:text-4xl">Marki</h1>
+        <PageTitle>Marki</PageTitle>
         <p className="mt-2 text-sm text-muted-foreground">
           {brands.length} {pluralPl(brands.length, "marka", "marki", "marek")} · {totalProducts}{" "}
           {pluralPl(totalProducts, "produkt", "produkty", "produktów")}

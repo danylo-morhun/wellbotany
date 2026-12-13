@@ -2,6 +2,7 @@ import { AlertTriangle, Check, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { AdminEditBar } from "@/features/catalog/components/AdminEditBar";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { ProductActionsClient } from "@/features/catalog/components/ProductActionsClient";
@@ -236,9 +237,7 @@ export default async function ProduktPage({ params }: Props) {
                   </Link>
                 )}
 
-                <h1 className="text-balance text-2xl text-foreground leading-tight">
-                  {product.namePl}
-                </h1>
+                <PageTitle>{product.namePl}</PageTitle>
 
                 {reviews.count > 0 && reviews.average && (
                   <a
