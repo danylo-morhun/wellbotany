@@ -69,7 +69,7 @@ export default async function GiftSetsPage() {
           </div>
           <div>
             <p className="text-xl font-extrabold tracking-tight">Złóż własny zestaw</p>
-            <p className="mt-1 text-sm text-primary-foreground/85">
+            <p className="mt-1 text-sm text-primary-foreground">
               Wybierz produkty samodzielnie i stwórz spersonalizowany prezent
             </p>
           </div>
