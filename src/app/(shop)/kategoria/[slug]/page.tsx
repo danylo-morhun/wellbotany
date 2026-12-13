@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/PageTitle";
+import { pageSectionTitleClass } from "@/components/SectionHeading";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { CategoryProductResults } from "@/features/catalog/components/CategoryProductResults";
 import { FilterDrawerButtonData } from "@/features/catalog/components/FilterDrawerButtonData";
@@ -22,6 +23,7 @@ import {
   pageSeo,
   toJsonLdScript,
 } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 import {
   getCategories,
   getCategoryBySlug,
@@ -182,9 +184,7 @@ export default async function KategoriaSlugPage({ params, searchParams }: Props)
             // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by toJsonLdScript
             dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildFaqJsonLd(faq)) }}
           />
-          <h2 className="mb-4 font-heading text-xl text-foreground">
-            Najczęściej zadawane pytania
-          </h2>
+          <h2 className={cn(pageSectionTitleClass, "mb-4")}>Najczęściej zadawane pytania</h2>
           <div className="space-y-3">
             {faq.map((row) => (
               <details key={row.q} className="group rounded-2xl bg-card shadow-card">

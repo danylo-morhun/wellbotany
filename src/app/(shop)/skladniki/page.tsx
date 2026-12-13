@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
 import { PageTitle } from "@/components/PageTitle";
+import { pageSectionTitleClass } from "@/components/SectionHeading";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { getIngredients } from "@/features/glossary/lib/queries";
 import { pageSeo } from "@/lib/seo";
@@ -52,7 +53,7 @@ export default async function SkladnikiPage() {
       <div className="mt-8 space-y-8">
         {letters.map((letter) => (
           <section key={letter} id={`litera-${letter}`} aria-labelledby={`h-${letter}`}>
-            <h2 id={`h-${letter}`} className="font-heading text-xl text-foreground">
+            <h2 id={`h-${letter}`} className={pageSectionTitleClass}>
               {letter}
             </h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
