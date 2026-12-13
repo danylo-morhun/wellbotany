@@ -3,6 +3,7 @@
 import { Check, Gift } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { toast } from "@/lib/toast";
 import { addCuratedGiftSetToCart } from "../actions";
@@ -32,18 +33,13 @@ export function AddCuratedGiftSetButton({ giftSetId, disabled = false }: Props) 
   });
 
   return (
-    <button
-      type="button"
-      disabled={disabled || isExecuting}
-      onClick={() => execute({ giftSetId })}
-      className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
-    >
+    <Cta size="lg" wide disabled={disabled || isExecuting} onClick={() => execute({ giftSetId })}>
       {succeeded ? (
         <Check className="size-4" strokeWidth={2} />
       ) : (
         <Gift className="size-4" strokeWidth={1.75} />
       )}
       {isExecuting ? "Dodawanie…" : succeeded ? "Dodano" : "Dodaj zestaw do koszyka"}
-    </button>
+    </Cta>
   );
 }
