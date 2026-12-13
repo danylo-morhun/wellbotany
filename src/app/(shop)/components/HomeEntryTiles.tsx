@@ -52,7 +52,7 @@ export function HomeEntryTiles({ supplementsCount, foodCount, giftFromPln }: Pro
           key={t.href}
           href={t.href}
           className={cn(
-            "group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[1.75rem] p-5 text-matcha-ink transition-transform spring hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:min-h-56 md:p-7",
+            "group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-3xl p-5 text-matcha-ink transition-transform spring hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:min-h-56 md:p-7",
             t.tone,
           )}
         >
