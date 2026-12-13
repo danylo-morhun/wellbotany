@@ -4,7 +4,9 @@ import { Bell } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useId, useState } from "react";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { inputClass } from "@/components/ui/field";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import { subscribeToStockAlert } from "../actions";
 
 /** Shown in place of the quantity picker when the chosen variant is sold out. */
@@ -60,7 +62,7 @@ export function StockAlertForm({ variantId }: { variantId: string }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="twoj@email.pl"
-          className="min-w-0 flex-1 rounded-lg border border-input bg-background px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className={cn(inputClass, "min-w-0 flex-1")}
         />
         <button
           type="submit"
