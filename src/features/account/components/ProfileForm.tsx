@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/PageTitle";
 import { Cta } from "@/components/ui/cta";
 import { FieldError, FormError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
+import { cn } from "@/lib/utils";
 import { updateProfile } from "../actions";
 
 type Props = {
@@ -68,7 +69,7 @@ export function ProfileForm({ firstName, lastName, phone, email }: Props) {
           type="email"
           disabled
           value={email}
-          className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground"
+          className={cn(inputClass, "bg-muted text-muted-foreground")}
         />
       </div>
 
