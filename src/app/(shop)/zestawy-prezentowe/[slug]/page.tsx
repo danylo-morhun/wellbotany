@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { PageContainer } from "@/components/PageContainer";
 import { PageTitle } from "@/components/PageTitle";
-import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
+import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { AddCuratedGiftSetButton } from "@/features/gift-sets/components/AddCuratedGiftSetButton";
 import { formatPrice } from "@/lib/format";
 import { publicImageUrl } from "@/lib/image-loader";
@@ -63,15 +64,15 @@ export default async function GiftSetDetailPage({ params }: Props) {
   const struckPrice = referencePrice(giftSet);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <BreadcrumbJsonLd
+    <PageContainer className="py-8">
+      <Breadcrumbs
         items={[
           { name: "Strona główna", href: "/" },
           { name: "Zestawy prezentowe", href: "/zestawy-prezentowe" },
           { name: giftSet.namePl, href: `/zestawy-prezentowe/${giftSet.slug}` },
         ]}
       />
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="mt-6 grid gap-10 lg:grid-cols-2">
         <div className="relative aspect-square overflow-hidden rounded-2xl bg-card shadow-card">
           {giftSet.imageUrl ? (
             <Image
@@ -107,7 +108,7 @@ export default async function GiftSetDetailPage({ params }: Props) {
             <p className="mt-4 text-sm text-muted-foreground">{giftSet.descriptionPl}</p>
           )}
 
-          <div className="mt-6 rounded-xl border border-border p-4">
+          <div className="mt-6 rounded-2xl bg-secondary/60 p-4">
             <p className="mb-2 text-sm font-semibold">W zestawie:</p>
             <ul className="space-y-1.5 text-sm text-muted-foreground">
               {giftSet.items.map((item) => (
@@ -131,6 +132,6 @@ export default async function GiftSetDetailPage({ params }: Props) {
           </div>
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 }
