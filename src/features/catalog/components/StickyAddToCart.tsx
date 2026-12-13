@@ -4,12 +4,14 @@ import { Check } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
+import { PAGE_EDGE } from "@/components/PageContainer";
 import { Cta } from "@/components/ui/cta";
 import { addToCart } from "@/features/cart/actions";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { trackItems } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 
 type Props = {
   productName: string;
@@ -73,8 +75,8 @@ export function StickyAddToCart({
   if (!anchorGone || footerShown) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background/95 px-4 py-3 shadow-lg backdrop-blur-sm">
-      <div className="container mx-auto flex items-center justify-between gap-4">
+    <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background/95 py-3 shadow-lg backdrop-blur-sm">
+      <div className={cn(PAGE_EDGE, "flex items-center justify-between gap-4")}>
         <div>
           <p className="line-clamp-1 text-sm font-semibold">{productName}</p>
           <p className="text-lg font-bold text-primary">{formatPrice(price)}</p>
