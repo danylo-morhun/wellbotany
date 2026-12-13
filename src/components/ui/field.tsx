@@ -1,8 +1,12 @@
 import { cn } from "@/lib/utils";
 
-/** Text input / textarea look; border-input keeps the outline at 3:1. */
+/**
+ * The shop's one text field look (docs/ui-rules.md rule 20) for input, textarea and select:
+ * 44 px tall, border-input keeps the outline at 3:1, one focus ring (the Cta's), 16 px text on
+ * phones so iOS does not zoom in.
+ */
 export const inputClass =
-  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary aria-invalid:border-destructive";
+  "min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive sm:text-sm";
 
 /** Per-field message; `id` must match fieldA11y(...).errorId. Renders nothing without a message. */
 export function FieldError({ id, message }: { id: string; message?: string | null }) {

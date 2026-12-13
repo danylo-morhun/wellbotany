@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { PAGE_EDGE } from "@/components/PageContainer";
 import { chipClass } from "@/components/ui/chip";
 import { Cta, ctaClass } from "@/components/ui/cta";
-import { inputClass } from "@/components/ui/input";
+import { inputClass } from "@/components/ui/field";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -318,7 +318,7 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
             placeholder="Np. Wszystkiego najlepszego! Dbaj o siebie."
             rows={3}
             aria-label="Wiadomość do zestawu"
-            className={cn(inputClass, "h-auto py-2.5")}
+            className={inputClass}
           />
           <p className="mt-1 text-right text-xs text-muted-foreground">
             {giftMessage.length}/{MESSAGE_MAX_LENGTH}
