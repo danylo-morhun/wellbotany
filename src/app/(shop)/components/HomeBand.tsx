@@ -8,12 +8,18 @@ type Props = {
   className?: string;
 };
 
-/** Full-bleed homepage band; the content sits in the page container. */
+/**
+ * Full-bleed homepage band; the content sits in the page container.
+ * One section gap (docs/ui-rules.md rule 1): a plain band pads half the gap on each side, so two
+ * plain bands in a row are one gap apart (32 px, 56 px from md); a mint band pads the full gap.
+ */
 export function HomeBand({ children, tone = "plain", className }: Props) {
   return (
     // A section that renders nothing (no posts, no brands…) takes its band's padding with it
     <div className={cn("[&:not(:has(section))]:hidden", tone === "mint" && "bg-secondary")}>
-      <div className={cn(PAGE_EDGE, className)}>{children}</div>
+      <div className={cn(PAGE_EDGE, tone === "mint" ? "py-8 md:py-14" : "py-4 md:py-7", className)}>
+        {children}
+      </div>
     </div>
   );
 }
