@@ -118,7 +118,7 @@ export function AddToCartSection({
                 aria-pressed={v.id === selectedId}
                 className={`inline-flex h-10 items-center gap-1 rounded-full border px-4 text-sm transition-press active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
                   v.id === selectedId
-                    ? "border-primary bg-secondary font-semibold text-primary"
+                    ? "border-primary bg-secondary font-semibold text-primary-ink"
                     : "border-input hover:border-primary hover:bg-muted"
                 } ${v.stock <= 0 && v.id !== selectedId ? "text-muted-foreground line-through" : ""}`}
               >

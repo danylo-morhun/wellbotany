@@ -54,7 +54,7 @@ export function Pagination({ filters, total, basePath = "/katalog" }: Props) {
           aria-current={p === page ? "page" : undefined}
           className={`flex h-10 min-w-10 items-center justify-center rounded-full border px-3 text-sm ${
             p === page
-              ? "border-primary bg-secondary font-semibold text-primary"
+              ? "border-primary bg-secondary font-semibold text-primary-ink"
               : "border-border hover:bg-muted"
           }`}
         >

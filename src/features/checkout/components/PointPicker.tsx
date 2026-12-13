@@ -428,7 +428,7 @@ export function PointPicker({ service, pointName, onSelect }: Props) {
                             onClick={() => choose(point)}
                             className={`shrink-0 rounded-full border border-primary px-3 py-1 text-sm font-medium ${
                               selected
-                                ? "bg-secondary text-primary"
+                                ? "bg-secondary text-primary-ink"
                                 : "text-primary hover:bg-secondary"
                             }`}
                           >
