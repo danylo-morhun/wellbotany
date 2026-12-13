@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { getCategories } from "@/features/catalog/actions";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { childrenOf } from "@/features/catalog/lib/nav";
@@ -22,7 +23,7 @@ export default async function KategoriePage() {
     .sort((a, b) => a.sortOrder - b.sortOrder || a.namePl.localeCompare(b.namePl, "pl"));
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-12">
+    <PageContainer width="6xl" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -114,6 +115,6 @@ export default async function KategoriePage() {
           })}
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

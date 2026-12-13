@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
 import { isP24Enabled } from "@/features/przelewy24/lib/config";
@@ -44,7 +45,7 @@ export default async function RegulaminPage() {
   const onlinePayments = isP24Enabled();
   const pickup = (await getShippingRates()).some((r) => r.method === "PICKUP");
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-12">
+    <PageContainer width="3xl" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -491,6 +492,6 @@ export default async function RegulaminPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </PageContainer>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { RecipeCard } from "@/features/recipes/components/RecipeCard";
 import { getPublishedRecipes } from "@/features/recipes/lib/queries";
@@ -21,7 +22,7 @@ export default async function PrzepisyPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer width="6xl" className="py-8">
       <Breadcrumbs
         items={[
           { name: "Strona główna", href: "/" },
@@ -77,6 +78,6 @@ export default async function PrzepisyPage() {
           ))}
         </ul>
       )}
-    </div>
+    </PageContainer>
   );
 }

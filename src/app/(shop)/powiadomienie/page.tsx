@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { StockAlertLinkButton } from "@/features/stock-alerts/components/StockAlertLinkButton";
 import { variantLabel } from "@/features/stock-alerts/lib/label";
 import { isValidAlertToken } from "@/features/stock-alerts/lib/link";
@@ -28,7 +29,7 @@ export default async function StockAlertPage({ searchParams }: Props) {
   const cancel = anuluj === "1";
 
   return (
-    <div className="container mx-auto max-w-prose px-4 py-12">
+    <PageContainer width="prose" className="py-12">
       <h1 className="mb-4 text-3xl">Powiadomienie o dostępności</h1>
       {alert ? (
         <>
@@ -49,6 +50,6 @@ export default async function StockAlertPage({ searchParams }: Props) {
           usuwamy adres z listy. Zapisz się ponownie na stronie produktu.
         </p>
       )}
-    </div>
+    </PageContainer>
   );
 }

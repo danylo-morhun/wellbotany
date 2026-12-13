@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { ctaClass } from "@/components/ui/cta";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
@@ -210,7 +211,7 @@ export default async function FaqPage() {
   const jsonLd = buildFaqJsonLd(groups.flatMap((group) => group.items));
 
   return (
-    <div className="container mx-auto max-w-prose px-4 py-12">
+    <PageContainer width="prose" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -284,6 +285,6 @@ export default async function FaqPage() {
           Napisz do nas
         </Link>
       </div>
-    </div>
+    </PageContainer>
   );
 }

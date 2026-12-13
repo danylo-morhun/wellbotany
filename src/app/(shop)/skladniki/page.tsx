@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { getIngredients } from "@/features/glossary/lib/queries";
 import { pageSeo } from "@/lib/seo";
@@ -21,7 +22,7 @@ export default async function SkladnikiPage() {
   const letters = [...byLetter.keys()].sort((a, b) => a.localeCompare(b, "pl"));
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer width="5xl" className="py-8">
       <Breadcrumbs
         items={[
           { name: "Strona główna", href: "/" },
@@ -71,6 +72,6 @@ export default async function SkladnikiPage() {
           </section>
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }

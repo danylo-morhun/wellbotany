@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/PageContainer";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { shippingLabel } from "@/features/checkout/lib/shipping";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
@@ -34,7 +35,7 @@ export default async function DostawaPage() {
   const pickup = rates.some((r) => r.method === "PICKUP");
 
   return (
-    <div className="container mx-auto max-w-prose px-4 py-12">
+    <PageContainer width="prose" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -180,6 +181,6 @@ export default async function DostawaPage() {
           </ul>
         </section>
       </div>
-    </div>
+    </PageContainer>
   );
 }

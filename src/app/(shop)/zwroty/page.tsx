@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { PrintButton } from "@/components/PrintButton";
 import { ctaClass } from "@/components/ui/cta";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function ZwrotyPage() {
   return (
-    <div className="container mx-auto max-w-prose px-4 py-12">
+    <PageContainer width="prose" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -158,6 +159,6 @@ export default function ZwrotyPage() {
           </div>
         </section>
       </div>
-    </div>
+    </PageContainer>
   );
 }
