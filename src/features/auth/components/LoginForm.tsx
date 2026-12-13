@@ -3,6 +3,7 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useRef, useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { FormError, inputClass } from "@/components/ui/field";
 import { loginCustomer } from "../actions";
 
@@ -129,13 +130,9 @@ export function LoginForm({ callbackUrl }: Props) {
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={isPending || navigating}
-        className="w-full rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
-      >
+      <Cta type="submit" size="lg" wide disabled={isPending || navigating}>
         {isPending || navigating ? "Logowanie..." : "Zaloguj się"}
-      </button>
+      </Cta>
     </form>
   );
 }
