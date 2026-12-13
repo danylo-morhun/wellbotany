@@ -170,23 +170,23 @@ export default async function HomePage() {
           cartDiscount={cartDiscount}
         />
       )}
-      <HomeBand className="pt-5 md:pt-8">
+      <HomeBand>
         <HomeEntryTiles
           supplementsCount={productCount - foodCount}
           foodCount={foodCount}
           giftFromPln={giftFromPln}
         />
       </HomeBand>
-      {giftsOnTop && giftsBlock && <HomeBand className="pt-8 md:pt-12">{giftsBlock}</HomeBand>}
+      {giftsOnTop && giftsBlock && <HomeBand>{giftsBlock}</HomeBand>}
       {/* Phones: products before the banner slider, which repeats the hero */}
       <div className="flex flex-col">
         {banners.length > 0 && !sliderOnTop && (
           <div className="max-md:order-2">
-            <HomeBand className="pt-8">{slider}</HomeBand>
+            <HomeBand>{slider}</HomeBand>
           </div>
         )}
         <div className="max-md:order-1">
-          <HomeBand className="pt-8 md:pt-12">
+          <HomeBand>
             {campaign ? (
               <HomeCampaign campaign={campaign} products={campaignProducts} />
             ) : (
@@ -195,26 +195,22 @@ export default async function HomePage() {
           </HomeBand>
         </div>
       </div>
-      <HomeBand className="pt-6 pb-8 md:pt-8 md:pb-14">
+      <HomeBand>
         <TrustStrip slim />
       </HomeBand>
       {rest.map((node, i) => (
-        <HomeBand
-          key={(node as React.ReactElement).key}
-          tone={i % 2 === 0 ? "plain" : "mint"}
-          className="py-8 md:py-14"
-        >
+        <HomeBand key={(node as React.ReactElement).key} tone={i % 2 === 0 ? "plain" : "mint"}>
           {node}
         </HomeBand>
       ))}
       <HideIfSubscribed>
-        <HomeBand className="pt-8 md:pt-14">
+        <HomeBand>
           <FadeInView>
             <NewsletterSection />
           </FadeInView>
         </HomeBand>
       </HideIfSubscribed>
-      <HomeBand className="py-8 md:py-14">
+      <HomeBand className="pb-8 md:pb-14">
         <HomeAbout />
       </HomeBand>
     </>
