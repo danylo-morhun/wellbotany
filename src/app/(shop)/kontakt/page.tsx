@@ -1,5 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/PageContainer";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { ContactForm } from "@/features/contact/components/ContactForm";
 import { pageSeo } from "@/lib/seo";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function KontaktPage() {
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-12">
+    <PageContainer width="3xl" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -91,6 +92,6 @@ export default function KontaktPage() {
           <ContactForm />
         </section>
       </div>
-    </div>
+    </PageContainer>
   );
 }

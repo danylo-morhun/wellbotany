@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/PageContainer";
 import { UnsubscribeButton } from "@/features/newsletter/components/UnsubscribeButton";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ type Props = { searchParams: Promise<{ e?: string; t?: string }> };
 export default async function UnsubscribePage({ searchParams }: Props) {
   const { e = "", t = "" } = await searchParams;
   return (
-    <div className="container mx-auto max-w-prose px-4 py-12">
+    <PageContainer width="prose" className="py-12">
       <h1 className="mb-4 text-3xl">Wypisz się z newslettera</h1>
       {e && t ? (
         <>
@@ -26,6 +27,6 @@ export default async function UnsubscribePage({ searchParams }: Props) {
           Link jest niepełny. Napisz na kontakt@wellbotany.pl, a wypiszemy Cię ręcznie.
         </p>
       )}
-    </div>
+    </PageContainer>
   );
 }

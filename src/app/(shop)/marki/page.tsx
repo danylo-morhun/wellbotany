@@ -1,3 +1,4 @@
+import { PageContainer } from "@/components/PageContainer";
 import { getBrands } from "@/features/catalog/actions";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { pluralPl } from "@/lib/format";
@@ -30,7 +31,7 @@ export default async function MarkiPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-12 md:py-16">
+    <PageContainer width="3xl" className="py-12 md:py-16">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -63,6 +64,6 @@ export default async function MarkiPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

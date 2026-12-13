@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import {
   GCR_MERCHANT_ID,
@@ -66,7 +67,7 @@ const cookieTypes = [
 
 export default function CookiesPage() {
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-12">
+    <PageContainer width="3xl" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -131,6 +132,6 @@ export default function CookiesPage() {
           .
         </p>
       </div>
-    </div>
+    </PageContainer>
   );
 }

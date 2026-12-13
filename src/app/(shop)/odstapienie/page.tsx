@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { WithdrawalForm } from "@/features/withdrawal/components/WithdrawalForm";
 import { pageSeo } from "@/lib/seo";
@@ -15,7 +16,7 @@ type Props = { searchParams: Promise<{ zamowienie?: string }> };
 export default async function OdstapieniePage({ searchParams }: Props) {
   const { zamowienie } = await searchParams;
   return (
-    <div className="container mx-auto max-w-prose px-4 py-12">
+    <PageContainer width="prose" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -33,6 +34,6 @@ export default async function OdstapieniePage({ searchParams }: Props) {
         .
       </p>
       <WithdrawalForm orderNumber={zamowienie?.slice(0, 40) ?? ""} />
-    </div>
+    </PageContainer>
   );
 }

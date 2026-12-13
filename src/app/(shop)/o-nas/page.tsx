@@ -1,6 +1,7 @@
 import { Leaf, ShieldCheck, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageContainer } from "@/components/PageContainer";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { getShopSettings } from "@/features/settings/lib/shop-settings";
 import { formatPriceCompact } from "@/lib/format";
@@ -35,7 +36,7 @@ export default async function ONasPage() {
   const { freeShippingThresholdPln } = await getShopSettings();
 
   return (
-    <div className="container mx-auto max-w-prose px-4 py-12">
+    <PageContainer width="prose" className="py-12">
       <BreadcrumbJsonLd
         items={[
           { name: "Strona główna", href: "/" },
@@ -96,6 +97,6 @@ export default async function ONasPage() {
           </p>
         </section>
       </div>
-    </div>
+    </PageContainer>
   );
 }
