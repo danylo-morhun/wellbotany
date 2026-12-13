@@ -10,9 +10,15 @@ type Props = {
   variants: Variant[];
   productName: string;
   ordersPaused: boolean;
+  freeShippingThresholdPln: number | null;
 };
 
-export function ProductActionsClient({ variants, productName, ordersPaused }: Props) {
+export function ProductActionsClient({
+  variants,
+  productName,
+  ordersPaused,
+  freeShippingThresholdPln,
+}: Props) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const selectedId = useVariantSelection()?.selectedId;
   const defaultVariant =
@@ -25,6 +31,7 @@ export function ProductActionsClient({ variants, productName, ordersPaused }: Pr
           variants={variants}
           ordersPaused={ordersPaused}
           productName={productName}
+          freeShippingThresholdPln={freeShippingThresholdPln}
         />
       </div>
       {defaultVariant && !ordersPaused && (
