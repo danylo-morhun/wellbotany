@@ -46,8 +46,9 @@ export function OrderSummarySidebar({
 
   return (
     <aside
+      id="podsumowanie"
       aria-label="Podsumowanie zamówienia"
-      className="min-w-0 lg:sticky lg:top-8 lg:self-start"
+      className="min-w-0 scroll-mt-24 lg:sticky lg:top-8 lg:self-start"
     >
       <div className="rounded-2xl bg-card p-4 shadow-card">
         <h2 className="mb-3 text-sm font-semibold">
