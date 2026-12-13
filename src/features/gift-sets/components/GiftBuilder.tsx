@@ -1,14 +1,18 @@
 "use client";
 
 import type { GiftBuilderSettings } from "@prisma/client";
-import { Check, Gift } from "lucide-react";
+import { Check, Gift, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useAction } from "next-safe-action/hooks";
 import { useMemo, useState } from "react";
-import { Cta } from "@/components/ui/cta";
+import { PAGE_EDGE } from "@/components/PageContainer";
+import { chipClass } from "@/components/ui/chip";
+import { Cta, ctaClass } from "@/components/ui/cta";
+import { inputClass } from "@/components/ui/input";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import { addCustomGiftSetToCart } from "../actions";
 import { allocateGiftBoxPrice, giftBuilderTargetTotalPln } from "../lib/pricing";
 
@@ -19,6 +23,8 @@ export type GiftPoolItem = {
   pricePln: number;
   stock: number;
   imageUrl: string | null;
+  /** Root category name, for the filter chips */
+  group: string | null;
 };
 
 export type GiftPackagingOption = {
@@ -29,6 +35,17 @@ export type GiftPackagingOption = {
 };
 
 const MESSAGE_MAX_LENGTH = 200;
+/** Products shown per "Pokaż więcej" step: the list stays a few screens long (ui-rules rule 23) */
+const PAGE_SIZE = 24;
+
+/** Lower-case, no Polish diacritics: "Żurawina" matches "zurawina" */
+function fold(text: string): string {
+  return text
+    .toLocaleLowerCase("pl")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/ł/g, "l");
+}
 
 type Props = {
   settings: Pick<
@@ -44,6 +61,32 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [packagingId, setPackagingId] = useState(packagings[0]?.id ?? "");
   const [giftMessage, setGiftMessage] = useState("");
+  const [query, setQuery] = useState("");
+  const [group, setGroup] = useState<string | null>(null);
+  const [shown, setShown] = useState(PAGE_SIZE);
+
+  const groups = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of pool)
+      if (item.group) counts.set(item.group, (counts.get(item.group) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  }, [pool]);
+
+  const matches = useMemo(() => {
+    const q = fold(query.trim());
+    return pool.filter(
+      (item) =>
+        (!group || item.group === group) &&
+        (!q || fold(`${item.productName} ${item.optionValue ?? ""}`).includes(q)),
+    );
+  }, [pool, query, group]);
+  const visible = matches.slice(0, shown);
+
+  function changeFilter(next: { query?: string; group?: string | null }) {
+    if (next.query !== undefined) setQuery(next.query);
+    if (next.group !== undefined) setGroup(next.group);
+    setShown(PAGE_SIZE);
+  }
 
   const { execute, isExecuting } = useAction(addCustomGiftSetToCart, {
     onSuccess: () => {
@@ -88,14 +131,54 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
   const meetsMin = selectedIds.length >= settings.minItems;
   const atMax = selectedIds.length >= settings.maxItems;
   const canSubmit = meetsMin && packagingId !== "" && !isExecuting;
+  const selectedItems = selectedIds
+    .map((id) => pool.find((p) => p.variantId === id))
+    .filter((p): p is GiftPoolItem => p != null);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-      <div className="space-y-8">
+    <div className="grid gap-8 max-lg:pb-24 lg:grid-cols-[1fr_320px]">
+      <div className="space-y-10">
         <div>
-          <h2 className="mb-3 text-base font-semibold">1. Wybierz produkty</h2>
+          <h2 className="mb-3 text-lg font-semibold">1. Wybierz produkty</h2>
+          <div className="mb-4 space-y-3">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => changeFilter({ query: e.target.value })}
+                placeholder="Szukaj produktu, np. herbata, czekolada, magnez"
+                aria-label="Szukaj produktu do zestawu"
+                className={cn(inputClass, "pl-9")}
+              />
+            </div>
+            {groups.length > 1 && (
+              <fieldset className="flex flex-wrap gap-2">
+                <legend className="sr-only">Kategoria</legend>
+                {[null, ...groups].map((g) => (
+                  <button
+                    key={g ?? "all"}
+                    type="button"
+                    aria-pressed={group === g}
+                    onClick={() => changeFilter({ group: g })}
+                    className={chipClass(group === g)}
+                  >
+                    {g ?? "Wszystkie"}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {matches.length === pool.length
+                ? `${pool.length} produktów`
+                : `Znaleziono: ${matches.length}`}
+            </p>
+          </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {pool.map((item) => {
+            {visible.map((item) => {
               const selected = selectedIds.includes(item.variantId);
               const outOfStock = item.stock <= 0;
               const disabled = outOfStock || (!selected && atMax);
@@ -151,16 +234,27 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
                 </button>
               );
             })}
-            {pool.length === 0 && (
+            {visible.length === 0 && (
               <p className="col-span-full py-12 text-center text-sm text-muted-foreground">
-                Brak produktów dostępnych do zestawu
+                {pool.length === 0
+                  ? "Brak produktów dostępnych do zestawu"
+                  : "Nic nie znaleźliśmy — zmień wyszukiwanie lub kategorię"}
               </p>
             )}
           </div>
+          {matches.length > shown && (
+            <div className="mt-6 flex justify-center">
+              <Cta tone="secondary" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+                Pokaż więcej ({matches.length - shown})
+              </Cta>
+            </div>
+          )}
         </div>
 
         <div>
-          <h2 className="mb-3 text-base font-semibold">2. Wybierz opakowanie</h2>
+          <h2 id="gift-step-2" className="mb-3 scroll-mt-28 text-lg font-semibold">
+            2. Wybierz opakowanie
+          </h2>
           {packagings.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {packagings.map((p) => {
@@ -217,13 +311,14 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
         </div>
 
         <div>
-          <h2 className="mb-3 text-base font-semibold">3. Dodaj wiadomość (opcjonalnie)</h2>
+          <h2 className="mb-3 text-lg font-semibold">3. Dodaj wiadomość (opcjonalnie)</h2>
           <textarea
             value={giftMessage}
             onChange={(e) => setGiftMessage(e.target.value.slice(0, MESSAGE_MAX_LENGTH))}
             placeholder="Np. Wszystkiego najlepszego! Dbaj o siebie."
             rows={3}
-            className="w-full rounded-xl border border-input px-3 py-2.5 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ring/50"
+            aria-label="Wiadomość do zestawu"
+            className={cn(inputClass, "h-auto py-2.5")}
           />
           <p className="mt-1 text-right text-xs text-muted-foreground">
             {giftMessage.length}/{MESSAGE_MAX_LENGTH}
@@ -231,17 +326,34 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
         </div>
       </div>
 
-      <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-xl bg-card p-5 shadow-card">
+      <div id="gift-summary" className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
+        <div className="rounded-2xl bg-card p-5 shadow-card">
           <div className="flex items-center gap-2">
             <Gift className="size-4 text-primary" />
-            <h2 className="text-base font-semibold">{settings.namePl}</h2>
+            <h2 className="text-lg font-semibold">{settings.namePl}</h2>
           </div>
 
           <p className="mt-2 text-sm text-muted-foreground">
             Wybrano {selectedIds.length} / {settings.maxItems} produktów
             {!meetsMin && ` (min. ${settings.minItems})`}
           </p>
+          {selectedItems.length > 0 && (
+            <ul className="mt-3 space-y-1.5">
+              {selectedItems.map((item) => (
+                <li key={item.variantId} className="flex items-start gap-2 text-sm">
+                  <span className="line-clamp-2 flex-1">{item.productName}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggle(item.variantId)}
+                    aria-label={`Usuń ${item.productName}`}
+                    className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <X className="size-4" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {!selectedPackaging && packagings.length > 0 && (
             <p className="mt-1 text-sm text-destructive">Wybierz opakowanie</p>
           )}
@@ -268,6 +380,29 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
           </Cta>
         </div>
       </div>
+
+      {/* Phones: the summary sits after the whole list, so a bar keeps the count and the way on */}
+      {selectedIds.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 py-3 backdrop-blur-sm lg:hidden">
+          <div className={cn(PAGE_EDGE, "flex items-center justify-between gap-3")}>
+            <div className="text-sm">
+              <p className="font-semibold">
+                Wybrano {selectedIds.length} / {settings.maxItems}
+              </p>
+              <p className="text-muted-foreground">{formatPrice(totalPln)}</p>
+            </div>
+            <a
+              href={meetsMin ? "#gift-step-2" : undefined}
+              aria-disabled={!meetsMin}
+              className={cn(ctaClass(), !meetsMin && "pointer-events-none opacity-50")}
+            >
+              {meetsMin
+                ? "Dalej: opakowanie"
+                : `Wybierz jeszcze ${settings.minItems - selectedIds.length}`}
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
