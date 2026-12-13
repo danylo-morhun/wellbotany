@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/PageTitle";
+import { pageSectionTitleClass } from "@/components/SectionHeading";
 import { getPostProducts, getPublishedPost } from "@/features/blog/lib/queries";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
@@ -16,6 +17,7 @@ import {
   pageSeo,
   toJsonLdScript,
 } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -119,9 +121,7 @@ export default async function PoradnikPostPage({ params }: Props) {
             // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by toJsonLdScript
             dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildFaqJsonLd(faq)) }}
           />
-          <h2 className="mb-4 font-heading text-xl text-foreground">
-            Najczęściej zadawane pytania
-          </h2>
+          <h2 className={cn(pageSectionTitleClass, "mb-4")}>Najczęściej zadawane pytania</h2>
           <div className="space-y-3">
             {faq.map((row) => (
               <details key={row.q} className="group rounded-2xl bg-card shadow-card">
@@ -138,7 +138,7 @@ export default async function PoradnikPostPage({ params }: Props) {
       {related && related.items.length > 0 && related.category && (
         <section className="mt-12">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-heading text-2xl text-foreground">
+            <h2 className={pageSectionTitleClass}>
               {related.category.headingPl ?? related.category.namePl}
             </h2>
             <Link

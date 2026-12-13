@@ -59,7 +59,7 @@ export default async function PoradnikPage() {
                   </div>
                 )}
                 <div className="flex flex-1 flex-col p-5">
-                  <h2 className="font-heading text-lg text-foreground">{post.titlePl}</h2>
+                  <h2 className="text-lg font-semibold text-foreground">{post.titlePl}</h2>
                   <p className="mt-2 flex-1 text-sm text-muted-foreground">{post.excerptPl}</p>
                   {post.publishedAt && (
                     <p className="mt-3 text-xs text-muted-foreground">

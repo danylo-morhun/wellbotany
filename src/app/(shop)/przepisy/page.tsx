@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
 import { PageTitle } from "@/components/PageTitle";
+import { pageSectionTitleClass } from "@/components/SectionHeading";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { RecipeCard } from "@/features/recipes/components/RecipeCard";
 import { getPublishedRecipes } from "@/features/recipes/lib/queries";
 import { RECIPE_TAGS, type RecipeTag } from "@/features/recipes/schema";
 import { pageSeo } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Przepisy – matcha, kawa, napoje i przekąski",
@@ -57,7 +59,7 @@ export default async function PrzepisyPage() {
           </nav>
           {tags.map((t) => (
             <section key={t} id={t} className="mt-10 scroll-mt-28">
-              <h2 className="mb-4 font-heading text-2xl text-foreground">{RECIPE_TAGS[t]}</h2>
+              <h2 className={cn(pageSectionTitleClass, "mb-4")}>{RECIPE_TAGS[t]}</h2>
               <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {recipes
                   .filter((r) => r.tags.includes(t))

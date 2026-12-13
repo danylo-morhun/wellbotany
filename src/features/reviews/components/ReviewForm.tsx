@@ -91,7 +91,7 @@ export function ReviewForm({ token, suggestedName, products, existing, existingS
   if (hasSucceeded) {
     return (
       <div className="rounded-2xl bg-card p-6 shadow-card">
-        <h2 className="font-heading text-xl text-foreground">Dziękujemy za opinię!</h2>
+        <h2 className="text-lg font-semibold text-foreground">Dziękujemy za opinię!</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Opublikujemy ją po krótkiej weryfikacji. Możesz wrócić do tego linku i poprawić opinię,
           dopóki nie zostanie opublikowana.
