@@ -3,14 +3,11 @@
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { ctaClass } from "@/components/ui/cta";
+import { inputClass } from "@/components/ui/field";
 import { submitWithdrawal } from "../actions";
 import { formatReceivedAt, withdrawalStatement } from "../lib/statement";
 import type { WithdrawalInput } from "../schema";
-
-const inputClass =
-  "w-full rounded-lg border border-border bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ring/50";
-const primaryButton =
-  "rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-deep disabled:opacity-60";
 
 /**
  * Two steps as Dyr. 2011/83 art. 11a asks: fill in the statement, then
@@ -61,7 +58,7 @@ export function WithdrawalForm({ orderNumber = "" }: { orderNumber?: string }) {
             type="button"
             onClick={() => execute(input)}
             disabled={isPending}
-            className={primaryButton}
+            className={ctaClass({ size: "lg" })}
           >
             {isPending ? "Wysyłanie…" : "Potwierdź odstąpienie od umowy"}
           </button>
@@ -141,7 +138,7 @@ export function WithdrawalForm({ orderNumber = "" }: { orderNumber?: string }) {
           className={inputClass}
         />
       </div>
-      <button type="submit" className={primaryButton}>
+      <button type="submit" className={ctaClass({ size: "lg" })}>
         Dalej
       </button>
       <PrivacyNote purpose="Dane przetwarzamy, aby przyjąć Twoje odstąpienie od umowy i zwrócić płatność." />
