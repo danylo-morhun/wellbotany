@@ -5,6 +5,7 @@ import { type RefObject, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { Cta } from "@/components/ui/cta";
 import { FieldError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
 import type { CheckoutFormData } from "./CheckoutForm";
@@ -164,12 +165,9 @@ export function StepContact({ headingRef, data, onChange, onNext }: Props) {
 
       <PrivacyNote purpose="Dane przetwarzamy, aby zrealizować zamówienie, dostarczyć je i wystawić dowód zakupu." />
 
-      <button
-        type="submit"
-        className="mt-2 w-full rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none"
-      >
+      <Cta type="submit" size="lg" wide className="mt-2">
         Dalej: Dostawa →
-      </button>
+      </Cta>
     </form>
   );
 }
