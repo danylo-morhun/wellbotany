@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { sectionTitleClass } from "@/components/SectionHeading";
 import { DiscountBadge } from "@/components/ui/discount-badge";
 import type { ProductListItem } from "@/features/catalog/actions";
 import { resolveDisplayBrand } from "@/features/catalog/lib/brand-tree";
 import { formatPrice } from "@/lib/format";
 import { discountPercent, omnibusNote, referencePrice } from "@/lib/omnibus";
-import { sectionTitleClass } from "./SectionHeading";
 
 type Props = { picks: { product: ProductListItem; note: string }[] };
 

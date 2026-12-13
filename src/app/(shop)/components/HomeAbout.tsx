@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { sectionTitleClass } from "./SectionHeading";
+import { sectionTitleClass } from "@/components/SectionHeading";
 
 /** Short "who we are" text for search engines. The second paragraph sits in a
  * closed <details>: still in the HTML, one tap away for people. */

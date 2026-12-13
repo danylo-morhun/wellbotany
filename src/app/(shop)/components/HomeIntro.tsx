@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { sectionTitleClass } from "@/components/SectionHeading";
 import type { CategoryItem } from "@/features/catalog/actions";
 import { categoryIconFor } from "@/lib/category-icons";
 import { pluralizeProducts } from "@/lib/format";
 import { HomeTabs } from "./HomeTabs";
-import { sectionTitleClass } from "./SectionHeading";
 
 // ≤10 per group (Baymard: show a real share of the range, each a full listing)
 const TILES_LIMIT = 10;

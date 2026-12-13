@@ -1,6 +1,6 @@
+import { SectionHeading } from "@/components/SectionHeading";
 import type { ProductListItem } from "@/features/catalog/actions";
 import { HomeProductRow } from "./HomeProductRow";
-import { SectionHeading } from "./SectionHeading";
 
 const MOBILE_LIMIT = 4;
 

@@ -1,8 +1,8 @@
+import { sectionTitleClass } from "@/components/SectionHeading";
 import type { ProductListItem } from "@/features/catalog/actions";
 import { loadBestsellerTab } from "../home-tab-action";
 import { BestsellerPanel } from "./BestsellerPanel";
 import { HomeTabs } from "./HomeTabs";
-import { sectionTitleClass } from "./SectionHeading";
 
 type Props = {
   tabs: { id: string; label: string; href: string; products: ProductListItem[] }[];

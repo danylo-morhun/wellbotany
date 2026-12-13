@@ -1,8 +1,8 @@
 "use client";
 
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import { SeeAllLink } from "@/components/SectionHeading";
 import { cn } from "@/lib/utils";
-import { SeeAllLink } from "./SectionHeading";
 
 export type HomeTab = {
   id: string;

@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { BrandItem } from "@/features/catalog/actions";
 import { pluralizeProducts } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { SectionHeading } from "./SectionHeading";
 
 const BRANDS_LIMIT = 12;
 const MOBILE_LIMIT = 6;

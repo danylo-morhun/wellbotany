@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { CategoryItem } from "@/features/catalog/actions";
 import { pluralizeProducts } from "@/lib/format";
-import { SectionHeading } from "./SectionHeading";
 
 type Props = {
   tiles: { category: CategoryItem; image: { url: string; altPl: string | null } }[];
