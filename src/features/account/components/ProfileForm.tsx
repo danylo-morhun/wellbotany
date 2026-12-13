@@ -2,6 +2,7 @@
 
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
+import { Cta } from "@/components/ui/cta";
 import { FieldError, FormError, inputClass } from "@/components/ui/field";
 import { fieldA11y } from "@/lib/field-a11y";
 import { updateProfile } from "../actions";
@@ -118,13 +119,9 @@ export function ProfileForm({ firstName, lastName, phone, email }: Props) {
         <FieldError id={a11y.phone.errorId} message={errors.phone} />
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none disabled:opacity-50"
-      >
+      <Cta type="submit" disabled={isPending}>
         {isPending ? "Zapisywanie..." : "Zapisz zmiany"}
-      </button>
+      </Cta>
     </form>
   );
 }
