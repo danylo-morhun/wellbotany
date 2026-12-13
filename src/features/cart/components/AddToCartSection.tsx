@@ -109,9 +109,9 @@ export function AddToCartSection({ variants, ordersPaused = false, productName }
                 // Sold-out variants stay selectable, so one can ask to be told when they're back
                 onClick={() => setSelectedId(v.id)}
                 aria-pressed={v.id === selectedId}
-                className={`inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm transition-press active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+                className={`inline-flex h-10 items-center gap-1 rounded-full border px-4 text-sm transition-press active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${
                   v.id === selectedId
-                    ? "border-primary bg-primary font-semibold text-primary-foreground"
+                    ? "border-primary bg-secondary font-semibold text-primary"
                     : "border-input hover:border-primary hover:bg-muted"
                 } ${v.stock <= 0 && v.id !== selectedId ? "text-muted-foreground line-through" : ""}`}
               >
