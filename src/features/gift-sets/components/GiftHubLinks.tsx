@@ -1,5 +1,6 @@
 import { ArrowRight, Gift, Package } from "lucide-react";
 import Link from "next/link";
+import { pageSectionTitleClass } from "@/components/SectionHeading";
 import { formatPriceCompact, pluralPl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -59,10 +60,7 @@ export function GiftHubBand({ setCount, fromPln, builderActive }: Props) {
       />
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
         <div className="max-w-xl">
-          <h2
-            id="gift-hub-h"
-            className="font-heading text-2xl font-bold tracking-tight text-matcha-forest"
-          >
+          <h2 id="gift-hub-h" className={cn(pageSectionTitleClass, "text-matcha-forest")}>
             Nie ma tu tego prezentu?
           </h2>
           <p className="mt-2 text-matcha-muted">
