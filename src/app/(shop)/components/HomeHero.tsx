@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { PAGE_EDGE } from "@/components/PageContainer";
 import { CampaignWindow } from "@/features/home/components/CampaignWindow";
 import type { Campaign } from "@/features/home/lib/campaign";
 import { cn } from "@/lib/utils";
@@ -213,7 +214,7 @@ export function HomeHero({ productCount, hasDeals, campaign, cartDiscount }: Pro
       aria-labelledby="home-h1"
       className="relative overflow-hidden bg-matcha-forest text-matcha-forest-foreground"
     >
-      <div className="container mx-auto grid items-end gap-2 px-4 pt-8 md:grid-cols-2 md:gap-8 md:pt-14">
+      <div className={cn(PAGE_EDGE, "grid items-end gap-2 pt-8 md:grid-cols-2 md:gap-8 md:pt-14")}>
         {campaign?.hero ? (
           <CampaignWindow
             startsAt={campaign.startsAt.toISOString()}
