@@ -227,7 +227,9 @@ export default async function ProduktPage({ params }: Props) {
               productName={[displayBrand?.name, product.namePl].filter(Boolean).join(" ")}
             />
 
-            <div className="space-y-6">
+            {/* Phones: the buy box follows the title; on desktop it is in view next to the photo.
+                CSS order only, so the DOM (and what search engines read) keeps the original order. */}
+            <div className="flex flex-col gap-6">
               <div className="space-y-2">
                 {displayBrand && (
                   <Link
@@ -257,11 +259,11 @@ export default async function ProduktPage({ params }: Props) {
               </div>
 
               {product.shortDescPl && (
-                <p className="text-muted-foreground">{product.shortDescPl}</p>
+                <p className="text-muted-foreground max-lg:order-2">{product.shortDescPl}</p>
               )}
 
               {benefitsPl && benefitsPl.length > 0 && (
-                <ul className="grid gap-2 sm:grid-cols-2">
+                <ul className="grid gap-2 max-lg:order-2 sm:grid-cols-2">
                   {benefitsPl.map((benefit) => (
                     <li key={benefit} className="flex items-start gap-2 text-sm text-foreground">
                       <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -272,7 +274,7 @@ export default async function ProduktPage({ params }: Props) {
               )}
 
               {product.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 max-lg:order-2">
                   {product.tags.map(({ tag }) => (
                     <span
                       key={tag.id}
@@ -285,13 +287,13 @@ export default async function ProduktPage({ params }: Props) {
               )}
 
               {product.ageRestriction && (
-                <p className="flex items-center gap-2 text-sm font-medium text-destructive">
+                <p className="flex items-center gap-2 text-sm font-medium text-destructive max-lg:order-1">
                   <AlertTriangle className="size-4 shrink-0" aria-hidden />
                   Produkt przeznaczony dla osób powyżej {product.ageRestriction} lat
                 </p>
               )}
 
-              <div className="flex gap-3">
+              <div className="flex gap-3 max-lg:order-1">
                 <div className="flex-1">
                   <ProductActionsClient
                     variants={variantsWithUnitPrice}
@@ -308,7 +310,7 @@ export default async function ProduktPage({ params }: Props) {
               {keyRows.length > 0 && (
                 <section
                   aria-labelledby="kluczowe-skladniki"
-                  className="rounded-xl bg-secondary/50 px-4 py-3.5"
+                  className="rounded-xl bg-secondary/50 px-4 py-3.5 max-lg:order-3"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                     <h2 id="kluczowe-skladniki" className="text-sm font-semibold text-foreground">
@@ -360,7 +362,7 @@ export default async function ProduktPage({ params }: Props) {
               )}
 
               {product.netWeight && (
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm max-lg:order-3">
                   <dt className="text-muted-foreground">Masa netto</dt>
                   <dd className="font-medium">{product.netWeight}</dd>
                   {product.servingSize && keyRows.length === 0 && (
@@ -385,7 +387,7 @@ export default async function ProduktPage({ params }: Props) {
               )}
 
               {certifications && certifications.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 max-lg:order-3">
                   {certifications.map((cert) => (
                     <span
                       key={cert}
