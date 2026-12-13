@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { effectiveUnitPricePln } from "@/features/cart/lib/pricing";
 import { CART_COOKIE_NAME, getCart, getCartByCustomerId } from "@/features/cart/lib/session";
 import { CheckoutForm } from "@/features/checkout/components/CheckoutForm";
@@ -40,7 +41,7 @@ export default async function ZamowieniePage() {
   if (settings.ordersPaused) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
-        <h1 className="mb-4 text-balance text-2xl">Zamówienia wstrzymane</h1>
+        <PageTitle className="mb-4">Zamówienia wstrzymane</PageTitle>
         <p className="text-muted-foreground">{ordersPausedMessage(settings)}</p>
       </div>
     );
@@ -68,7 +69,7 @@ export default async function ZamowieniePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:max-w-5xl lg:px-8">
-      <h1 className="mb-8 text-balance text-2xl">Zamówienie</h1>
+      <PageTitle className="mb-8">Zamówienie</PageTitle>
       <CheckoutForm
         cartId={cartId}
         items={items}
