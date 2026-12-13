@@ -50,7 +50,7 @@ export function ProfileForm({ firstName, lastName, phone, email }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
-      <PageTitle>Profil</PageTitle>
+      <PageTitle size="compact">Profil</PageTitle>
 
       <FormError message={error} />
       {saved && (

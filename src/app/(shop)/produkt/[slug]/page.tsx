@@ -237,7 +237,7 @@ export default async function ProduktPage({ params }: Props) {
                   </Link>
                 )}
 
-                <PageTitle>{product.namePl}</PageTitle>
+                <PageTitle size="compact">{product.namePl}</PageTitle>
 
                 {reviews.count > 0 && reviews.average && (
                   <a

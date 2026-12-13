@@ -72,7 +72,7 @@ export default async function OrderDetailPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <PageTitle>{order.orderNumber}</PageTitle>
+          <PageTitle size="compact">{order.orderNumber}</PageTitle>
           <p className="text-sm text-muted-foreground">
             {order.createdAt.toLocaleDateString("pl-PL", {
               day: "numeric",

@@ -89,7 +89,7 @@ export default async function GiftSetDetailPage({ params }: Props) {
         </div>
 
         <div>
-          <PageTitle>{giftSet.namePl}</PageTitle>
+          <PageTitle size="compact">{giftSet.namePl}</PageTitle>
 
           <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
             <span className="text-2xl font-bold text-foreground">

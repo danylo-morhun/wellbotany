@@ -30,7 +30,7 @@ export default async function ZamowieniaPage() {
 
   return (
     <div className="space-y-4">
-      <PageTitle>Zamówienia</PageTitle>
+      <PageTitle size="compact">Zamówienia</PageTitle>
 
       {orders.length === 0 && (
         <div className="flex flex-col items-center gap-4 rounded-2xl bg-card p-10 text-center shadow-card">
