@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { ctaClass } from "@/components/ui/cta";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
@@ -223,7 +224,7 @@ export default async function FaqPage() {
         // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by toJsonLdScript
         dangerouslySetInnerHTML={{ __html: toJsonLdScript(jsonLd) }}
       />
-      <h1 className="mb-4 text-3xl">Najczęściej zadawane pytania</h1>
+      <PageTitle className="mb-4">Najczęściej zadawane pytania</PageTitle>
       <nav aria-label="Tematy" className="mb-10 flex flex-wrap gap-2">
         {groups.map((group, i) => (
           <a

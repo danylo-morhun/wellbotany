@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { getIngredients } from "@/features/glossary/lib/queries";
 import { pageSeo } from "@/lib/seo";
@@ -29,9 +30,7 @@ export default async function SkladnikiPage() {
           { name: "Składniki", href: "/skladniki" },
         ]}
       />
-      <h1 className="mt-4 font-heading text-3xl text-foreground">
-        Składniki suplementów od A do Z
-      </h1>
+      <PageTitle className="mt-4">Składniki suplementów od A do Z</PageTitle>
       <p className="mt-3 max-w-3xl text-muted-foreground">
         Krótkie przewodniki po najpopularniejszych składnikach suplementów diety: czym są, w jakich
         formach występują, jak czytać dawki na etykiecie i na co uważać. Przy każdym składniku

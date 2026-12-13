@@ -3,6 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { PageTitle } from "@/components/PageTitle";
 import { Cta, ctaClass } from "@/components/ui/cta";
 import { reportError } from "@/lib/report-error";
 
@@ -24,7 +25,7 @@ export function ErrorView({ error, retry, as: Root = "main" }: Props) {
       <p aria-hidden className="text-7xl font-extrabold tracking-tight text-destructive/20">
         500
       </p>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight">Coś poszło nie tak</h1>
+      <PageTitle className="mt-4">Coś poszło nie tak</PageTitle>
       <p className="mt-2 max-w-md text-muted-foreground">
         Wystąpił nieoczekiwany błąd. Spróbuj ponownie — jeśli problem się powtarza, skontaktuj się z
         nami.

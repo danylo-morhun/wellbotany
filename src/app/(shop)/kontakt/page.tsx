@@ -1,6 +1,7 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { ContactForm } from "@/features/contact/components/ContactForm";
 import { pageSeo } from "@/lib/seo";
@@ -21,7 +22,7 @@ export default function KontaktPage() {
           { name: "Kontakt", href: "/kontakt" },
         ]}
       />
-      <h1 className="mb-8 text-3xl">Kontakt</h1>
+      <PageTitle className="mb-8">Kontakt</PageTitle>
 
       <div className="space-y-8">
         <p className="text-sm text-muted-foreground">

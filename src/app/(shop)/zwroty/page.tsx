@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { PrintButton } from "@/components/PrintButton";
 import { ctaClass } from "@/components/ui/cta";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
@@ -26,7 +27,7 @@ export default function ZwrotyPage() {
           { name: "Zwroty i reklamacje", href: "/zwroty" },
         ]}
       />
-      <h1 className="mb-8 text-3xl">Zwroty i reklamacje</h1>
+      <PageTitle className="mb-8">Zwroty i reklamacje</PageTitle>
 
       <div className="space-y-10 text-sm leading-relaxed text-foreground">
         <section>

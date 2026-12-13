@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageTitle } from "@/components/PageTitle";
 import { getPostProducts, getPublishedPost } from "@/features/blog/lib/queries";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
@@ -78,7 +79,7 @@ export default async function PoradnikPostPage({ params }: Props) {
       />
 
       <article className="mt-4 max-w-3xl">
-        <h1 className="font-heading text-3xl text-foreground md:text-4xl">{post.titlePl}</h1>
+        <PageTitle>{post.titlePl}</PageTitle>
         <p className="mt-3 text-lg text-muted-foreground">{post.excerptPl}</p>
         <p className="mt-2 text-xs text-muted-foreground">
           Opublikowano: {dateFormat.format(published)}

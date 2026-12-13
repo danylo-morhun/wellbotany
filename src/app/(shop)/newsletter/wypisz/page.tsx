@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { UnsubscribeButton } from "@/features/newsletter/components/UnsubscribeButton";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
   const { e = "", t = "" } = await searchParams;
   return (
     <PageContainer width="prose" className="py-12">
-      <h1 className="mb-4 text-3xl">Wypisz się z newslettera</h1>
+      <PageTitle className="mb-4">Wypisz się z newslettera</PageTitle>
       {e && t ? (
         <>
           <p className="mb-6 text-sm text-muted-foreground">

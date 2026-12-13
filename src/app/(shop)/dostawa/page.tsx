@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/PageContainer";
+import { PageTitle } from "@/components/PageTitle";
 import { BreadcrumbJsonLd } from "@/features/catalog/components/Breadcrumbs";
 import { shippingLabel } from "@/features/checkout/lib/shipping";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
@@ -42,7 +43,7 @@ export default async function DostawaPage() {
           { name: "Dostawa i płatność", href: "/dostawa" },
         ]}
       />
-      <h1 className="mb-8 text-3xl">Dostawa i płatność</h1>
+      <PageTitle className="mb-8">Dostawa i płatność</PageTitle>
 
       <div className="space-y-10 text-sm leading-relaxed text-foreground">
         <section>
