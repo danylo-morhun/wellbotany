@@ -3,6 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { Cta, ctaClass } from "@/components/ui/cta";
 import { reportError } from "@/lib/report-error";
 
 type Props = {
@@ -29,18 +30,11 @@ export function ErrorView({ error, retry, as: Root = "main" }: Props) {
         nami.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors duration-200 hover:bg-primary-deep motion-reduce:transition-none"
-        >
+        <Cta size="lg" onClick={() => retry()}>
           <RotateCcw className="size-4" aria-hidden />
           Spróbuj ponownie
-        </button>
-        <Link
-          href="/"
-          className="rounded-full bg-secondary px-7 py-3 text-sm font-semibold text-secondary-foreground transition-colors duration-200 hover:bg-primary hover:text-primary-foreground motion-reduce:transition-none"
-        >
+        </Cta>
+        <Link href="/" className={ctaClass({ tone: "secondary", size: "lg" })}>
           Strona główna
         </Link>
       </div>
