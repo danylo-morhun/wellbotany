@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ctaClass } from "@/components/ui/cta";
 import type { ProductListItem } from "../actions";
 import { ProductCard } from "./ProductCard";
 
@@ -22,17 +23,11 @@ export function ProductGrid({ products, query, clearHref }: Props) {
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           {clearHref && (
-            <Link
-              href={clearHref}
-              className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-deep"
-            >
+            <Link href={clearHref} className={ctaClass()}>
               Wyczyść filtry
             </Link>
           )}
-          <Link
-            href="/kategorie"
-            className="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
-          >
+          <Link href="/kategorie" className={ctaClass({ tone: "secondary" })}>
             Przeglądaj kategorie
           </Link>
         </div>

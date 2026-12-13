@@ -2,6 +2,7 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { ctaClass } from "@/components/ui/cta";
 import {
   Sheet,
   SheetClose,
@@ -76,9 +77,7 @@ export function FilterDrawerButton({
             />
           </div>
           <SheetFooter className="px-4 py-3">
-            <SheetClose className="flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-deep">
-              Pokaż wyniki
-            </SheetClose>
+            <SheetClose className={ctaClass({ wide: true })}>Pokaż wyniki</SheetClose>
           </SheetFooter>
         </SheetContent>
       </Sheet>
