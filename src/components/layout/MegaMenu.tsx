@@ -107,7 +107,7 @@ function MenuPanel({ menu, onNavigate }: { menu: NavMenu; onNavigate: () => void
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a")) onNavigate();
       }}
-      className="absolute inset-x-0 top-full z-40 origin-top rounded-b-2xl border-t border-border bg-card shadow-float animate-in fade-in-0 slide-in-from-top-1 spring motion-reduce:animate-none"
+      className="absolute inset-x-0 top-full z-40 origin-top rounded-b-2xl bg-card shadow-float animate-in fade-in-0 slide-in-from-top-1 spring motion-reduce:animate-none"
     >
       <div className="flex flex-col px-4 py-6 sm:px-6 lg:px-8">
         {menu.layout === "groups" ? (
