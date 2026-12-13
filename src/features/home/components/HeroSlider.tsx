@@ -5,6 +5,7 @@ import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
+import { ctaClass } from "@/components/ui/cta";
 import { cn } from "@/lib/utils";
 import type { HomeBannerItem } from "../lib/banners";
 
@@ -248,7 +249,12 @@ function Slide({
               </p>
             )}
             {banner.ctaLabelPl && (
-              <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card md:px-6 md:py-3 md:text-base">
+              <span
+                className={cn(
+                  ctaClass({ size: "sm" }),
+                  "mt-1 shadow-card md:h-12 md:px-6 md:text-base",
+                )}
+              >
                 {banner.ctaLabelPl}
                 <ChevronRight className="size-4" aria-hidden />
               </span>

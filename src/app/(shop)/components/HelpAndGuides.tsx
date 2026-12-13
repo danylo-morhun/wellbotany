@@ -1,8 +1,10 @@
 import { ArrowRight, Clock, Mail, Phone } from "lucide-react";
 import Link from "next/link";
+import { ctaClass } from "@/components/ui/cta";
 import type { CategoryItem } from "@/features/catalog/actions";
 import { getHomeGuides } from "@/features/catalog/lib/homepage";
 import { SELLER } from "@/lib/seller";
+import { cn } from "@/lib/utils";
 import { SectionHeading, sectionTitleClass } from "./SectionHeading";
 
 // Same hours as /kontakt and the footer
@@ -46,10 +48,7 @@ export async function HelpAndGuides({ categories }: Props) {
             {SELLER.hours}
           </li>
         </ul>
-        <Link
-          href="/kontakt"
-          className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-press hover:bg-primary-deep active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-        >
+        <Link href="/kontakt" className={cn(ctaClass(), "group")}>
           Napisz do nas
           <ArrowRight
             className="size-4 transition-transform spring-snappy group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
