@@ -88,7 +88,7 @@ export function ProductCard({ product, priority = false, eager = false, headingL
         {displayBrand && (
           <Link
             href={`/marki/${displayBrand.slug}`}
-            className="mb-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex min-h-6 items-center self-start text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             {displayBrand.name}
           </Link>
