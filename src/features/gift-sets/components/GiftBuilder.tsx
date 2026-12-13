@@ -155,8 +155,9 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
                 className={cn(inputClass, "pl-9")}
               />
             </div>
+            {/* Phones: one row that scrolls sideways, so the chips do not push the products down */}
             {groups.length > 1 && (
-              <fieldset className="flex flex-wrap gap-2">
+              <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
                 <legend className="sr-only">Kategoria</legend>
                 {[null, ...groups].map((g) => (
                   <button
@@ -164,7 +165,7 @@ export function GiftBuilder({ settings, pool, packagings }: Props) {
                     type="button"
                     aria-pressed={group === g}
                     onClick={() => changeFilter({ group: g })}
-                    className={chipClass(group === g)}
+                    className={chipClass(group === g, "shrink-0")}
                   >
                     {g ?? "Wszystkie"}
                   </button>
