@@ -8,8 +8,15 @@ export const REVIEWS_TAG = "reviews";
 export const REVIEW_LINK_TTL_DAYS = 120;
 const REVIEWABLE_STATUSES = ["SHIPPED", "DELIVERED"] as const;
 
-/** Approved reviews + average for a product page. */
-export const getProductReviews = unstable_cache(
+// unstable_cache stores results as JSON: a Date comes back as an ISO string on a
+// cache hit, and Intl.DateTimeFormat.format(string) throws "Invalid time value".
+function withDates<T extends { createdAt: Date | string }>(
+  items: T[],
+): (T & { createdAt: Date })[] {
+  return items.map((r) => ({ ...r, createdAt: new Date(r.createdAt) }));
+}
+
+const cachedProductReviews = unstable_cache(
   async (productId: string) => {
     const where = { productId, status: "APPROVED" as const };
     const [items, aggregate] = await Promise.all([
@@ -31,6 +38,12 @@ export const getProductReviews = unstable_cache(
   { tags: [REVIEWS_TAG] },
 );
 
+/** Approved reviews + average for a product page. */
+export async function getProductReviews(productId: string) {
+  const data = await cachedProductReviews(productId);
+  return { ...data, items: withDates(data.items) };
+}
+
 const HOME_REVIEWS = 6;
 
 /**
@@ -38,7 +51,7 @@ const HOME_REVIEWS = 6;
  * picked by date only (never by rating), plus the shop average over all approved
  * store reviews. Store reviews without a comment count in the average only.
  */
-export const getHomeReviews = unstable_cache(
+const cachedHomeReviews = unstable_cache(
   async () => {
     const approved = { status: "APPROVED" as const };
     const [store, products, aggregate] = await Promise.all([
@@ -78,6 +91,11 @@ export const getHomeReviews = unstable_cache(
   ["home-reviews"],
   { tags: [REVIEWS_TAG] },
 );
+
+export async function getHomeReviews() {
+  const data = await cachedHomeReviews();
+  return { ...data, items: withDates(data.items) };
+}
 
 /** The order behind a review link, with its distinct products; null when invalid/expired. */
 export async function getReviewableOrder(token: string) {
