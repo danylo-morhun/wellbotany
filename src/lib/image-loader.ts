@@ -1,53 +1,10 @@
-import type { ImageLoaderProps } from "next/image";
-
 const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 const CLOUDINARY_UPLOAD = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/;
 
-/**
- * next/image loader: resizes + converts (AVIF/WebP) through Cloudinary
- * instead of Vercel's optimizer (Hobby quota). Cloudinary uploads get the
- * transformation prepended; any other remote image (supplier CDNs, the old
- * shop) goes through Cloudinary's fetch delivery — no re-upload needed.
- * Allowed fetch domains are restricted in the Cloudinary console.
- */
-export default function cloudinaryLoader({ src, width, quality }: ImageLoaderProps): string {
-  if (src.startsWith("/")) return localImageUrl(src, width);
-  return sameOriginUrl(cloudinaryUrl(src, `f_auto,q_${quality ?? "auto"},c_limit,w_${width}`));
-}
-
-/** Path prefix that serves our Cloudinary uploads from the shop's own origin */
-export const IMAGE_PROXY_PREFIX = "/img";
-
-/**
- * Our own uploads are served from /img/<cloud>/image/upload/... on the shop's
- * domain: nginx on the VPS proxies and caches them (deploy/vps/nginx), with a
- * next.config rewrite as fallback. The browser then reuses its connection to
- * the shop instead of opening one to res.cloudinary.com, which on slow mobile
- * networks costs ~0.5 s before the product photo (the LCP) can start.
- * Fetch-delivery URLs stay on Cloudinary: their encoded source URL would not
- * survive the proxy's path normalisation.
- */
-function sameOriginUrl(url: string): string {
-  const prefix = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/`;
-  if (!CLOUD_NAME || !url.startsWith(prefix)) return url;
-  return `${IMAGE_PROXY_PREFIX}/${url.slice("https://res.cloudinary.com/".length)}`;
-}
-
-/** Widths of the pre-resized homepage packshots (scripts/images/home-variants.py) */
-export const HOME_VARIANT_WIDTHS = [256, 384] as const;
-const HOME_PACKSHOT = /^\/images\/home\/([^/]+\.webp)$/;
-
-/**
- * Local /public assets are served as they are: logos are SVG, the og image is
- * small. The homepage packshots are 400-640 px tall but shown ~110 px wide on
- * phones, so narrow requests get a pre-resized copy (no optimizer runs here).
- */
-export function localImageUrl(src: string, width: number): string {
-  const packshot = src.match(HOME_PACKSHOT);
-  const variant = packshot && HOME_VARIANT_WIDTHS.find((w) => width <= w);
-  if (packshot && variant) return `/images/home/w${variant}/${packshot[1]}`;
-  return `${src}?w=${width}`;
-}
+// Storefront images (next/image) are resized by Next's own optimizer on the
+// VPS and cached by nginx (deploy/vps/nginx), not by Cloudinary: every
+// Cloudinary width × format is a transformation, and those used up the free
+// plan's credits. Cloudinary still makes the few fixed JPEG crops below.
 
 /**
  * Image URL for crawlers and feeds (Merchant Center, Open Graph, JSON-LD,

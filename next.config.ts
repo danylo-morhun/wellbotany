@@ -29,15 +29,23 @@ const nextConfig: NextConfig = {
     staticGenerationRetryCount: 3,
   },
   images: {
-    // Resized/converted by Cloudinary (src/lib/image-loader.ts), not Vercel's
-    // optimizer — its Hobby-plan source-image quota ran out.
-    loader: "custom",
-    loaderFile: "./src/lib/image-loader.ts",
-    // Fewer srcset widths → fewer Cloudinary derivatives (free-tier credits)
+    // Next's own optimizer on the VPS resizes and converts; nginx caches its
+    // output across deploys (deploy/vps/nginx/wellbotany-img.conf). Cloudinary
+    // only serves the originals: its per-derivative transformations ran the
+    // free plan over its credits (2026-12-15).
+    formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 828, 1080, 1920],
     imageSizes: [96, 256, 384],
+    // Cloudinary sources are versioned (/v123/), so their results never go
+    // stale; replace a /public image under a new file name, not in place
+    minimumCacheTTL: 2678400,
+    // Originals are 5 MB at most (checked 2026-12-15); caps memory per request
+    maximumResponseBody: 15_000_000,
+    // nginx holds the long-lived copy; this per-release cache (3 releases kept)
+    // would otherwise grow to half the free disk
+    maximumDiskCacheSize: 1_000_000_000,
     remotePatterns: [
-      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/mziv7pqu/image/upload/**" },
       // one gift set image still lives on the old shop
       { protocol: "https", hostname: "zielarniakaliska.com.pl" },
     ],
@@ -52,9 +60,9 @@ const nextConfig: NextConfig = {
     // proxy.ts: a proxy rewrite targets localhost while `next start -H
     // 127.0.0.1` serves 127.0.0.1, so Next proxies it out and returns 500.
     return {
-      // Same-origin product images (src/lib/image-loader.ts). On the VPS nginx
-      // serves /img/ from its own cache before Node sees it; this rewrite only
-      // covers dev, local builds and anything nginx misses.
+      // Old same-origin product image URLs, still in search engines' image
+      // indexes. On the VPS nginx serves /img/ from its own cache before Node
+      // sees it; this rewrite only covers dev, local builds and nginx misses.
       afterFiles: [
         {
           source: "/img/:cloud/image/upload/:path*",
