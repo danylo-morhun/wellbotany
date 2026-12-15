@@ -275,8 +275,11 @@ async function main() {
       const expected = packNumber(p.current.namePl) ?? packNumber(p.variants[0]?.optionValue);
       for (const img of p.images) {
         try {
-          // Vision models want JPEG/PNG; Cloudinary's f_auto may send AVIF
-          const src = img.url.replace("/upload/f_auto,q_auto/", "/upload/f_jpg,q_80,w_800/");
+          // Vision models want JPEG/PNG; originals may be AVIF/WebP or large
+          const src = img.url.replace(
+            /\/upload\/(?:f_auto,q_auto\/)?/,
+            "/upload/f_jpg,q_80,w_800/",
+          );
           const b64 = (await get(src).catch(() => get(src))).toString("base64");
           const seen = await chatJson<{
             nameOnLabel: string;
