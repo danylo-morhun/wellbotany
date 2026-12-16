@@ -665,46 +665,50 @@ const RELATED_CANDIDATE_TAKE = 300;
 const RELATED_NAME_TOKENS = 3;
 
 /**
- * "Podobne produkty" for the PDP. Pulls a lean candidate pool (same
- * category, sibling categories, same brand family, or sharing an ingredient
- * word in the name) and ranks it with `rankRelated`. Falls back to featured,
+ * "Podobne produkty" for the PDP. Pulls two lean candidate pools (same
+ * category, sibling categories or same brand family; sharing an ingredient
+ * word in the name) and ranks them with `rankRelated`. Falls back to featured,
  * then newest, so the section is never empty.
  */
 export const getRelatedProducts = unstable_cache(
   async (seed: RelatedSeed, take = 4) => getRelatedProductsUncached(seed, take),
-  ["related-products-v2"],
+  ["related-products-v3"],
   { tags: ["products"] },
 );
 
 async function getRelatedProductsUncached(seed: RelatedSeed, take = 4) {
   const brandFamilyId = seed.brandParentId ?? seed.brandId;
-  const orConditions: Prisma.ProductWhereInput[] = [
+  const shelfConditions: Prisma.ProductWhereInput[] = [
     ...(seed.categoryId ? [{ categoryId: seed.categoryId }] : []),
     ...(seed.categoryParentId ? [{ category: { parentId: seed.categoryParentId } }] : []),
     ...(brandFamilyId
       ? [{ brand: { OR: [{ id: brandFamilyId }, { parentBrandId: brandFamilyId }] } }]
       : []),
-    ...[...ingredientTokens(seed)]
-      .slice(0, RELATED_NAME_TOKENS)
-      .map((t) => ({ namePl: { contains: t, mode: "insensitive" as const } })),
   ];
+  const nameConditions: Prisma.ProductWhereInput[] = [...ingredientTokens(seed)]
+    .slice(0, RELATED_NAME_TOKENS)
+    .map((t) => ({ namePl: { contains: t, mode: "insensitive" as const } }));
 
-  const rows = orConditions.length
-    ? await prisma.product.findMany({
-        where: { status: "ACTIVE", id: { not: seed.id }, OR: orConditions },
-        take: RELATED_CANDIDATE_TAKE,
-        select: {
-          id: true,
-          namePl: true,
-          categoryId: true,
-          category: { select: { parentId: true } },
-          brandId: true,
-          brand: { select: { name: true, parentBrandId: true } },
-          _count: { select: { images: true } },
-          variants: { where: { isActive: true }, select: { stock: true, trackStock: true } },
-        },
-      })
-    : [];
+  // Two pools, so a common name word can't crowd out the product's own shelf
+  const candidates = (or: Prisma.ProductWhereInput[]) =>
+    or.length
+      ? prisma.product.findMany({
+          where: { status: "ACTIVE", id: { not: seed.id }, OR: or },
+          take: RELATED_CANDIDATE_TAKE,
+          select: {
+            id: true,
+            namePl: true,
+            categoryId: true,
+            category: { select: { parentId: true } },
+            brandId: true,
+            brand: { select: { name: true, parentBrandId: true } },
+            _count: { select: { images: true } },
+            variants: { where: { isActive: true }, select: { stock: true, trackStock: true } },
+          },
+        })
+      : Promise.resolve([]);
+  const pools = await Promise.all([candidates(shelfConditions), candidates(nameConditions)]);
+  const rows = [...new Map(pools.flat().map((r) => [r.id, r])).values()];
 
   const rankedIds = rankRelated(
     seed,
