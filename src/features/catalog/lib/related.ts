@@ -22,7 +22,8 @@ export type RelatedCandidate = {
 
 export type RelatedSeed = Omit<RelatedCandidate, "hasImage" | "inStock">;
 
-// Pack/dose/form words — they match across unrelated products ("60 kaps.").
+// Pack/dose/form words — they match across unrelated products ("60 kaps.",
+// "ekstrakt" in 180+ supplement and perfume names).
 const STOPWORDS = new Set([
   "dla",
   "oraz",
@@ -38,6 +39,9 @@ const STOPWORDS = new Set([
   "saszetek",
   "saszetki",
   "proszek",
+  "ekstrakt",
+  "ekstraktu",
+  "ekstraktem",
   "plyn",
   "krople",
   "kropli",

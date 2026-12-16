@@ -24,6 +24,11 @@ describe("nameTokens", () => {
       "natto",
     ]);
     expect(nameTokens("Miedź MSE dr Enzmann").has("miedz")).toBe(true);
+    expect([...nameTokens("Ekstrakt perfum Poche Liberosis 50 ml")]).toEqual([
+      "perfum",
+      "poche",
+      "liberosis",
+    ]);
   });
 });
 
