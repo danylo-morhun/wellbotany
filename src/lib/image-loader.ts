@@ -17,6 +17,13 @@ export function publicImageUrl(src: string, width = 1200): string {
   return cloudinaryUrl(src, `f_jpg,q_auto,c_limit,w_${width}`);
 }
 
+// Sanotint hair colours (Classic, Sensitive, Reflex; by EAN): the supplier photo
+// puts a hair swatch and a big shade number above the box. Merchant Center
+// disapproves that as an overlay, so the feed keeps only the box (bottom 56 %).
+// The shop still shows the full photo.
+const SHADE_CARD =
+  /\/products\/sanotint\/(8021685010(?:[0-2]\d\d|5\d\d)|802168520\d{4}|802168530\d{4})\.jpg$/;
+
 /**
  * Image URL for the Merchant Center feed. Google rejects product images under
  * 500×500 px, so a smaller original is centred on a white 800×800 canvas;
@@ -24,6 +31,8 @@ export function publicImageUrl(src: string, width = 1200): string {
  */
 export function merchantImageUrl(src: string): string {
   if (src.startsWith("/")) return src;
+  if (SHADE_CARD.test(src))
+    return cloudinaryUrl(src, "c_crop,g_south,w_1.0,h_0.56/c_pad,w_800,h_800,b_white/f_jpg,q_auto");
   return cloudinaryUrl(
     src,
     "if_w_lt_500_or_h_lt_500/c_pad,w_800,h_800,b_white/if_else/c_limit,w_1200/if_end/f_jpg,q_auto",

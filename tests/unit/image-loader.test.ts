@@ -17,6 +17,18 @@ describe("merchantImageUrl", () => {
     );
   });
 
+  it("crops the swatch and shade number off Sanotint hair colours", () => {
+    const sanotint = (ean: string) =>
+      merchantImageUrl(
+        `https://res.cloudinary.com/demo/image/upload/v1/products/sanotint/${ean}.jpg`,
+      );
+    for (const ean of ["8021685010018", "8021685010506", "8021685200013", "8021685300256"])
+      expect(sanotint(ean)).toContain("/c_crop,g_south,w_1.0,h_0.56/");
+    // Shampoo, mask, lightening kit: plain packshots
+    for (const ean of ["8021685012951", "8021685015815", "8021685010490"])
+      expect(sanotint(ean)).not.toContain("c_crop");
+  });
+
   it("leaves local assets alone", () => {
     expect(merchantImageUrl("/og-image.jpg")).toBe("/og-image.jpg");
   });
