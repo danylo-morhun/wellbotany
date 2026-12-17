@@ -30,14 +30,14 @@ const nextConfig: NextConfig = {
   },
   images: {
     // Next's own optimizer on the VPS resizes and converts; nginx caches its
-    // output across deploys (deploy/vps/nginx/wellbotany-img.conf). Cloudinary
-    // only serves the originals: its per-derivative transformations ran the
-    // free plan over its credits (2026-12-15).
+    // output across deploys (deploy/vps/nginx/wellbotany-img.conf). Originals
+    // live in the media store on the VPS (/media/, src/lib/media) since
+    // 2026-12-17; Cloudinary ran its free plan over its credits.
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 828, 1080, 1920],
     imageSizes: [96, 256, 384],
-    // Cloudinary sources are versioned (/v123/), so their results never go
-    // stale; replace a /public image under a new file name, not in place
+    // Media file names never change meaning (migrated Cloudinary ids, uploads
+    // with a content hash); replace a /public image under a new file name
     minimumCacheTTL: 2678400,
     // Originals are 5 MB at most (checked 2026-12-15); caps memory per request
     maximumResponseBody: 15_000_000,
@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
     // would otherwise grow to half the free disk
     maximumDiskCacheSize: 1_000_000_000,
     remotePatterns: [
+      { protocol: "https", hostname: "wellbotany.pl", pathname: "/media/**" },
+      // old URLs until every stored one points at the media store
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/mziv7pqu/image/upload/**" },
       // one gift set image still lives on the old shop
       { protocol: "https", hostname: "zielarniakaliska.com.pl" },

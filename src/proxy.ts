@@ -2,6 +2,7 @@ import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server
 import { ADMIN_LOGIN_PATH } from "@/features/auth/lib/admin-login-path";
 import { auth } from "@/lib/auth";
 import { COOKIE_CONSENT_SCRIPT_HASH } from "@/lib/cookie-consent-script";
+import { MEDIA_ORIGIN } from "@/lib/media/media-path";
 import { THEME_INIT_SCRIPT_HASH } from "@/lib/theme-script";
 
 // Routes that are already per-request dynamic (session, cart, checkout) — a
@@ -27,6 +28,9 @@ function isStrictCspPath(pathname: string): boolean {
 // there but missing here loads fine in <Image> but gets silently blocked by
 // the browser's CSP, so the img falls back to alt text.
 const IMG_SRC_HOSTS = [
+  // media store on the shop host; listed for the admin host, where it isn't 'self'
+  MEDIA_ORIGIN,
+  // old Cloudinary URLs until every stored one points at the media store
   "https://res.cloudinary.com",
   // one gift set image still lives on the old shop
   "https://zielarniakaliska.com.pl",
@@ -66,7 +70,7 @@ function buildStrictCsp(nonce: string): string {
     // here is a deliberate, lower-severity tradeoff.
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    `connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://*.ingest.de.sentry.io https://*.ingest.sentry.io ${GA_CONNECT} ${ADS_HOSTS}`,
+    `connect-src 'self' https://*.ingest.de.sentry.io https://*.ingest.sentry.io ${GA_CONNECT} ${ADS_HOSTS}`,
     `frame-src 'self' ${ADS_FRAME} ${GCR_FRAME}`,
     "object-src 'none'",
     "base-uri 'self'",
@@ -88,9 +92,7 @@ function buildRelaxedCsp(): string {
     "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://apis.google.com",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    // Cloudinary too: a client-side nav from the storefront into /admin keeps
-    // this document's CSP, so the admin image upload runs under it.
-    `connect-src 'self' https://api.cloudinary.com https://res.cloudinary.com https://*.ingest.de.sentry.io https://*.ingest.sentry.io ${GA_CONNECT} ${ADS_HOSTS}`,
+    `connect-src 'self' https://*.ingest.de.sentry.io https://*.ingest.sentry.io ${GA_CONNECT} ${ADS_HOSTS}`,
     `frame-src 'self' ${ADS_FRAME} ${GCR_FRAME}`,
     "object-src 'none'",
     "base-uri 'self'",
@@ -199,5 +201,5 @@ export default function proxy(req: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|img/|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|img/|media/|media-v/|favicon.ico).*)"],
 };
