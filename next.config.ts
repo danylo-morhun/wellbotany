@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
     // nginx holds the long-lived copy; this per-release cache (3 releases kept)
     // would otherwise grow to half the free disk
     maximumDiskCacheSize: 1_000_000_000,
+    // On the VPS wellbotany.pl resolves to 127.0.0.1 (/etc/hosts: the app
+    // reaches nginx locally), and Next refuses to fetch local IPs by default,
+    // so /media/ originals answered 400. remotePatterns still limits the hosts.
+    dangerouslyAllowLocalIP: true,
     remotePatterns: [
       { protocol: "https", hostname: "wellbotany.pl", pathname: "/media/**" },
       // old URLs until every stored one points at the media store
