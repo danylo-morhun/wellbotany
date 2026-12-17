@@ -2,16 +2,19 @@
 
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { CloudinaryDropzone } from "@/components/ui/cloudinary-dropzone";
+import { MediaDropzone } from "@/components/ui/media-dropzone";
+import type { UploadFolder } from "@/lib/media/upload-name";
 import { TextInput } from "./fields";
 
-/** Single image: preview, Cloudinary upload, or a pasted URL. */
+/** Single image: preview, upload to the media store, or a pasted URL. */
 export function ImageUrlInput({
+  folder,
   value,
   onChange,
   uploadLabel = "Prześlij zdjęcie",
   alt = "",
 }: {
+  folder: UploadFolder;
   value: string;
   onChange: (url: string) => void;
   uploadLabel?: string;
@@ -30,7 +33,8 @@ export function ImageUrlInput({
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex gap-2">
-          <CloudinaryDropzone
+          <MediaDropzone
+            folder={folder}
             variant="button"
             multiple={false}
             buttonLabel={uploadLabel}

@@ -19,11 +19,14 @@ function uploadOne(
       if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
     };
     xhr.onload = () => {
-      const body = JSON.parse(xhr.responseText || "{}") as { url?: string; error?: string };
+      let body: { url?: string; error?: string } = {};
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {} // nginx error pages (e.g. 413) are HTML
       if (xhr.status >= 200 && xhr.status < 300 && body.url) resolve(body.url);
       else reject(new Error(body.error ?? "Błąd przesyłania zdjęcia"));
     };
-    xhr.onerror = () => reject(new Error("network error"));
+    xhr.onerror = () => reject(new Error("Błąd sieci — spróbuj ponownie"));
     const fd = new FormData();
     fd.append("file", file);
     fd.append("folder", folder);

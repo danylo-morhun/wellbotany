@@ -199,7 +199,12 @@ function PackagingSheet({
         </Field>
       </div>
       <Field label="Zdjęcie" error={errors.imageUrl}>
-        <ImageUrlInput value={imageUrl} onChange={setImageUrl} alt="Zdjęcie opakowania" />
+        <ImageUrlInput
+          folder="gift-sets"
+          value={imageUrl}
+          onChange={setImageUrl}
+          alt="Zdjęcie opakowania"
+        />
       </Field>
       <Switch
         label="Aktywne"

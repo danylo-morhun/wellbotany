@@ -7,7 +7,7 @@
 /* Admin-only markup is compiled into admin/admin.css, not the storefront bundle */
 @source not "./admin";
 @source not "../components/ui/badge.tsx";
-@source not "../components/ui/cloudinary-dropzone.tsx";
+@source not "../components/ui/media-dropzone.tsx";
 @source not "../components/ui/dropdown-menu.tsx";
 @source not "../components/ui/rich-text-editor.tsx";
 @source not "../components/ui/row-actions.tsx";

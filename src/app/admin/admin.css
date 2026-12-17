@@ -9,7 +9,7 @@
 
 @source "./";
 @source "../../components/ui/badge.tsx";
-@source "../../components/ui/cloudinary-dropzone.tsx";
+@source "../../components/ui/media-dropzone.tsx";
 @source "../../components/ui/dropdown-menu.tsx";
 @source "../../components/ui/rich-text-editor.tsx";
 @source "../../components/ui/row-actions.tsx";
