@@ -11,7 +11,10 @@ export -f get; export APP
 urls=$(curl -fs --max-time 30 -H "Host: wellbotany.pl" "$APP/sitemap_index.xml" \
   | grep -o 'https://wellbotany.pl/[^<]*\.xml' | sed 's#https://wellbotany.pl##' \
   | while read -r map; do
-      curl -fs --max-time 30 -H "Host: wellbotany.pl" "$APP$map" | grep -o '<loc>[^<]*' | sed 's#<loc>https://wellbotany.pl##'
+      # an empty sitemap (e.g. recipes while all are drafts) is fine: grep
+      # finding nothing must not end the run under pipefail
+      curl -fs --max-time 30 -H "Host: wellbotany.pl" "$APP$map" \
+        | { grep -o '<loc>[^<]*' || true; } | sed 's#<loc>https://wellbotany.pl##'
     done)
 
 start=$(date +%s)
