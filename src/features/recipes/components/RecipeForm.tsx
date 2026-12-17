@@ -8,7 +8,7 @@ import { useAction } from "next-safe-action/hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
-import { CloudinaryDropzone } from "@/components/ui/cloudinary-dropzone";
+import { MediaDropzone } from "@/components/ui/media-dropzone";
 import { FaqEditor } from "@/features/products/components/editor/FaqEditor";
 import {
   Field,
@@ -511,7 +511,8 @@ export function RecipeForm({ recipe, products }: Props) {
                 ))}
               </ul>
             )}
-            <CloudinaryDropzone
+            <MediaDropzone
+              folder="recipes"
               variant="button"
               onUploaded={(url) => setValues((v) => ({ ...v, images: [...v.images, url] }))}
             />

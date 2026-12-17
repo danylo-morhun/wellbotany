@@ -8,7 +8,7 @@ import { useAction } from "next-safe-action/hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
-import { CloudinaryDropzone } from "@/components/ui/cloudinary-dropzone";
+import { MediaDropzone } from "@/components/ui/media-dropzone";
 import { FaqEditor } from "@/features/products/components/editor/FaqEditor";
 import {
   Field,
@@ -369,7 +369,8 @@ export function PostForm({ post, categories }: Props) {
                 <span className="text-xs text-muted-foreground">Brak okładki</span>
               )}
             </div>
-            <CloudinaryDropzone
+            <MediaDropzone
+              folder="blog"
               variant="button"
               multiple={false}
               onUploaded={(url) => set("coverImage", url)}

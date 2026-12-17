@@ -391,7 +391,12 @@ function GiftSetSheet({
       </div>
 
       <Field label="Zdjęcie" error={errors.imageUrl}>
-        <ImageUrlInput value={imageUrl} onChange={setImageUrl} alt="Zdjęcie zestawu" />
+        <ImageUrlInput
+          folder="gift-sets"
+          value={imageUrl}
+          onChange={setImageUrl}
+          alt="Zdjęcie zestawu"
+        />
       </Field>
       <Switch
         label="Wyróżniony"

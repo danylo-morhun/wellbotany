@@ -359,6 +359,7 @@ function BrandSheet({
       </fieldset>
       <Field label="Logo" error={errors.logo}>
         <ImageUrlInput
+          folder="brands"
           value={logo}
           onChange={setLogo}
           uploadLabel="Prześlij logo"

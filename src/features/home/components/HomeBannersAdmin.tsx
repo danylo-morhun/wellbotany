@@ -186,14 +186,14 @@ function BannerSheet({ banner, onClose }: { banner: HomeBanner | null; onClose: 
             : "Poziome ok. 2,7:1, np. 1920×710 px, bez napisów — tytuł dodaje sklep"
         }
       >
-        <ImageUrlInput value={imageDesktopUrl} onChange={setImageDesktopUrl} />
+        <ImageUrlInput folder="banners" value={imageDesktopUrl} onChange={setImageDesktopUrl} />
       </Field>
       <Field
         label="Zdjęcie — telefon"
         error={errors.imageMobileUrl}
         hint="Ok. 3:2, np. 1080×720 px; bez niego telefon pokaże przycięte zdjęcie z komputera"
       >
-        <ImageUrlInput value={imageMobileUrl} onChange={setImageMobileUrl} />
+        <ImageUrlInput folder="banners" value={imageMobileUrl} onChange={setImageMobileUrl} />
       </Field>
       <Switch
         label="Tekst na grafice"

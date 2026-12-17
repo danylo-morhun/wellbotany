@@ -7,7 +7,7 @@ import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
-import { CloudinaryDropzone } from "@/components/ui/cloudinary-dropzone";
+import { MediaDropzone } from "@/components/ui/media-dropzone";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -192,7 +192,8 @@ export function ImagesSection({ productId, images, variants }: Props) {
           </ul>
         )}
 
-        <CloudinaryDropzone
+        <MediaDropzone
+          folder="products"
           onUploaded={(url) =>
             execAdd({ productId, url, isMain: images.length === 0, sortOrder: images.length })
           }
