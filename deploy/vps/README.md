@@ -29,7 +29,13 @@ What runs on the production server, kept here so it can be rebuilt.
   `/etc/redis/conf.d-wellbotany.conf` (included from `redis.conf`), URL = `REDIS_URL`.
 - Kernel updates: unattended-upgrades reboots at 04:30 when needed (`52wellbotany-reboot`).
 - nginx: TLS + proxy, `/_next/static/` from disk, gzip + Brotli (`libnginx-mod-http-brotli-filter`, `conf.d/11-brotli.conf`), `admin.wellbotany.pl` vhost.
-- nginx: `/_next/image` (Next's optimizer resizes product photos; Cloudinary serves only originals) and the old `/img/<cloud>/image/upload/` URLs are cached on disk (`/var/cache/nginx/wb-img`), surviving deploys. Files: `nginx/30-wellbotany-img.conf` → `conf.d/`, `nginx/wellbotany-img.conf` → `snippets/`, included in both shop server blocks. Check: `curl -sI -H "Accept: image/avif" "https://wellbotany.pl/_next/image?url=...&w=640&q=75"` shows `X-Cache: HIT` on the second call.
+- Media store (2026-12-17, off Cloudinary): image originals in `/srv/wellbotany/shared/media`
+  (owner `deploy`), served by nginx at `/media/` (immutable; a file not there yet falls back to
+  Cloudinary, header `X-Media-Source`). Admin uploads land in `media/uploads/<folder>/`
+  (`/api/admin/media`, `MEDIA_DIR` from the drop-in `wellbotany-media.conf` →
+  `/etc/systemd/system/wellbotany.service.d/media.conf`). `/media-v/<variant>/<path>` = JPEG
+  renditions for feeds (Node, cached by nginx). `wb-media-pull` copied the Cloudinary originals.
+- nginx: `/_next/image` (Next's optimizer resizes product photos) and the old `/img/<cloud>/image/upload/` URLs (now rewritten to `/media/`) are cached on disk (`/var/cache/nginx/wb-img`), surviving deploys. Files: `nginx/30-wellbotany-img.conf` → `conf.d/`, `nginx/wellbotany-img.conf` → `snippets/`, included in both shop server blocks. Check: `curl -sI -H "Accept: image/avif" "https://wellbotany.pl/_next/image?url=...&w=640&q=75"` shows `X-Cache: HIT` on the second call.
 
 Deploys: `.github/workflows/deploy.yml` (nightly / by hand) or `scripts/deploy-prod.sh`.
 Rollback: `ssh wb-vps wb-deploy rollback`.
