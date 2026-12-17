@@ -1,0 +1,26 @@
+#!/bin/bash
+# Copies image originals from Cloudinary into the media store, which nginx
+# serves at /media/ (2026-12-17). Input on stdin: "<url>\t<media path>" lines,
+# from `scripts/cloudinary-to-media.ts --list`. Skips files already there, so
+# it can run again. Run as deploy:  wb-media-pull < list.tsv
+set -euo pipefail
+dir=${MEDIA_DIR:-/srv/wellbotany/shared/media}
+
+pull() {
+  local url=$1 path=$2 target="$dir/$2"
+  [[ $path != *..* && $path != /* ]] || { echo "BAD $path"; return 0; }
+  [[ -s $target ]] && return 0
+  mkdir -p "$(dirname "$target")"
+  if curl -fsS --retry 3 -o "$target.tmp" "$url"; then
+    mv "$target.tmp" "$target"
+  else
+    rm -f "$target.tmp"
+    echo "FAIL $url"
+  fi
+}
+export -f pull
+export dir
+
+# 8 downloads at a time
+tr '\t' '\n' | xargs -d '\n' -n 2 -P 8 bash -c 'pull "$0" "$1"'
+echo "media store: $(find "$dir" -type f | wc -l) files, $(du -sh "$dir" | cut -f1)"
