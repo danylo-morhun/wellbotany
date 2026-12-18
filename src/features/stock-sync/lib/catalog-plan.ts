@@ -1,4 +1,5 @@
 // Pure steps of the Subiekt catalog sync — no DB access, unit-tested.
+import { charmPrice } from "@/features/products/lib/margin";
 import type { CatalogItem } from "../schema";
 import { findVariant, type VariantIndex } from "./plan";
 
@@ -85,7 +86,7 @@ export function planCostUpdates(
 // retail levels are not reliable, so they no longer set our prices; a price at or
 // above the floor is left as is, one below it is raised to the floor.
 // Since 2026-12-17 only for Bio Planet items (marginFloor); the rest follow the
-// producer's own site price, set by hand.
+// producer's own site price, set by hand. A raise lands on a charm price (X.99).
 export const MIN_MARGIN = 0.3;
 // Same reasoning as costs: a jump this big is likelier a typo or a pack-size mix-up
 export const PRICE_MAX_CHANGE = 0.5;
@@ -123,7 +124,8 @@ type VariantPrice = {
 };
 
 /**
- * Raises sale prices below the margin floor, for variants this snapshot matched.
+ * Raises sale prices below the margin floor to the floor's charm price
+ * (charmPrice), for variants this snapshot matched.
  * Never lowers a price. Never touches a variant with a running site promotion
  * (comparePricePln set): moving its price would break the Omnibus "lowest price
  * in 30 days" shown next to it. No cost or no marginFloor flag → no floor.
@@ -151,10 +153,11 @@ export function planPriceUpdates(
     const now = variant.pricePln;
     const floor = marginFloor(variant.costPricePln, variant.vatRate);
     if (now >= floor) continue;
-    if (now > 0 && (floor - now) / now > PRICE_MAX_CHANGE) {
-      review.push({ variantId: id, current: now, incoming: floor, reason: "change-too-large" });
+    const target = charmPrice(floor);
+    if (now > 0 && (target - now) / now > PRICE_MAX_CHANGE) {
+      review.push({ variantId: id, current: now, incoming: target, reason: "change-too-large" });
     } else {
-      changes.set(id, floor);
+      changes.set(id, target);
     }
   }
 
