@@ -14,12 +14,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { marginFloor as marginFloorPrice } from "@/features/stock-sync/lib/catalog-plan";
 import { formatPrice } from "@/lib/format";
 import { discountPercent } from "@/lib/omnibus";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { deleteVariant, saveVariant } from "../actions";
-import { variantMargin } from "../lib/margin";
+import { charmPrice, variantMargin } from "../lib/margin";
 import { Field, inputClass, Switch, TextInput } from "./editor/fields";
 
 type SerializedVariant = Omit<ProductVariant, "vatRate"> & { vatRate: number };
@@ -269,6 +270,7 @@ function VariantSheet({
   const compareGr = compare ? plnToGrosze(compare) : null;
   const costGr = cost ? plnToGrosze(cost) : null;
   const margin = costGr && priceGr ? variantMargin(priceGr, costGr, Number(vat)) : null;
+  const rulePrice = costGr ? charmPrice(marginFloorPrice(costGr, Number(vat))) : null;
   const lowest = variant?.lowestPrice30dPln ?? null;
   const eanWarning =
     ean && !isValidEan(ean) ? "Sprawdź kod — nie zgadza się suma kontrolna EAN." : undefined;
@@ -414,7 +416,7 @@ function VariantSheet({
               </div>
               <Switch
                 label="Marża 30 % (Bio Planet)"
-                description="Synchronizacja z Subiektem podnosi cenę, gdy spadnie poniżej ceny zakupu + 30 % marży. Wyłączone = cena producenta, ustawiana ręcznie."
+                description={`Synchronizacja z Subiektem podnosi cenę, gdy spadnie poniżej ceny zakupu + 30 % marży (zaokrąglenie do ,99). Wyłączone = cena producenta, ustawiana ręcznie.${marginFloor && rulePrice ? ` Cena wg reguły: ${groszeToPln(rulePrice)} zł.` : ""}`}
                 checked={marginFloor}
                 onChange={setMarginFloor}
               />
