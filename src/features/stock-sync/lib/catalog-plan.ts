@@ -84,6 +84,8 @@ export function planCostUpdates(
 // Site sale price floor: purchase cost + 30 % margin (owner 2026-11-21). Subiekt's
 // retail levels are not reliable, so they no longer set our prices; a price at or
 // above the floor is left as is, one below it is raised to the floor.
+// Since 2026-12-17 only for Bio Planet items (marginFloor); the rest follow the
+// producer's own site price, set by hand.
 export const MIN_MARGIN = 0.3;
 // Same reasoning as costs: a jump this big is likelier a typo or a pack-size mix-up
 export const PRICE_MAX_CHANGE = 0.5;
@@ -117,13 +119,14 @@ type VariantPrice = {
   /** Cost after this snapshot's cost plan was applied */
   costPricePln: number | null;
   vatRate: number;
+  marginFloor: boolean;
 };
 
 /**
  * Raises sale prices below the margin floor, for variants this snapshot matched.
  * Never lowers a price. Never touches a variant with a running site promotion
  * (comparePricePln set): moving its price would break the Omnibus "lowest price
- * in 30 days" shown next to it. No cost → no floor.
+ * in 30 days" shown next to it. No cost or no marginFloor flag → no floor.
  */
 export function planPriceUpdates(
   items: CatalogItem[],
@@ -143,7 +146,8 @@ export function planPriceUpdates(
   const review: PricePlan["review"] = [];
   for (const id of matched) {
     const variant = current.get(id);
-    if (!variant || variant.comparePricePln !== null || !variant.costPricePln) continue;
+    if (!variant?.marginFloor || variant.comparePricePln !== null || !variant.costPricePln)
+      continue;
     const now = variant.pricePln;
     const floor = marginFloor(variant.costPricePln, variant.vatRate);
     if (now >= floor) continue;
