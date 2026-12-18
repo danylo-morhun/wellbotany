@@ -250,6 +250,7 @@ function VariantSheet({
   const [cost, setCost] = useState(variant?.costPricePln ? groszeToPln(variant.costPricePln) : "");
   const [stock, setStock] = useState(String(variant?.stock ?? 0));
   const [vat, setVat] = useState(String(variant?.vatRate ?? 5));
+  const [marginFloor, setMarginFloor] = useState(variant?.marginFloor ?? false);
   const [weight, setWeight] = useState(variant?.weightGrams?.toString() ?? "");
   const [lowStock, setLowStock] = useState(String(variant?.lowStockThreshold ?? 5));
   const [trackStock, setTrackStock] = useState(variant?.trackStock ?? true);
@@ -285,6 +286,7 @@ function VariantSheet({
       pricePln: priceGr,
       comparePricePln: compareGr ?? undefined,
       costPricePln: costGr ?? undefined,
+      marginFloor,
       stock: Number(stock || 0),
       vatRate: Number(vat || 5),
       weightGrams: weight ? Number(weight) : undefined,
@@ -410,6 +412,12 @@ function VariantSheet({
                   </select>
                 </Field>
               </div>
+              <Switch
+                label="Marża 30 % (Bio Planet)"
+                description="Synchronizacja z Subiektem podnosi cenę, gdy spadnie poniżej ceny zakupu + 30 % marży. Wyłączone = cena producenta, ustawiana ręcznie."
+                checked={marginFloor}
+                onChange={setMarginFloor}
+              />
             </div>
 
             <div className="rounded-xl bg-muted/50 p-4">
