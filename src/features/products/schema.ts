@@ -128,6 +128,8 @@ export const variantSchema = z.object({
   pricePln: z.coerce.number().int().positive(),
   comparePricePln: z.coerce.number().int().positive().optional(),
   costPricePln: z.coerce.number().int().positive().optional(),
+  // Bio Planet item: the stock sync keeps price ≥ cost / 0.70 + VAT
+  marginFloor: z.boolean().default(false),
   vatRate: z.coerce.number().min(0).max(100).default(5),
   stock: z.coerce.number().int().min(0).default(0),
   lowStockThreshold: z.coerce.number().int().min(0).default(5),
