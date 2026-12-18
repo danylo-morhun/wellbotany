@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { charmPrice } from "@/features/products/lib/margin";
 import {
   compareCatalog,
   marginFloor,
@@ -82,7 +83,7 @@ describe("planCostUpdates", () => {
 });
 
 describe("planPriceUpdates", () => {
-  // cost 1000 net, VAT 23 % → floor ceil(1230 / 0.7) = 1758
+  // cost 1000 net, VAT 23 % → floor ceil(1230 / 0.7) = 1758, charm price 1799
   const v = (id: string, sku: string, pricePln: number, extra = {}) => ({
     id,
     sku,
@@ -111,6 +112,18 @@ describe("planPriceUpdates", () => {
     expect(marginFloor(700, 0)).toBe(1000);
   });
 
+  it("rounds up to charm prices", () => {
+    expect(charmPrice(1758)).toBe(1799);
+    expect(charmPrice(4999)).toBe(4999);
+    expect(charmPrice(5000)).toBe(5099);
+    expect(charmPrice(219)).toBe(249);
+    expect(charmPrice(249)).toBe(249);
+    expect(charmPrice(250)).toBe(299);
+    expect(charmPrice(89)).toBe(99);
+    expect(charmPrice(999)).toBe(999);
+    expect(charmPrice(0)).toBe(0);
+  });
+
   it("changes nothing before the start date", () => {
     const plan = planPriceUpdates([card("A")], idx, ours, new Date("2026-11-30T12:00:00+01:00"));
     expect(plan.apply.size).toBe(0);
@@ -119,7 +132,7 @@ describe("planPriceUpdates", () => {
 
   it("raises only matched prices below the floor, never lowers", () => {
     const plan = planPriceUpdates([card("A"), card("B"), card("C"), card("D")], idx, ours, after);
-    expect(plan.apply).toEqual(new Map([["v1", 1758]]));
+    expect(plan.apply).toEqual(new Map([["v1", 1799]]));
     expect(plan.review).toEqual([]);
     expect(plan.guard).toBeNull();
   });
@@ -139,7 +152,7 @@ describe("planPriceUpdates", () => {
     const plan = planPriceUpdates([card("E")], idx, ours, after);
     expect(plan.apply.size).toBe(0);
     expect(plan.review).toEqual([
-      { variantId: "v5", current: 1000, incoming: 1758, reason: "change-too-large" },
+      { variantId: "v5", current: 1000, incoming: 1799, reason: "change-too-large" },
     ]);
   });
 
