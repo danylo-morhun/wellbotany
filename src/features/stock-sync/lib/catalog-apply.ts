@@ -102,6 +102,7 @@ export async function applyCatalog(
       pricePln: true,
       comparePricePln: true,
       vatRate: true,
+      marginFloor: true,
     },
   });
   const plan = planCostUpdates(snapshot.items, variantIndex(variants), variants);

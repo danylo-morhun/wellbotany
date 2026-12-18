@@ -91,6 +91,7 @@ describe("planPriceUpdates", () => {
     comparePricePln: null as number | null,
     costPricePln: 1000 as number | null,
     vatRate: 23,
+    marginFloor: true,
     ...extra,
   });
   const ours = [
@@ -100,6 +101,7 @@ describe("planPriceUpdates", () => {
     v("v4", "D", 1500, { costPricePln: null }),
     v("v5", "E", 1000),
     v("v6", "F", 1500),
+    v("v7", "G", 1500, { marginFloor: false }),
   ];
   const idx = variantIndex(ours);
   const after = new Date("2026-12-02T00:00:00+01:00");
@@ -120,6 +122,12 @@ describe("planPriceUpdates", () => {
     expect(plan.apply).toEqual(new Map([["v1", 1758]]));
     expect(plan.review).toEqual([]);
     expect(plan.guard).toBeNull();
+  });
+
+  it("leaves producer-priced variants alone", () => {
+    const plan = planPriceUpdates([card("G")], idx, ours, after);
+    expect(plan.apply.size).toBe(0);
+    expect(plan.review).toEqual([]);
   });
 
   it("ignores Subiekt retail prices and unmatched variants", () => {
