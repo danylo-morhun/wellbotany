@@ -285,6 +285,7 @@ async function main() {
             optionValue: m.netWeightRaw,
             pricePln: m.pricePln,
             costPricePln: Math.round(m.costNet * 100),
+            marginFloor: true,
             vatRate: m.vat,
             stock: m.stock ?? (m.inStock ? 10 : 0),
             trackStock: m.trackStock ?? true,
