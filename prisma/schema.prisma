@@ -311,6 +311,9 @@ model ProductVariant {
   // 20260926120000_price_history) — never set it from app code.
   lowestPrice30dPln Int?
   costPricePln      Int? // purchase cost (not shown to customers)
+  // Bought from Bio Planet: the stock sync keeps a 30 % margin floor on it.
+  // false = priced at the producer's own site price (owner 2026-12-17)
+  marginFloor       Boolean @default(false)
   // vatRate: tax rate in percent (Decimal for display)
   // 5.00 = 5% (food supplements), 23.00 = 23% (cosmetics), 8.00 = 8%
   vatRate           Decimal @default(5.00) @db.Decimal(5, 2)
