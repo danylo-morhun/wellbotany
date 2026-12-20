@@ -42,3 +42,8 @@ export function recipeImageUrls(src: string): string[] {
   if (!mediaPathOf(src)) return [src];
   return (["r1x1", "r4x3", "r16x9"] as const).map((v) => variantUrl(src, v));
 }
+
+/** Product thumbnail for e-mails: 192 px white-square JPEG (mail clients skip WebP/AVIF). */
+export function emailThumbUrl(src: string): string {
+  return variantUrl(src, "thumb");
+}
