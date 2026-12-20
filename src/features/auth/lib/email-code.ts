@@ -3,7 +3,7 @@
 // 10 minutes, 5 wrong tries burn it, used once.
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { EMAIL_FROM, resendClient, sendEmail } from "@/lib/email/client";
-import { layout } from "@/lib/email/layout";
+import { codeBlock, layout, note } from "@/lib/email/layout";
 import { prisma } from "@/lib/prisma";
 
 export const EMAIL_CODE_TTL_MS = 10 * 60 * 1000;
@@ -64,9 +64,10 @@ export async function sendEmailCode(customer: { id: string; email: string }): Pr
     html: layout(
       "Kod logowania",
       `<p>Twój kod do panelu Well Botany:</p>
-       <p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0">${spaced}</p>
+       ${codeBlock(spaced, 6)}
        <p>Kod jest ważny 10 minut i działa tylko raz.</p>
-       <p style="color:#666">Jeśli to nie Ty logujesz się do panelu, zignoruj tę wiadomość i zmień hasło.</p>`,
+       ${note("Jeśli to nie Ty logujesz się do panelu, zignoruj tę wiadomość i zmień hasło.")}`,
+      { internal: true },
     ),
   });
 }
