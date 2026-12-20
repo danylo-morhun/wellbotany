@@ -3,7 +3,15 @@
 // minimum sizes or crops. Served by /media-v/<variant>/<path> and cached by
 // nginx. The storefront itself uses next/image, not these.
 
-export const VARIANTS = ["jpg", "merchant", "merchant-shade", "r1x1", "r4x3", "r16x9"] as const;
+export const VARIANTS = [
+  "jpg",
+  "merchant",
+  "merchant-shade",
+  "r1x1",
+  "r4x3",
+  "r16x9",
+  "thumb",
+] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 export function isVariant(name: string): name is Variant {
@@ -39,9 +47,12 @@ export function variantSteps(variant: Variant, width: number, height: number): S
         { op: "pad", size: 800 },
       ];
     }
+    // Product thumbnail in e-mails: small white square, light enough for an inbox
+    case "thumb":
+      return [{ op: "pad", size: 192 }];
     // Recipe photo in the ratios Google asks for in Recipe structured data
     default: {
-      const [w, h] = RATIOS[variant];
+      const [w, h] = RATIOS[variant as keyof typeof RATIOS];
       return [{ op: "fill", width: 1200, height: Math.round((1200 * h) / w) }];
     }
   }
