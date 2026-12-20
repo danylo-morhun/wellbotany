@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { SELLER } from "@/lib/seller";
 import { BANK_TRANSFER_DETAILS } from "@/lib/shop-config";
 import { EMAIL_FROM, resendClient, sendEmail, shopInbox } from "./client";
-import { escapeHtml, layout } from "./layout";
+import { button, details, escapeHtml, layout } from "./layout";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wellbotany.pl";
 
@@ -29,16 +29,18 @@ export async function sendPaymentReminderEmail(
 
   const howToPay =
     order.paymentMethod === "BANK_TRANSFER"
-      ? `<h2 style="font-size:16px;margin-top:24px">Dane do przelewu</h2>
-    <p>Odbiorca: <strong>${BANK_TRANSFER_DETAILS.recipient}</strong><br>
-    Numer rachunku: <strong>${BANK_TRANSFER_DETAILS.account}</strong><br>
-    Kwota: <strong>${formatPrice(order.totalPln)}</strong><br>
-    Tytuł przelewu: <strong>${order.orderNumber}</strong></p>`
-      : `<p><a href="${payLink}" style="display:inline-block;background:#1f7a5c;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Zapłać teraz</a></p>`;
+      ? `<h2>Dane do przelewu</h2>
+    ${details([
+      ["Odbiorca", BANK_TRANSFER_DETAILS.recipient],
+      ["Numer rachunku", BANK_TRANSFER_DETAILS.account],
+      ["Kwota", formatPrice(order.totalPln)],
+      ["Tytuł przelewu", order.orderNumber],
+    ])}`
+      : button(payLink, "Zapłać teraz");
 
   const body = `
     <p>Cześć ${escapeHtml(order.customerName)},</p>
-    <p>nie otrzymaliśmy jeszcze płatności za zamówienie <strong>${order.orderNumber}</strong>
+    <p>nie otrzymaliśmy jeszcze płatności za zamówienie <strong style="white-space:nowrap">${order.orderNumber}</strong>
     (${formatPrice(order.totalPln)}). Termin 3 dni roboczych na zapłatę już minął.</p>
     <p>Wyznaczamy dodatkowy termin: <strong>do ${due}</strong>. Jeśli do tego dnia nie otrzymamy
     płatności, możemy odstąpić od umowy (regulamin §5) — poinformujemy Cię o tym e-mailem.
@@ -69,14 +71,14 @@ export async function sendPaymentReminderSummary(
   const body = `
     ${
       expired.length
-        ? `<h2 style="font-size:16px">Minął dodatkowy termin — można anulować</h2>
+        ? `<h2 style="margin-top:0">Minął dodatkowy termin — można anulować</h2>
     <ul>${expired.map((o) => li(o)).join("")}</ul>
     <p>Anulowanie w panelu = odstąpienie od umowy; klient dostanie e-mail o zmianie statusu.</p>`
         : ""
     }
     ${
       reminded.length
-        ? `<h2 style="font-size:16px">Wysłane przypomnienia o płatności</h2>
+        ? `<h2>Wysłane przypomnienia o płatności</h2>
     <ul>${reminded.map((o) => li(o, ` — dodatkowy termin do ${plDate(o.due)}`)).join("")}</ul>`
         : ""
     }
@@ -85,7 +87,7 @@ export async function sendPaymentReminderSummary(
     from: EMAIL_FROM,
     to: shopInbox(),
     subject: `Nieopłacone zamówienia: ${expired.length} do anulowania, ${reminded.length} przypomnień`,
-    html: layout("Nieopłacone zamówienia", body),
+    html: layout("Nieopłacone zamówienia", body, { internal: true }),
   });
 }
 
@@ -109,10 +111,10 @@ export async function sendOrderCancelledEmail(orderId: string): Promise<void> {
   if (!order) return;
   const nonPayment = !!order.paymentReminderSentAt && order.paymentStatus !== "CAPTURED";
   const reason = nonPayment
-    ? `<p>Nie otrzymaliśmy płatności za zamówienie <strong>${order.orderNumber}</strong> także w
+    ? `<p>Nie otrzymaliśmy płatności za zamówienie <strong style="white-space:nowrap">${order.orderNumber}</strong> także w
     dodatkowym terminie wskazanym w przypomnieniu, dlatego odstępujemy od umowy (regulamin §5).
     Zamówienie zostało anulowane.</p>`
-    : `<p>Zamówienie <strong>${order.orderNumber}</strong> zostało anulowane.</p>`;
+    : `<p>Zamówienie <strong style="white-space:nowrap">${order.orderNumber}</strong> zostało anulowane.</p>`;
   const refund =
     order.paymentStatus === "CAPTURED"
       ? "<p>Zwrot płatności otrzymasz tą samą metodą, którą zapłaciłeś, nie później niż w ciągu 14 dni.</p>"
