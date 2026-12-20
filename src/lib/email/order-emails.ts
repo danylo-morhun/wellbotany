@@ -1,12 +1,25 @@
 import { PAYMENT_LABELS } from "@/features/checkout/lib/payment";
 import { shippingLabel } from "@/features/checkout/lib/shipping";
 import { formatPrice } from "@/lib/format";
+import { emailThumbUrl } from "@/lib/image-loader";
 import { PICKUP_HOLD_DAYS, pickupLocation } from "@/lib/pickup-locations";
 import { prisma } from "@/lib/prisma";
 import { BANK_TRANSFER_DETAILS } from "@/lib/shop-config";
 import { EMAIL_FROM, resendClient, sendEmail, shopInbox } from "./client";
-import { contractInfoHtml } from "./contract-info";
-import { escapeHtml, layout } from "./layout";
+import { contractInfoAttachment } from "./contract-info";
+import {
+  button,
+  details,
+  EMAIL_COLORS,
+  escapeHtml,
+  layout,
+  note,
+  panel,
+  priceRow,
+  priceTable,
+  progress,
+  steps,
+} from "./layout";
 
 // „Rabat Black Week” / „Rabat (KOD10)” — which discount the customer got
 function discountLabel(order: { couponCode: string | null; promotionName: string | null }): string {
@@ -17,9 +30,27 @@ function discountLabel(order: { couponCode: string | null; promotionName: string
 function pickupBlock(key: string | null): string {
   const location = pickupLocation(key);
   if (!location) return "";
-  return `<h2 style="font-size:16px;margin-top:24px">Odbiór osobisty</h2>
-    <p><strong>${location.name}</strong><br>${location.address}<br>${location.hours.join(", ")}</p>
+  return `<h2>Odbiór osobisty</h2>
+    ${panel(`<p style="margin:0"><strong>${location.name}</strong><br>${location.address}<br>${location.hours.join(", ")}</p>`)}
     <p>Napiszemy, gdy zamówienie będzie gotowe do odbioru. Będzie na Ciebie czekać ${PICKUP_HOLD_DAYS} dni.</p>`;
+}
+
+/** Product line with a small photo: name and option on the left, price on the right. */
+function itemRow(
+  item: { productName: string; variantOpt: string | null; quantity: number; totalPln: number },
+  image: string | undefined,
+): string {
+  const thumb = image
+    ? `<img src="${escapeHtml(emailThumbUrl(image))}" width="56" height="56" alt="" style="display:block;width:56px;height:56px;border-radius:12px;border:1px solid ${EMAIL_COLORS.border};object-fit:contain;background:#ffffff">`
+    : `<div style="width:56px;height:56px;border-radius:12px;background:${EMAIL_COLORS.panel}"></div>`;
+  const detail = [item.variantOpt ? escapeHtml(item.variantOpt) : null, `${item.quantity} szt.`]
+    .filter(Boolean)
+    .join(" · ");
+  return `<tr>
+    <td width="68" style="padding:8px 12px 8px 0;vertical-align:middle">${thumb}</td>
+    <td style="padding:8px 12px 8px 0;vertical-align:middle">${escapeHtml(item.productName)}<br><span style="font-size:13px;color:${EMAIL_COLORS.muted}">${detail}</span></td>
+    <td style="padding:8px 0;vertical-align:middle;text-align:right;white-space:nowrap">${formatPrice(item.totalPln)}</td>
+  </tr>`;
 }
 
 export async function sendOrderConfirmationEmail(orderNumber: string): Promise<void> {
@@ -42,53 +73,104 @@ export async function sendOrderConfirmationEmail(orderNumber: string): Promise<v
       couponCode: true,
       promotionName: true,
       totalPln: true,
+      createdAt: true,
       items: {
-        select: { productName: true, variantOpt: true, quantity: true, totalPln: true },
+        select: {
+          productName: true,
+          variantOpt: true,
+          quantity: true,
+          totalPln: true,
+          variant: {
+            select: {
+              product: {
+                select: {
+                  images: {
+                    select: { url: true },
+                    orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }],
+                    take: 1,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
   });
   if (!order) return;
 
+  const paid = order.paymentStatus === "CAPTURED";
+  const pickup = !!order.pickupLocation;
+  const unpaidTransfer = order.paymentMethod === "BANK_TRANSFER" && !paid;
+  const unpaidCash = order.paymentMethod === "CASH_ON_DELIVERY" && !paid;
+
   const itemRows = order.items
-    .map(
-      (item) =>
-        `<tr><td style="padding:6px 0">${escapeHtml(item.productName)}${item.variantOpt ? ` (${escapeHtml(item.variantOpt)})` : ""} × ${item.quantity}</td><td style="padding:6px 0;text-align:right">${formatPrice(item.totalPln)}</td></tr>`,
-    )
+    .map((item) => itemRow(item, item.variant?.product.images[0]?.url))
     .join("");
 
+  const next = pickup
+    ? [
+        "Przygotujemy zamówienie do odbioru w sklepie.",
+        `Napiszemy, gdy będzie gotowe — poczeka na Ciebie ${PICKUP_HOLD_DAYS} dni.`,
+      ]
+    : [
+        unpaidTransfer
+          ? "Opłać zamówienie przelewem — dane znajdziesz poniżej."
+          : unpaidCash
+            ? "Zapłacisz przy odbiorze paczki."
+            : paid
+              ? "Płatność otrzymaliśmy — dziękujemy."
+              : "Czekamy na potwierdzenie płatności.",
+        "Spakujemy zamówienie w ciągu 2 dni roboczych od zaksięgowania płatności.",
+        "Gdy paczka wyruszy, wyślemy Ci numer przesyłki do śledzenia.",
+      ];
+
+  const contractInfo = await contractInfoAttachment(order.orderNumber, order.createdAt);
   const body = `
-    <p>Dziękujemy za zamówienie, ${escapeHtml(order.customerName)}!</p>
-    <p>Numer zamówienia: <strong>${order.orderNumber}</strong></p>
-    <table style="width:100%;border-collapse:collapse;margin-top:16px">
-      ${itemRows}
-      <tr><td style="padding-top:12px;border-top:1px solid #e5e5e5">Dostawa (${shippingLabel(order.shippingMethod)})</td><td style="padding-top:12px;border-top:1px solid #e5e5e5;text-align:right">${formatPrice(order.shippingPln)}</td></tr>
-      ${order.discountPln > 0 ? `<tr><td>${discountLabel(order)}</td><td style="text-align:right">-${formatPrice(order.discountPln)}</td></tr>` : ""}
-      <tr><td style="padding-top:8px;font-weight:600">Łącznie</td><td style="padding-top:8px;text-align:right;font-weight:600">${formatPrice(order.totalPln)}</td></tr>
-    </table>
+    <p>Dziękujemy za zamówienie, ${escapeHtml(order.customerName)}! Numer zamówienia: <strong style="white-space:nowrap">${order.orderNumber}</strong>.</p>
+    ${progress(
+      paid ? "Opłacone" : "Przyjęte",
+      pickup ? ["Przyjęte", "Opłacone", "Gotowe do odbioru", "Odebrane"] : undefined,
+    )}
+    <h2>Co dalej?</h2>
+    ${steps(next)}
+    <h2>Twoje zamówienie</h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0">${itemRows}</table>
+    ${priceTable(`
+      ${priceRow(`Dostawa (${shippingLabel(order.shippingMethod)})`, formatPrice(order.shippingPln), { topBorder: true })}
+      ${order.discountPln > 0 ? priceRow(discountLabel(order), `-${formatPrice(order.discountPln)}`) : ""}
+      ${priceRow("Łącznie", formatPrice(order.totalPln), { strong: true, topBorder: true })}
+    `)}
     ${pickupBlock(order.pickupLocation)}
     ${
       order.paymentMethod === "BANK_TRANSFER" && order.paymentStatus !== "CAPTURED"
-        ? `<h2 style="font-size:16px;margin-top:24px">Dane do przelewu</h2>
-    <p>Odbiorca: <strong>${BANK_TRANSFER_DETAILS.recipient}</strong><br>
-    Numer rachunku: <strong>${BANK_TRANSFER_DETAILS.account}</strong><br>
-    Kwota: <strong>${formatPrice(order.totalPln)}</strong><br>
-    Tytuł przelewu: <strong>${order.orderNumber}</strong></p>
-    <p>Zamówienie zrealizujemy po zaksięgowaniu wpłaty.</p>`
+        ? `<h2>Dane do przelewu</h2>
+    ${details([
+      ["Odbiorca", BANK_TRANSFER_DETAILS.recipient],
+      ["Numer rachunku", BANK_TRANSFER_DETAILS.account],
+      ["Kwota", formatPrice(order.totalPln)],
+      ["Tytuł przelewu", order.orderNumber],
+    ])}`
         : ""
     }
     ${
       order.paymentMethod === "CASH_ON_DELIVERY" && order.paymentStatus !== "CAPTURED"
-        ? `<p>Do zapłaty przy odbiorze: <strong>${formatPrice(order.totalPln)}</strong></p>`
+        ? panel(
+            `<p style="margin:0">Do zapłaty przy odbiorze: <strong>${formatPrice(order.totalPln)}</strong></p>`,
+          )
         : ""
     }
-    ${contractInfoHtml(order.orderNumber)}
+    ${contractInfo.html}
   `;
 
   await sendEmail(resend, {
     from: EMAIL_FROM,
     to: order.customerEmail,
     subject: `Potwierdzenie zamówienia ${order.orderNumber}`,
-    html: layout("Zamówienie przyjęte", body),
+    attachments: contractInfo.attachments,
+    html: layout("Zamówienie przyjęte", body, {
+      preheader: `Zamówienie ${order.orderNumber} na ${formatPrice(order.totalPln)} — dziękujemy!`,
+    }),
   });
 }
 
@@ -110,17 +192,22 @@ export async function sendTrackingEmail(orderId: string): Promise<void> {
   if (!order?.trackingNumber) return;
 
   const body = `
-    <p>Cześć ${escapeHtml(order.customerName)}, Twoje zamówienie <strong>${order.orderNumber}</strong> zostało nadane.</p>
-    <p>Przewoźnik: ${shippingLabel(order.shippingMethod)}</p>
-    <p>Numer przesyłki: <strong>${escapeHtml(order.trackingNumber)}</strong></p>
-    ${order.trackingUrl ? `<p><a href="${escapeHtml(order.trackingUrl)}">Śledź przesyłkę</a></p>` : ""}
+    <p>Cześć ${escapeHtml(order.customerName)}, Twoje zamówienie <strong style="white-space:nowrap">${order.orderNumber}</strong> zostało nadane.</p>
+    ${progress("Wysłane")}
+    ${details([
+      ["Przewoźnik", shippingLabel(order.shippingMethod)],
+      ["Numer przesyłki", escapeHtml(order.trackingNumber)],
+    ])}
+    ${order.trackingUrl ? button(escapeHtml(order.trackingUrl), "Śledź przesyłkę") : ""}
   `;
 
   await sendEmail(resend, {
     from: EMAIL_FROM,
     to: order.customerEmail,
     subject: `Wysłaliśmy Twoje zamówienie ${order.orderNumber}`,
-    html: layout("Zamówienie w drodze", body),
+    html: layout("Zamówienie w drodze", body, {
+      preheader: `Paczka z zamówieniem ${order.orderNumber} jest już u przewoźnika.`,
+    }),
   });
 }
 
@@ -143,8 +230,9 @@ export async function sendPickupReadyEmail(orderId: string): Promise<void> {
   if (!order || !location) return;
 
   const body = `
-    <p>Cześć ${escapeHtml(order.customerName)}, Twoje zamówienie <strong>${order.orderNumber}</strong> czeka na odbiór.</p>
-    <p><strong>${location.name}</strong><br>${location.address}<br>${location.hours.join(", ")}</p>
+    <p>Cześć ${escapeHtml(order.customerName)}, Twoje zamówienie <strong style="white-space:nowrap">${order.orderNumber}</strong> czeka na odbiór.</p>
+    ${progress("Wysłane", ["Przyjęte", "Opłacone", "Gotowe do odbioru", "Odebrane"])}
+    ${panel(`<p style="margin:0"><strong>${location.name}</strong><br>${location.address}<br>${location.hours.join(", ")}</p>`)}
     ${order.paymentStatus !== "CAPTURED" ? `<p>Do zapłaty przy odbiorze: <strong>${formatPrice(order.totalPln)}</strong></p>` : ""}
     <p>Zamówienie będzie czekać ${PICKUP_HOLD_DAYS} dni. Podaj przy odbiorze numer zamówienia.</p>
   `;
@@ -183,8 +271,8 @@ export async function sendReviewRequestEmail(orderId: string): Promise<void> {
     <p>Cześć ${escapeHtml(order.customerName)}, dziękujemy za zakupy w Well Botany!</p>
     <p>Jak oceniasz zakupy w naszym sklepie i produkty z zamówienia <strong>${escapeHtml(order.orderNumber)}</strong>? Twoja opinia pomoże innym klientom w wyborze.</p>
     <ul>${products}</ul>
-    <p><a href="${link}" style="display:inline-block;padding:10px 18px;background:#07674A;color:#fff;border-radius:999px;text-decoration:none">Wystaw opinię</a></p>
-    <p style="font-size:12px;color:#767676">Opinie publikujemy po weryfikacji. Link jest ważny przez 120 dni.</p>
+    ${button(link, "Wystaw opinię")}
+    ${note("Opinie publikujemy po weryfikacji. Link jest ważny przez 120 dni.")}
   `;
 
   await sendEmail(resend, {
@@ -256,29 +344,32 @@ export async function sendShopOrderNotification(orderNumber: string): Promise<vo
   }
 
   const itemRows = order.items
-    .map(
-      (item) =>
-        `<tr><td style="padding:4px 0">${item.quantity} × ${e(item.productName)}${item.variantOpt ? ` (${e(item.variantOpt)})` : ""}</td><td style="padding:4px 0;text-align:right">${formatPrice(item.totalPln)}</td></tr>`,
+    .map((item) =>
+      priceRow(
+        `<strong>${item.quantity} ×</strong> ${e(item.productName)}${item.variantOpt ? ` (${e(item.variantOpt)})` : ""}`,
+        formatPrice(item.totalPln),
+      ),
     )
     .join("");
 
   const body = `
     <p><strong>${formatPrice(order.totalPln)}</strong> · ${e(PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod)} (${order.paymentStatus === "CAPTURED" ? "opłacone" : "nieopłacone"})</p>
-    <h2 style="font-size:16px;margin-top:24px">Dostawa: ${e(shippingLabel(order.shippingMethod))} (${formatPrice(order.shippingPln)})</h2>
-    <p>${destination}</p>
-    <h2 style="font-size:16px;margin-top:24px">Klient</h2>
+    <h2>Dostawa: ${e(shippingLabel(order.shippingMethod))} (${formatPrice(order.shippingPln)})</h2>
+    ${panel(`<p style="margin:0">${destination}</p>`)}
+    <h2>Klient</h2>
     <p>${e(order.customerName)}<br>${e(order.customerEmail)}${order.customerPhone ? `<br>${e(order.customerPhone)}` : ""}</p>
     ${
       order.wantsFaktura
-        ? `<h2 style="font-size:16px;margin-top:24px">Faktura VAT</h2>
+        ? `<h2>Faktura VAT</h2>
     <p>${e(order.billCompany)}<br>NIP: <strong>${e(order.billNip)}</strong><br>${e(order.billStreet)}<br>${e(order.billPostalCode)} ${e(order.billCity)}</p>`
         : ""
     }
-    <table style="width:100%;border-collapse:collapse;margin-top:16px">
+    <h2>Produkty</h2>
+    ${priceTable(`
       ${itemRows}
-      ${order.discountPln > 0 ? `<tr><td>${discountLabel(order)}</td><td style="text-align:right">-${formatPrice(order.discountPln)}</td></tr>` : ""}
-    </table>
-    <p style="margin-top:24px"><a href="${siteUrl}/admin/zamowienia/${order.id}">Otwórz zamówienie w panelu</a></p>
+      ${order.discountPln > 0 ? priceRow(discountLabel(order), `-${formatPrice(order.discountPln)}`, { topBorder: true }) : ""}
+    `)}
+    ${button(`${siteUrl}/admin/zamowienia/${order.id}`, "Otwórz zamówienie w panelu")}
   `;
 
   await sendEmail(resend, {
@@ -286,7 +377,7 @@ export async function sendShopOrderNotification(orderNumber: string): Promise<vo
     to: shopInbox(),
     replyTo: order.customerEmail,
     subject: `Nowe zamówienie ${order.orderNumber} — ${formatPrice(order.totalPln)}`,
-    html: layout(`Nowe zamówienie ${e(order.orderNumber)}`, body),
+    html: layout(`Nowe zamówienie ${e(order.orderNumber)}`, body, { internal: true }),
   });
 }
 
@@ -325,7 +416,8 @@ export async function sendShipmentAlertEmail(orderId: string, problem: string): 
       `<p><strong>${e(problem)}</strong></p>
        <p>Przesyłka: ${tracking}</p>
        <p>${e(order.customerName)}<br>${e(order.customerEmail)}${order.customerPhone ? `<br>${e(order.customerPhone)}` : ""}</p>
-       <p style="margin-top:24px"><a href="${siteUrl}/admin/zamowienia/${order.id}">Otwórz zamówienie w panelu</a></p>`,
+       ${button(`${siteUrl}/admin/zamowienia/${order.id}`, "Otwórz zamówienie w panelu")}`,
+      { internal: true },
     ),
   });
 }
