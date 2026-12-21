@@ -322,6 +322,9 @@ model ProductVariant {
   stock             Int     @default(0)
   lowStockThreshold Int     @default(5)
   trackStock        Boolean @default(true)
+  // «Niedostępny» set by the admin: not sellable whatever the stock. Stock
+  // sync never touches it, so real stock stays visible in Magazyn.
+  isUnavailable     Boolean @default(false)
 
   // Physical attributes (for carrier calculation)
   weightGrams Float?
