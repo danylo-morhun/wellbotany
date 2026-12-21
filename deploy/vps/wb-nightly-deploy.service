@@ -1,0 +1,11 @@
+[Unit]
+Description=Well Botany: nightly deploy of main (CI green, no new migrations)
+After=network-online.target wellbotany.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Environment=COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+ExecStart=/usr/local/bin/wb-nightly-deploy
+TimeoutStartSec=30min
