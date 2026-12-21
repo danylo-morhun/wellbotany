@@ -3,6 +3,7 @@ import { PageTitle } from "@/components/PageTitle";
 import { MAIN_IMAGE_FIRST } from "@/features/catalog/lib/main-image";
 import { GiftBuilder } from "@/features/gift-sets/components/GiftBuilder";
 import { DEFAULT_GIFT_BUILDER_POLICY } from "@/features/gift-sets/lib/pricing";
+import { sellableStock } from "@/features/products/lib/availability";
 import { prisma } from "@/lib/prisma";
 import { pageSeo } from "@/lib/seo";
 
@@ -39,6 +40,7 @@ export default async function GiftBuilderPage() {
         id: true,
         pricePln: true,
         stock: true,
+        isUnavailable: true,
         optionValue: true,
         product: {
           select: {
@@ -72,7 +74,7 @@ export default async function GiftBuilderPage() {
     productName: v.product.namePl,
     optionValue: v.optionValue,
     pricePln: v.pricePln,
-    stock: v.stock,
+    stock: sellableStock(v),
     imageUrl: v.product.images[0]?.url ?? null,
     group: rootCategoryName(v.product.category),
   }));

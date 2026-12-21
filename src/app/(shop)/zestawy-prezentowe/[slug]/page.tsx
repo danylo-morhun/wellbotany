@@ -6,6 +6,7 @@ import { PageContainer } from "@/components/PageContainer";
 import { PageTitle } from "@/components/PageTitle";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { AddCuratedGiftSetButton } from "@/features/gift-sets/components/AddCuratedGiftSetButton";
+import { sellableStock } from "@/features/products/lib/availability";
 import { formatPrice } from "@/lib/format";
 import { publicImageUrl } from "@/lib/image-loader";
 import { omnibusNote, referencePrice } from "@/lib/omnibus";
@@ -33,6 +34,7 @@ const getGiftSet = cache(async (slug: string) => {
               optionValue: true,
               pricePln: true,
               stock: true,
+              isUnavailable: true,
               product: { select: { namePl: true } },
             },
           },
@@ -59,7 +61,7 @@ export default async function GiftSetDetailPage({ params }: Props) {
   const giftSet = await getGiftSet(slug);
   if (!giftSet) notFound();
 
-  const isAvailable = giftSet.items.every((i) => i.variant.stock >= i.quantity);
+  const isAvailable = giftSet.items.every((i) => sellableStock(i.variant) >= i.quantity);
   const lowestNote = omnibusNote(giftSet);
   const struckPrice = referencePrice(giftSet);
 
