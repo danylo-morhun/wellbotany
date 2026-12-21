@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly deploy of main at 03:00 Warsaw
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Europe/Warsaw
+Persistent=true
+
+[Install]
+WantedBy=timers.target

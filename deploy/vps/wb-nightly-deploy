@@ -1,0 +1,57 @@
+#!/bin/bash
+# Nightly production deploy, run on the VPS by wb-nightly-deploy.timer (03:00 Warsaw).
+# Replaces the GitHub Actions schedule, which GitHub delays by hours or drops.
+# Installed as /usr/local/bin/wb-nightly-deploy, run as `deploy`.
+#
+# Deploys origin/main when all of these hold, otherwise exits 0 and logs why:
+#   1. main differs from the live release
+#   2. CI passed on that commit (GitHub API, public repo, no token)
+#   3. no new prisma/migrations (those need approval: run Deploy by hand)
+# After going live it runs the smoke test; on failure it rolls back and exits 1.
+# --dry-run: run the checks, print the decision, deploy nothing.
+set -euo pipefail
+DRY=0; [ "${1:-}" = --dry-run ] && DRY=1
+
+REPO=/srv/wellbotany/repo
+GH_REPO=danylo-morhun/wellbotany
+SITE=https://wellbotany.pl
+
+log() { echo "[wb-nightly-deploy] $*"; }
+
+git -C "$REPO" fetch -q origin
+sha=$(git -C "$REPO" rev-parse origin/main)
+live=$(wb-deploy revision)
+log "live ${live:0:8}, main ${sha:0:8}"
+if [ "$live" = "$sha" ]; then log "nothing new"; exit 0; fi
+
+ci=$(curl -fsS --max-time 30 -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/$GH_REPO/actions/runs?head_sha=$sha&event=push&per_page=20" |
+  jq -r '[.workflow_runs[] | select(.name == "CI")][0].conclusion // "not run"')
+if [ "$ci" != success ]; then log "CI on ${sha:0:8} is '$ci', not deploying"; exit 0; fi
+
+if ! git -C "$REPO" cat-file -e "$live^{commit}" 2>/dev/null ||
+   ! git -C "$REPO" diff --quiet "$live" "$sha" -- prisma/migrations; then
+  log "new migrations since the live release: run the Deploy workflow by hand (needs approval)"
+  exit 0
+fi
+
+git -C "$REPO" log --oneline "$live..$sha"
+if [ "$DRY" = 1 ]; then log "dry run: would deploy ${sha:0:8}"; exit 0; fi
+wb-deploy deploy "$sha"
+
+sleep 5
+product=$(curl -fsS --max-time 30 "$SITE/sitemap/products.xml" | grep -m1 -oE "$SITE/produkt/[^<]+" || true)
+fail=0
+for url in "$SITE/" "$SITE/koszyk" "$SITE/zamowienie" "$SITE/logowanie" \
+           "$product" "$SITE/product-feed.xml" "$SITE/sitemap_index.xml" \
+           "$SITE/api/points?service=INPOST_PACZKOMAT&q=Kalisz"; do
+  code=$(curl -sL --max-time 60 -o /dev/null -w "%{http_code}" "$url" || true)
+  echo "$code $url"
+  [ "$code" = 200 ] || fail=1
+done
+if [ "$fail" = 1 ]; then
+  log "smoke test failed, rolling back"
+  wb-deploy rollback
+  exit 1
+fi
+log "deployed ${sha:0:8}"

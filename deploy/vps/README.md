@@ -6,6 +6,10 @@ What runs on the production server, kept here so it can be rebuilt.
   `/srv/wellbotany/releases/<sha>` (git worktrees of `/srv/wellbotany/repo`),
   `current` / `previous` are symlinks, env is `/srv/wellbotany/shared/.env.production.local`,
   hashed assets accumulate in `/srv/wellbotany/shared/static` (served by nginx).
+- `wb-nightly-deploy` → `/usr/local/bin/`, with `wb-nightly-deploy.service` + `.timer` →
+  `/etc/systemd/system/` (03:00 Warsaw): deploys `origin/main` when it differs from the live
+  release, CI passed on it (GitHub API) and no new `prisma/migrations`; smoke test, rollback on
+  failure. Log: `journalctl -u wb-nightly-deploy`.
 - `wb-deploy-ssh` → `/usr/local/bin/wb-deploy-ssh`, forced command of the GitHub
   Actions key in `~deploy/.ssh/authorized_keys` (`command="…",restrict`).
 - systemd: `wellbotany.service` (`next start` from `current` on 127.0.0.1:3000),
@@ -37,5 +41,6 @@ What runs on the production server, kept here so it can be rebuilt.
   renditions for feeds (Node, cached by nginx). `wb-media-pull` copied the Cloudinary originals.
 - nginx: `/_next/image` (Next's optimizer resizes product photos) and the old `/img/<cloud>/image/upload/` URLs (now rewritten to `/media/`) are cached on disk (`/var/cache/nginx/wb-img`), surviving deploys. Files: `nginx/30-wellbotany-img.conf` → `conf.d/`, `nginx/wellbotany-img.conf` → `snippets/`, included in both shop server blocks. Check: `curl -sI -H "Accept: image/avif" "https://wellbotany.pl/_next/image?url=...&w=640&q=75"` shows `X-Cache: HIT` on the second call.
 
-Deploys: `.github/workflows/deploy.yml` (nightly / by hand) or `scripts/deploy-prod.sh`.
+Deploys: nightly `wb-nightly-deploy.timer`; by hand `.github/workflows/deploy.yml` (also the
+only path for migrations) or `scripts/deploy-prod.sh`.
 Rollback: `ssh wb-vps wb-deploy rollback`.
