@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { MAIN_IMAGE_FIRST } from "@/features/catalog/lib/main-image";
+import { sellableStock } from "@/features/products/lib/availability";
 import { prisma } from "@/lib/prisma";
 import { computeBrandSubtreeCounts, getBrandSubtreeIds } from "./lib/brand-tree";
 import {
@@ -43,6 +44,7 @@ export const PRODUCT_LIST_SELECT = {
       comparePricePln: true,
       lowestPrice30dPln: true,
       stock: true,
+      isUnavailable: true,
       isDefault: true,
       optionValue: true,
     },
@@ -77,7 +79,10 @@ const PRODUCT_SEARCH_SELECT = {
   brand: { select: { name: true, parentBrand: { select: { name: true } } } },
   category: { select: { namePl: true } },
   tags: { select: { tag: { select: { namePl: true } } } },
-  variants: { where: { isActive: true }, select: { stock: true, pricePln: true } },
+  variants: {
+    where: { isActive: true },
+    select: { stock: true, isUnavailable: true, pricePln: true },
+  },
 } as const;
 
 /** Every active product, search-relevant fields only — cached for fast, DB-free fuzzy search on every keystroke. */
@@ -170,8 +175,8 @@ async function queryProducts(filters: CatalogFilters) {
           : Number.POSITIVE_INFINITY;
       ranked = [...ranked].sort((a, b) => dir * (minPrice(a) - minPrice(b)));
     }
-    const inStockRanked = ranked.filter((p) => p.variants.some((v) => v.stock > 0));
-    const outOfStockRanked = ranked.filter((p) => !p.variants.some((v) => v.stock > 0));
+    const inStockRanked = ranked.filter((p) => p.variants.some((v) => sellableStock(v) > 0));
+    const outOfStockRanked = ranked.filter((p) => !p.variants.some((v) => sellableStock(v) > 0));
     const orderedIds = [...inStockRanked, ...outOfStockRanked].map((p) => p.id);
     const pageIds = orderedIds.slice(skip, skip + filters.perPage);
     const items = await fetchProductsByIds(pageIds);
@@ -187,14 +192,17 @@ async function queryProducts(filters: CatalogFilters) {
       where,
       select: {
         id: true,
-        variants: { where: { isActive: true }, select: { pricePln: true, stock: true } },
+        variants: {
+          where: { isActive: true },
+          select: { pricePln: true, stock: true, isUnavailable: true },
+        },
       },
     });
     const dir = filters.sort === "price_asc" ? 1 : -1;
     const ranked = candidates
       .map((p) => ({
         id: p.id,
-        inStock: p.variants.some((v) => v.stock > 0),
+        inStock: p.variants.some((v) => sellableStock(v) > 0),
         minPrice: p.variants.length > 0 ? Math.min(...p.variants.map((v) => v.pricePln)) : null,
       }))
       .sort((a, b) => {
@@ -347,6 +355,7 @@ export const getProduct = (slug: string) =>
               lowestPrice30dPln: true,
               stock: true,
               trackStock: true,
+              isUnavailable: true,
               isDefault: true,
               weightGrams: true,
             },
@@ -703,7 +712,10 @@ async function getRelatedProductsUncached(seed: RelatedSeed, take = 4) {
             brandId: true,
             brand: { select: { name: true, parentBrandId: true } },
             _count: { select: { images: true } },
-            variants: { where: { isActive: true }, select: { stock: true, trackStock: true } },
+            variants: {
+              where: { isActive: true },
+              select: { stock: true, trackStock: true, isUnavailable: true },
+            },
           },
         })
       : Promise.resolve([]);
@@ -721,7 +733,7 @@ async function getRelatedProductsUncached(seed: RelatedSeed, take = 4) {
       brandParentId: r.brand?.parentBrandId ?? null,
       brandName: r.brand?.name ?? null,
       hasImage: r._count.images > 0,
-      inStock: r.variants.some((v) => !v.trackStock || v.stock > 0),
+      inStock: r.variants.some((v) => !v.isUnavailable && (!v.trackStock || v.stock > 0)),
     })),
     take,
   );

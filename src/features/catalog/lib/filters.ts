@@ -164,7 +164,7 @@ export function buildProductOrderBy(sort: SortOption): Prisma.ProductOrderByWith
   }
 }
 
-const IN_STOCK_VARIANT_FILTER = { isActive: true, stock: { gt: 0 } } as const;
+const IN_STOCK_VARIANT_FILTER = { isActive: true, isUnavailable: false, stock: { gt: 0 } } as const;
 
 /**
  * Splits a catalog where-clause into "has an orderable variant" and "doesn't"

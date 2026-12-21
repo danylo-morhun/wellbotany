@@ -14,6 +14,7 @@ import { VariantSelectionProvider } from "@/features/catalog/components/VariantS
 import { cheapestPaidRate } from "@/features/checkout/lib/shipping";
 import { getShippingRates } from "@/features/checkout/lib/shipping-rates";
 import { findIngredientSlug, getIngredientLinkIndex } from "@/features/glossary/lib/queries";
+import { sellableStock } from "@/features/products/lib/availability";
 import { contactHref, manufacturerInfo } from "@/features/products/lib/gpsr";
 import { parseNutritionLabel, readNutritionFacts } from "@/features/products/lib/nutrition-facts";
 import { productKind } from "@/features/products/lib/product-kind";
@@ -95,6 +96,7 @@ export default async function ProduktPage({ params }: Props) {
   const displayBrand = product.brand ? resolveDisplayBrand(product.brand) : null;
   const variantsWithUnitPrice = product.variants.map((v) => ({
     ...v,
+    stock: sellableStock(v),
     omnibusNote: omnibusNote(v),
     discountPercent: discountPercent(v),
     referencePricePln: referencePrice(v),

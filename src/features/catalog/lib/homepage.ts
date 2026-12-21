@@ -116,7 +116,7 @@ const INGREDIENT_TILE_SLUGS = [
 const sellable = {
   status: "ACTIVE",
   images: { some: {} },
-  variants: { some: { isActive: true, stock: { gt: 0 } } },
+  variants: { some: { isActive: true, isUnavailable: false, stock: { gt: 0 } } },
 } as const;
 
 // Candidates scanned per category when spreading picks across brands
@@ -249,7 +249,12 @@ export const getHomepageData = unstable_cache(
         where: {
           ...sellable,
           variants: {
-            some: { isActive: true, stock: { gt: 0 }, comparePricePln: { not: null } },
+            some: {
+              isActive: true,
+              isUnavailable: false,
+              stock: { gt: 0 },
+              comparePricePln: { not: null },
+            },
           },
         },
         take: PROMO_POOL,
