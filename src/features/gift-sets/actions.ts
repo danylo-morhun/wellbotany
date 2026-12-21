@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { ensureCartId } from "@/features/cart/lib/session";
+import { sellableStock } from "@/features/products/lib/availability";
 import { assertOrdersOpen } from "@/features/settings/lib/shop-settings";
 import { ActionError } from "@/lib/action-error";
 import { prisma } from "@/lib/prisma";
@@ -161,12 +162,16 @@ export const addCuratedGiftSetToCart = actionClient
     await assertOrdersOpen();
     const giftSet = await prisma.giftSet.findUnique({
       where: { id: giftSetId, status: "ACTIVE" },
-      include: { items: { include: { variant: { select: { pricePln: true, stock: true } } } } },
+      include: {
+        items: {
+          include: { variant: { select: { pricePln: true, stock: true, isUnavailable: true } } },
+        },
+      },
     });
     if (!giftSet) throw new ActionError("Zestaw nie jest dostępny");
 
     for (const item of giftSet.items) {
-      if (item.variant.stock < item.quantity) {
+      if (sellableStock(item.variant) < item.quantity) {
         throw new ActionError("Jeden z produktów w zestawie jest niedostępny");
       }
     }
@@ -224,14 +229,14 @@ export const addCustomGiftSetToCart = actionClient
         isActive: true,
         product: { isGiftEligible: true, status: "ACTIVE" },
       },
-      select: { id: true, pricePln: true, stock: true },
+      select: { id: true, pricePln: true, stock: true, isUnavailable: true },
     });
     const variantMap = new Map(variants.map((v) => [v.id, v]));
 
     for (const item of items) {
       const variant = variantMap.get(item.variantId);
       if (!variant) throw new ActionError("Wybrany produkt nie jest już dostępny do zestawu");
-      if (variant.stock < item.quantity) {
+      if (sellableStock(variant) < item.quantity) {
         throw new ActionError("Jeden z wybranych produktów jest niedostępny w tej ilości");
       }
     }
