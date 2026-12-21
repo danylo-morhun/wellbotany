@@ -85,6 +85,10 @@ export default async function AdminEditProductPage({ params }: Props) {
         tags={tags}
         mediaCount={images.length}
         variantEans={variants.map((v) => v.ean)}
+        unavailableVariants={{
+          count: variants.filter((v) => v.isUnavailable).length,
+          total: variants.length,
+        }}
         media={
           <ImagesSection
             productId={product.id}

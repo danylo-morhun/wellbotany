@@ -21,7 +21,7 @@ import { shopUrl } from "@/lib/shop-url";
 import { slugify } from "@/lib/slugify";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { saveBrand, saveCategory, saveProduct } from "../actions";
+import { bulkSetUnavailable, saveBrand, saveCategory, saveProduct } from "../actions";
 import { productCompleteness } from "../lib/completeness";
 import { type NutritionRow, readNutritionFacts } from "../lib/nutrition-facts";
 import type { ProductInput } from "../schema";
@@ -63,6 +63,8 @@ interface Props {
   variants?: React.ReactNode;
   mediaCount?: number;
   variantEans?: (string | null)[];
+  /** How many variants are marked «Niedostępny», of how many (edit mode only) */
+  unavailableVariants?: { count: number; total: number };
 }
 
 const GROUP_LABELS: Record<CategoryGroup, string> = {
@@ -288,6 +290,7 @@ export function ProductForm({
   variants,
   mediaCount = 0,
   variantEans = [],
+  unavailableVariants,
 }: Props) {
   const router = useRouter();
   const [baseline, setBaseline] = useState(() => initialValues(product));
@@ -359,6 +362,16 @@ export function ProductForm({
     },
     onError: ({ error }) => toast.error(error?.serverError ?? "Błąd zapisu marki"),
   });
+
+  // Saved at once, apart from the form: it writes every variant, not the product
+  const unavailableAction = useAction(bulkSetUnavailable, {
+    onSuccess: () => router.refresh(),
+    onError: ({ error }) => toast.error(error?.serverError ?? "Błąd zmiany dostępności"),
+  });
+  const allUnavailable =
+    unavailableVariants !== undefined &&
+    unavailableVariants.total > 0 &&
+    unavailableVariants.count === unavailableVariants.total;
 
   const { execute, isPending } = useAction(saveProduct, {
     onSuccess: ({ data }) => {
@@ -854,6 +867,21 @@ export function ProductForm({
                 checked={values.isInGoogleFeed}
                 onChange={(v) => set("isInGoogleFeed", v)}
               />
+              {product && unavailableVariants && (
+                <Switch
+                  label="Niedostępny"
+                  description={
+                    unavailableVariants.count > 0 && !allUnavailable
+                      ? `Niedostępne warianty: ${unavailableVariants.count} z ${unavailableVariants.total}`
+                      : "Widoczny w sklepie, ale nie do kupienia. Zapisuje się od razu"
+                  }
+                  checked={allUnavailable}
+                  onChange={(v) =>
+                    !unavailableAction.isPending &&
+                    unavailableAction.execute({ mode: "ids", ids: [product.id], isUnavailable: v })
+                  }
+                />
+              )}
             </div>
           </Section>
 

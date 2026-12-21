@@ -17,6 +17,7 @@ import {
   bulkAssignCategorySchema,
   bulkDeleteProductsSchema,
   bulkSetGiftEligibleSchema,
+  bulkSetUnavailableSchema,
   bulkUpdateProductStatusSchema,
   bulkUpdateStockSchema,
   categorySchema,
@@ -513,6 +514,24 @@ export const bulkSetGiftEligible = adminActionClient
     revalidatePath("/admin/produkty");
     revalidatePath("/zestawy-prezentowe", "layout");
     return { success: true, count };
+  });
+
+/** «Niedostępny» for every variant of the selected products — the shop stops selling them at once. */
+export const bulkSetUnavailable = adminActionClient
+  .schema(bulkSetUnavailableSchema)
+  .action(async ({ parsedInput: { isUnavailable, ...selection } }) => {
+    const ids = await resolveProductIds(selection);
+    await prisma.productVariant.updateMany({
+      where: { productId: { in: ids } },
+      data: { isUnavailable },
+    });
+    after(() => syncProductsToMerchant(ids).catch(console.error));
+    revalidatePath("/admin/produkty");
+    revalidatePath("/katalog", "layout");
+    revalidatePath("/produkt/[slug]", "page");
+    revalidatePath("/zestawy-prezentowe", "layout");
+    updateTag("products");
+    return { success: true, count: ids.length };
   });
 
 export const bulkAssignCategory = adminActionClient
