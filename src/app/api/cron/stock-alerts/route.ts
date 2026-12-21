@@ -31,7 +31,12 @@ export async function GET(req: Request) {
   const due = await prisma.stockAlert.findMany({
     where: {
       confirmedAt: { not: null },
-      variant: { stock: { gt: 0 }, isActive: true, product: { status: "ACTIVE" } },
+      variant: {
+        stock: { gt: 0 },
+        isUnavailable: false,
+        isActive: true,
+        product: { status: "ACTIVE" },
+      },
     },
     select: {
       id: true,

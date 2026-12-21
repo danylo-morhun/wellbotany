@@ -1,6 +1,7 @@
 "use server";
 
 import { after } from "next/server";
+import { sellableStock } from "@/features/products/lib/availability";
 import { ActionError } from "@/lib/action-error";
 import { auth } from "@/lib/auth";
 import { sendStockAlertConfirmEmail } from "@/lib/email/stock-alert-emails";
@@ -23,10 +24,16 @@ export const subscribeToStockAlert = actionClient
 
     const variant = await prisma.productVariant.findFirst({
       where: { id: variantId, isActive: true, product: { status: "ACTIVE" } },
-      select: { stock: true, optionValue: true, product: { select: { namePl: true } } },
+      select: {
+        stock: true,
+        isUnavailable: true,
+        optionValue: true,
+        product: { select: { namePl: true } },
+      },
     });
     if (!variant) throw new ActionError("Nie znaleziono produktu.");
-    if (variant.stock > 0) throw new ActionError("Produkt jest dostępny — możesz go zamówić.");
+    if (sellableStock(variant) > 0)
+      throw new ActionError("Produkt jest dostępny — możesz go zamówić.");
 
     // A signed-in customer's own address needs no confirmation e-mail
     const session = await auth();
