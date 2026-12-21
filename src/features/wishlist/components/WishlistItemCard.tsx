@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAction } from "next-safe-action/hooks";
 import { Cta } from "@/components/ui/cta";
 import { addToCart } from "@/features/cart/actions";
+import { sellableStock } from "@/features/products/lib/availability";
 import { useRefreshStorefront } from "@/features/session/components/StorefrontSessionProvider";
 import { formatPrice } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -38,8 +39,9 @@ export function WishlistItemCard({ item }: Props) {
 
   const image = item.product.images[0];
   const variant = item.product.variants[0];
-  const inStock = variant && variant.stock > 0;
-  const lowStock = inStock && variant.stock <= 5;
+  const stock = variant ? sellableStock(variant) : 0;
+  const inStock = stock > 0;
+  const lowStock = inStock && stock <= 5;
 
   return (
     <div className="flex gap-4 rounded-2xl bg-card p-4 shadow-card">
@@ -78,7 +80,7 @@ export function WishlistItemCard({ item }: Props) {
         <div className="flex items-center gap-1 text-xs">
           <span className={`size-2 rounded-full ${inStock ? "bg-success" : "bg-destructive"}`} />
           <span className={inStock ? "text-success" : "text-muted-foreground"}>
-            {inStock ? (lowStock ? `Ostatnie ${variant.stock} szt.` : "Dostępny") : "Niedostępny"}
+            {inStock ? (lowStock ? `Ostatnie ${stock} szt.` : "Dostępny") : "Niedostępny"}
           </span>
         </div>
       </div>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DiscountBadge } from "@/components/ui/discount-badge";
 import { QuickAddButton } from "@/features/cart/components/QuickAddButton";
+import { sellableStock } from "@/features/products/lib/availability";
 import { formatPrice } from "@/lib/format";
 import { discountPercent, omnibusNote, referencePrice } from "@/lib/omnibus";
 import { formatUnitPrice, variantPackQuantity } from "@/lib/unit-price";
@@ -25,7 +26,7 @@ export function ProductCard({ product, priority = false, eager = false, headingL
   const displayBrand = product.brand ? resolveDisplayBrand(product.brand) : null;
   const defaultVariant = product.variants[0];
   const mainImage = product.images[0];
-  const isOutOfStock = defaultVariant ? defaultVariant.stock <= 0 : true;
+  const isOutOfStock = defaultVariant ? sellableStock(defaultVariant) <= 0 : true;
   const comparePrice = defaultVariant ? referencePrice(defaultVariant) : null;
   const discountPct = defaultVariant ? discountPercent(defaultVariant) : null;
   const hasDiscount = comparePrice != null && discountPct != null;

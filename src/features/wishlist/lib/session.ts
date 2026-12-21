@@ -37,7 +37,13 @@ export const getWishlist = cache(async (wishlistId: string) => {
               },
               variants: {
                 where: { isDefault: true },
-                select: { id: true, pricePln: true, comparePricePln: true, stock: true },
+                select: {
+                  id: true,
+                  pricePln: true,
+                  comparePricePln: true,
+                  stock: true,
+                  isUnavailable: true,
+                },
                 take: 1,
               },
             },
