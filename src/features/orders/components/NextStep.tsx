@@ -15,6 +15,7 @@ type Props = {
     paymentMethod: string;
     isPaid: boolean;
     epakaOrderId: number | null;
+    epakaSenderPoint: string | null;
     trackingNumber: string | null;
     trackingUrl: string | null;
     shipmentStatus: string | null;
@@ -132,7 +133,17 @@ export function NextStep({ order, viaEpaka, labelForm }: Props) {
     title = "Wydrukuj etykietę i nadaj paczkę";
     hint =
       "Naklej etykietę na paczkę i nadaj ją. Status zmieni się na „Wysłane” sam, gdy przewoźnik zeskanuje paczkę — albo oznacz go od razu.";
-    body = tracking;
+    body = (
+      <div className="space-y-3">
+        {order.epakaSenderPoint && (
+          <div className="rounded-xl bg-muted/50 p-3">
+            <p className="text-sm text-muted-foreground">Zanieś paczkę do punktu</p>
+            <p className="font-semibold">{order.epakaSenderPoint}</p>
+          </div>
+        )}
+        {tracking}
+      </div>
+    );
     actions = (
       <>
         {labelPdf}

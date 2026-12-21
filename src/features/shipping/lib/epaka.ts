@@ -1,6 +1,6 @@
 // epaka.pl REST API (spec: https://api.epaka.pl/openapi.json). Auth is OAuth2
 // client credentials of the app registered in the shop's own epaka account.
-import type { EpakaV2Point } from "@/features/checkout/lib/points";
+import { distanceKm, type EpakaV2Point } from "@/features/checkout/lib/points";
 
 const API = "https://api.epaka.pl";
 
@@ -159,12 +159,12 @@ export type SenderPoint = { id: string; description: string };
 
 /**
  * Points in `city` where the carrier accepts parcels from senders (public v2 endpoint;
- * v1 ignores `couriers[]` since ~12.2026). Points on `street` come first, the rest by street.
+ * v1 ignores `couriers[]` since ~12.2026). Nearest to `near` first: the form preselects the first one.
  */
 export async function getEpakaSenderPoints(
   courierId: number,
   city: string,
-  street?: string,
+  near: { lat: number; lon: number },
 ): Promise<SenderPoint[]> {
   const params = new URLSearchParams({
     courier: String(courierId),
@@ -179,20 +179,22 @@ export async function getEpakaSenderPoints(
     });
     if (!res.ok) return [];
     const data = (await res.json()) as { points?: EpakaV2Point[] };
-    const near = (p: EpakaV2Point) => (street && p.address?.street === street ? 0 : 1);
+    // A point without coordinates goes last
+    const distance = (p: EpakaV2Point) => {
+      const km = distanceKm(near.lat, near.lon, Number(p.lat), Number(p.lon));
+      return Number.isNaN(km) ? Number.MAX_VALUE : km;
+    };
     return (data.points ?? [])
       .filter((p) => !p.address?.city || p.address.city === city)
-      .sort(
-        (a, b) =>
-          near(a) - near(b) ||
-          (a.address?.street ?? "").localeCompare(b.address?.street ?? "", "pl"),
-      )
+      .sort((a, b) => distance(a) - distance(b))
       .map((p) => {
         const a = p.address ?? {};
         const number = [a.buildingNumber, a.localeNumber].filter(Boolean).join("/");
         const where = [a.street, number].filter(Boolean).join(" ");
         const id = String(p.pointId);
-        return { id, description: [where, p.description, id].filter(Boolean).join(" — ") };
+        // Some DPD points carry a paragraph here; epaka's field and ours take 200 characters
+        const place = p.description?.trim().slice(0, 100);
+        return { id, description: [where, place, id].filter(Boolean).join(" — ") };
       });
   } catch {
     return [];
