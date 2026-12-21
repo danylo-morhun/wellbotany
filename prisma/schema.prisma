@@ -865,6 +865,8 @@ model Order {
   trackingUrl      String?
   // epaka.pl order id once the shipment is created from the admin; label PDF is fetched by it
   epakaOrderId     Int?
+  // Carrier point chosen for drop-off ("Polna 106 — … — KAL02N"); null = courier collects, or an older label
+  epakaSenderPoint String?
   // When the epaka label was bought (status → Spakowane); a parcel not handed over a day later raises an alert
   labelCreatedAt   DateTime?
   // epaka packageStatus code (package_on_transit, package_delivered, …), polled by wb-shipment-tracking
