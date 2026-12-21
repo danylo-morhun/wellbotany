@@ -55,6 +55,27 @@ describe("placeOrder", () => {
     expect(unchangedVariant.stock).toBe(2);
   });
 
+  it("rejects a variant marked unavailable, even with stock", async () => {
+    const { product, variant } = await makeVariant(10);
+    productIds.push(product.id);
+    await prisma.productVariant.update({
+      where: { id: variant.id },
+      data: { isUnavailable: true },
+    });
+    const cart = await makeCart(variant.id, 1);
+    cartIds.push(cart.id);
+
+    const result = await placeOrder({ ...baseCheckoutInput, cartId: cart.id });
+
+    expect(result.data).toBeUndefined();
+    expect(result.serverError).toMatch(/niedostępny/i);
+
+    const unchangedVariant = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: variant.id },
+    });
+    expect(unchangedVariant.stock).toBe(10);
+  });
+
   it("rejects an empty cart", async () => {
     const cart = await prisma.cart.create({ data: {} });
     cartIds.push(cart.id);
