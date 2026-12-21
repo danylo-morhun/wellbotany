@@ -55,6 +55,7 @@ export async function GET() {
           lowestPrice30dPln: true,
           stock: true,
           trackStock: true,
+          isUnavailable: true,
         },
       },
     },
@@ -82,7 +83,8 @@ export async function GET() {
           : name;
       // Each variant's own URL, so the landing page shows the feed price
       const variantLink = multiVariant ? `${link}?wariant=${variant.id}` : link;
-      const inStock = !ordersPaused && (!variant.trackStock || variant.stock > 0);
+      const inStock =
+        !ordersPaused && !variant.isUnavailable && (!variant.trackStock || variant.stock > 0);
       const { pricePln, salePricePln } = googlePrices(variant);
       const unitPricing = feedUnitPricing(
         variantPackQuantity(variant.optionValue, product.netWeight, product.namePl),

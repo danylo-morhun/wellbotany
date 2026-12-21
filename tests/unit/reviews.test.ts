@@ -16,6 +16,7 @@ const base = {
       pricePln: 4990,
       stock: 5,
       trackStock: true,
+      isUnavailable: false,
       isDefault: true,
     },
   ],

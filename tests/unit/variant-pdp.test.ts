@@ -21,6 +21,7 @@ const variants = [
     pricePln: 4990,
     stock: 0,
     trackStock: false,
+    isUnavailable: false,
     isDefault: true,
   },
   {
@@ -31,6 +32,7 @@ const variants = [
     pricePln: 8990,
     stock: 0,
     trackStock: true,
+    isUnavailable: false,
     isDefault: false,
   },
 ];
