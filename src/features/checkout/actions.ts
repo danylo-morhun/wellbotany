@@ -244,7 +244,7 @@ export const placeOrder = actionClient
       // Decrement stock atomically
       for (const item of cart.items) {
         const result = await tx.productVariant.updateMany({
-          where: { id: item.variantId, stock: { gte: item.quantity } },
+          where: { id: item.variantId, isUnavailable: false, stock: { gte: item.quantity } },
           data: { stock: { decrement: item.quantity } },
         });
         if (result.count === 0) {
