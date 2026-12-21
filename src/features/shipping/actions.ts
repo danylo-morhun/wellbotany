@@ -118,7 +118,11 @@ export const createEpakaShipment = adminActionClient
       // Saved before anything else can fail — the shipment is already paid for
       await prisma.order.update({
         where: { id: input.orderId },
-        data: { epakaOrderId: created.orderId, labelCreatedAt: new Date() },
+        data: {
+          epakaOrderId: created.orderId,
+          labelCreatedAt: new Date(),
+          epakaSenderPoint: input.senderPoint?.description ?? null,
+        },
       });
       // Label bought = packed and waiting for the courier ("Spakowane"); the
       // tracking cron moves it to SHIPPED once the carrier scans the parcel

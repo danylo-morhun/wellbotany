@@ -15,6 +15,9 @@ export const SENDER = {
   email: "kontakt@wellbotany.pl",
 };
 
+/** The shop at Polna 102 — drop-off points are sorted by distance from here. */
+export const SENDER_LOCATION = { lat: 51.74089, lon: 18.08891 } as const;
+
 /** Box 30×20×10 cm, 1 kg — the size epaka prices were agreed on (2026-09-26). */
 export const DEFAULT_PACKAGE = { weight: 1, length: 30, width: 20, height: 10 } as const;
 

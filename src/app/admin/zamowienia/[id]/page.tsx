@@ -25,6 +25,7 @@ import {
   DEFAULT_PACKAGE,
   parsePointAddress,
   SENDER,
+  SENDER_LOCATION,
   splitStreet,
 } from "@/features/shipping/lib/shipment";
 import { formatReceivedAt, withdrawalStatement } from "@/features/withdrawal/lib/statement";
@@ -143,7 +144,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
   };
   const senderPoints =
     epakaCourierId && !order.epakaOrderId
-      ? await getEpakaSenderPoints(epakaCourierId, SENDER.city, SENDER.street)
+      ? await getEpakaSenderPoints(epakaCourierId, SENDER.city, SENDER_LOCATION)
       : [];
 
   const timeline: { label: string; at: Date | null; done?: boolean }[] = [
@@ -208,6 +209,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
               paymentMethod: order.paymentMethod,
               isPaid,
               epakaOrderId: order.epakaOrderId,
+              epakaSenderPoint: order.epakaSenderPoint,
               trackingNumber: order.trackingNumber,
               trackingUrl: order.trackingUrl,
               shipmentStatus: order.shipmentStatus,
