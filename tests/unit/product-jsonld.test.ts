@@ -9,6 +9,7 @@ const variant = (id: string, sku: string, optionValue: string | null) => ({
   pricePln: 4990,
   stock: 5,
   trackStock: true,
+  isUnavailable: false,
   isDefault: id === "v1",
 });
 
@@ -39,6 +40,13 @@ describe("buildProductJsonLd merchant listing fields", () => {
     expect(single.size).toBeUndefined();
     expect(product([variant("v1", "x".repeat(51), null)]).sku).toBe("v1");
     expect(product([variant("v1", "5900672155181", null)]).sku).toBe("5900672155181");
+  });
+
+  it("marks a variant the admin set unavailable as out of stock", () => {
+    const single = product([{ ...variant("v1", "C", null), isUnavailable: true }]);
+    expect((single.offers as Record<string, unknown>).availability).toBe(
+      "https://schema.org/OutOfStock",
+    );
   });
 
   it("states that the buyer pays return postage", () => {

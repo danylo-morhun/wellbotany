@@ -101,6 +101,7 @@ async function offersFor(where: Prisma.ProductWhereInput): Promise<MerchantOffer
           lowestPrice30dPln: true,
           stock: true,
           trackStock: true,
+          isUnavailable: true,
           isActive: true,
         },
       },
@@ -119,6 +120,7 @@ async function offersFor(where: Prisma.ProductWhereInput): Promise<MerchantOffer
           !ordersPaused &&
           product.status === "ACTIVE" &&
           v.isActive &&
+          !v.isUnavailable &&
           (!v.trackStock || v.stock > 0),
       })),
     );

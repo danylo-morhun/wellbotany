@@ -350,6 +350,7 @@ type JsonLdVariant = {
   pricePln: number;
   stock: number;
   trackStock: boolean;
+  isUnavailable: boolean;
   isDefault: boolean;
 };
 
@@ -445,7 +446,7 @@ export function buildProductJsonLd(product: {
         itemCondition: "https://schema.org/NewCondition",
         // Without stock tracking the item is orderable regardless of the count
         availability:
-          !product.ordersPaused && (!v.trackStock || v.stock > 0)
+          !product.ordersPaused && !v.isUnavailable && (!v.trackStock || v.stock > 0)
             ? "https://schema.org/InStock"
             : "https://schema.org/OutOfStock",
         ...(product.cheapestShippingPln !== null && {
