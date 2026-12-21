@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_isUnrecognizedActionError as isStalePageError } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -15,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { createEpakaShipment, refreshEpakaShipment } from "../actions";
 import type { SenderPoint } from "../lib/epaka";
 import { needsHouseNumber } from "../lib/shipment";
-import type { CreateEpakaShipmentInput } from "../schema";
+import { type CreateEpakaShipmentInput, createEpakaShipmentSchema } from "../schema";
 
 type Receiver = CreateEpakaShipmentInput["receiver"];
 type Pkg = CreateEpakaShipmentInput["package"];
@@ -52,6 +53,14 @@ const PACKAGE_FIELDS: { key: keyof Pkg; label: string }[] = [
   { key: "height", label: "Wys. cm" },
 ];
 
+/** Text for a failure without a server message: the page outlived a deploy, or the reply got lost. */
+function unsentMessage(thrown: Error | undefined): string {
+  if (isStalePageError(thrown)) {
+    return "Strona jest nieaktualna. Odśwież ją (F5) i wpisz wymiary jeszcze raz.";
+  }
+  return "Brak odpowiedzi serwera. Odśwież stronę (F5) i sprawdź, czy przesyłka już powstała.";
+}
+
 /** Creates the shipment in epaka for this order, then links the label PDF. */
 export function EpakaShipmentPanel({
   orderId,
@@ -82,7 +91,7 @@ export function EpakaShipmentPanel({
       }),
     onError: ({ error }) =>
       toast.error("epaka", {
-        description: error.serverError ?? "Sprawdź dane odbiorcy i paczki — formularz ma błędy",
+        description: error.serverError ?? unsentMessage(error.thrownError),
       }),
     onSettled: () => setConfirming(false),
   });
@@ -141,20 +150,35 @@ export function EpakaShipmentPanel({
     ) ||
     (needsHouseNumber(receiver) && !receiver.houseNumber?.trim());
 
+  const senderPoint = senderPoints.find((p) => p.id === senderPointId);
+
   function submit() {
-    if (mode === "dropOff" && !senderPoints.some((p) => p.id === senderPointId)) {
+    if (mode === "dropOff" && !senderPoint) {
       toast.error("Wybierz punkt nadania");
+      return;
+    }
+    const parsed = createEpakaShipmentSchema.safeParse(shipmentInput());
+    if (!parsed.success) {
+      const labels = parsed.error.issues.map(({ path: [group, key] }) =>
+        group === "receiver"
+          ? (RECEIVER_FIELDS.find((f) => f.key === key)?.label ?? "Punkt odbioru")
+          : group === "package"
+            ? PACKAGE_FIELDS.find((f) => f.key === key)?.label
+            : "Punkt nadania",
+      );
+      toast.error("Popraw dane przesyłki", {
+        description: [...new Set(labels)].join(", "),
+      });
       return;
     }
     setConfirming(true);
   }
 
-  function createShipment() {
+  function shipmentInput(): CreateEpakaShipmentInput {
     const numbers = Object.fromEntries(
       Object.entries(pkg).map(([k, v]) => [k, Number(v.replace(",", "."))]),
     ) as Pkg;
-    const senderPoint = senderPoints.find((p) => p.id === senderPointId);
-    create.execute({
+    return {
       orderId,
       receiver: {
         ...receiver,
@@ -165,7 +189,7 @@ export function EpakaShipmentPanel({
       },
       package: numbers,
       senderPoint: mode === "dropOff" ? senderPoint : undefined,
-    });
+    };
   }
 
   return (
@@ -264,12 +288,16 @@ export function EpakaShipmentPanel({
         open={confirming}
         onOpenChange={setConfirming}
         title="Utworzyć przesyłkę w epaka?"
-        description="Koszt zostanie pobrany z salda epaka."
+        description={`${
+          mode === "dropOff"
+            ? `Zaniesiesz paczkę do: ${senderPoint?.description}.`
+            : "Kurier odbierze paczkę."
+        } Wymiary: ${pkg.length} × ${pkg.width} × ${pkg.height} cm, waga ${pkg.weight} kg. Koszt zostanie pobrany z salda epaka.`}
         confirmLabel="Nadaj przez epaka"
         tone="default"
         pendingLabel="Tworzenie przesyłki…"
         pending={create.isPending}
-        onConfirm={createShipment}
+        onConfirm={() => create.execute(shipmentInput())}
       />
     </div>
   );
