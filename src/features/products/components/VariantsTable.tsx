@@ -134,6 +134,7 @@ export function VariantsTable({ productId, variants }: Props) {
                         <span className="font-medium">{v.optionValue ?? "Standardowy"}</span>
                         {v.isDefault && <Badge tone="primary">domyślny</Badge>}
                         {!v.isActive && <Badge>nieaktywny</Badge>}
+                        {v.isUnavailable && <Badge tone="warning">niedostępny</Badge>}
                       </div>
                       <p className="font-mono text-xs text-muted-foreground">{v.sku}</p>
                     </td>
@@ -257,6 +258,7 @@ function VariantSheet({
   const [trackStock, setTrackStock] = useState(variant?.trackStock ?? true);
   const [isDefault, setIsDefault] = useState(variant?.isDefault ?? isFirst);
   const [isActive, setIsActive] = useState(variant?.isActive ?? true);
+  const [isUnavailable, setIsUnavailable] = useState(variant?.isUnavailable ?? false);
 
   const { execute, isPending } = useAction(saveVariant, {
     onSuccess: () => {
@@ -294,6 +296,7 @@ function VariantSheet({
       weightGrams: weight ? Number(weight) : undefined,
       lowStockThreshold: lowStock ? Number(lowStock) : 5,
       trackStock,
+      isUnavailable,
       isDefault,
       isActive,
     });
@@ -471,6 +474,12 @@ function VariantSheet({
                 description="Nieaktywny wariant nie jest dostępny do zakupu"
                 checked={isActive}
                 onChange={setIsActive}
+              />
+              <Switch
+                label="Niedostępny"
+                description="Widoczny w sklepie, ale nie do kupienia, cokolwiek pokazuje stan"
+                checked={isUnavailable}
+                onChange={setIsUnavailable}
               />
             </div>
           </div>

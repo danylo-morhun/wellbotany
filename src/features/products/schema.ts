@@ -134,6 +134,7 @@ export const variantSchema = z.object({
   stock: z.coerce.number().int().min(0).default(0),
   lowStockThreshold: z.coerce.number().int().min(0).default(5),
   trackStock: z.boolean().default(true),
+  isUnavailable: z.boolean().default(false),
   weightGrams: z.coerce.number().positive().optional(),
   isDefault: z.boolean().default(false),
   isActive: z.boolean().default(true),
@@ -200,6 +201,10 @@ export const bulkAssignCategorySchema = productSelectionSchema.extend({
 
 export const bulkSetGiftEligibleSchema = productSelectionSchema.extend({
   isGiftEligible: z.boolean(),
+});
+
+export const bulkSetUnavailableSchema = productSelectionSchema.extend({
+  isUnavailable: z.boolean(),
 });
 
 export const bulkDeleteProductsSchema = productSelectionSchema.extend({

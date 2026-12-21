@@ -19,6 +19,7 @@ import {
   bulkAssignCategory,
   bulkDeleteProducts,
   bulkSetGiftEligible,
+  bulkSetUnavailable,
   bulkUpdateProductStatus,
 } from "../actions";
 import type { ProductFilters } from "../lib/where";
@@ -36,6 +37,7 @@ type PendingAction =
   | { type: "brand"; brandId: string | null; label: string }
   | { type: "category"; categoryId: string | null; label: string }
   | { type: "gift"; isGiftEligible: boolean }
+  | { type: "unavailable"; isUnavailable: boolean }
   | { type: "delete" }
   | { type: "delete-conflict"; conflictCount: number; deletableCount: number };
 
@@ -94,6 +96,14 @@ export function BulkActionsToolbar({
     onError: ({ error }) => toast.error(error?.serverError ?? "Błąd aktualizacji produktów"),
   });
 
+  const unavailableAction = useAction(bulkSetUnavailable, {
+    onSuccess: ({ data }) => {
+      toast.success(`Zmieniono dostępność ${data?.count ?? 0} produktów`);
+      onDone();
+    },
+    onError: ({ error }) => toast.error(error?.serverError ?? "Błąd zmiany dostępności"),
+  });
+
   const deleteAction = useAction(bulkDeleteProducts, {
     onSuccess: ({ data }) => {
       if (data?.requiresConfirmation) {
@@ -115,6 +125,7 @@ export function BulkActionsToolbar({
     brandAction.isPending ||
     categoryAction.isPending ||
     giftAction.isPending ||
+    unavailableAction.isPending ||
     deleteAction.isPending;
 
   function confirmPending() {
@@ -127,6 +138,8 @@ export function BulkActionsToolbar({
       categoryAction.execute({ ...selectionPayload, categoryId: pending.categoryId });
     } else if (pending.type === "gift") {
       giftAction.execute({ ...selectionPayload, isGiftEligible: pending.isGiftEligible });
+    } else if (pending.type === "unavailable") {
+      unavailableAction.execute({ ...selectionPayload, isUnavailable: pending.isUnavailable });
     } else if (pending.type === "delete") {
       deleteAction.execute({ ...selectionPayload, skipConflicts: false });
     } else if (pending.type === "delete-conflict") {
@@ -245,6 +258,27 @@ export function BulkActionsToolbar({
           </option>
         </select>
 
+        <select
+          aria-label="Dostępność zaznaczonych"
+          disabled={isPending}
+          value=""
+          onChange={(e) => {
+            if (!e.target.value) return;
+            setPending({ type: "unavailable", isUnavailable: e.target.value === "off" });
+          }}
+          className="rounded-lg border border-background/30 bg-transparent px-2 py-1 text-sm"
+        >
+          <option value="" disabled>
+            Dostępność…
+          </option>
+          <option value="off" className="text-foreground">
+            Niedostępny
+          </option>
+          <option value="on" className="text-foreground">
+            Dostępny
+          </option>
+        </select>
+
         <button
           type="button"
           disabled={isPending}
@@ -318,6 +352,23 @@ export function BulkActionsToolbar({
                   {pending.isGiftEligible
                     ? `Udostępnić ${count} produktów w kreatorze zestawów prezentowych?`
                     : `Wyłączyć ${count} produktów z kreatora zestawów prezentowych?`}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                <AlertDialogAction onClick={confirmPending}>Potwierdź</AlertDialogAction>
+              </AlertDialogFooter>
+            </>
+          )}
+
+          {pending?.type === "unavailable" && (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Dostępność</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {pending.isUnavailable
+                    ? `Oznaczyć ${count} produktów jako niedostępne? Zostaną w sklepie, ale nie da się ich kupić.`
+                    : `Przywrócić sprzedaż ${count} produktów? O dostępności znów decyduje stan magazynowy.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
