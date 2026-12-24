@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/PageTitle";
+import { getBrandBySlug, getBrandShowcase } from "@/features/catalog/actions";
 import { Breadcrumbs } from "@/features/catalog/components/Breadcrumbs";
 import { CategoryProductResults } from "@/features/catalog/components/CategoryProductResults";
 import { FilterDrawerButtonData } from "@/features/catalog/components/FilterDrawerButtonData";
 import { FilterSidebarData } from "@/features/catalog/components/FilterSidebarData";
 import { ProductGridSkeleton } from "@/features/catalog/components/ProductGridSkeleton";
+import { sellsSupplements } from "@/features/catalog/lib/brand-showcase";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { buildListingSeo, pageSeo } from "@/lib/seo";
-import { getBrandBySlug } from "../../../../features/catalog/actions";
+import { BrandHero } from "./BrandHero";
 
 function firstSentence(text: string): string {
   const sentence = text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text;
@@ -33,7 +34,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const brand = await getBrandBySlug(slug);
   if (!brand) return {};
   const seo = buildListingSeo(`/marki/${brand.slug}`, await searchParams);
-  const range = brand.products.length > 0 ? "suplementy i produkty" : "produkty";
+  const range = sellsSupplements(brand) ? "suplementy i produkty" : "produkty";
 
   return {
     title: `${brand.name} – ${range} marki${seo.titleSuffix}`,
@@ -52,7 +53,11 @@ export default async function MarkiSlugPage({ params, searchParams }: Props) {
   const brand = await getBrandBySlug(slug);
   if (!brand) notFound();
   const seo = buildListingSeo(`/marki/${brand.slug}`, await searchParams);
-  const showContent = seo.page === 1 && !seo.noindex && brand.contentPl;
+  // Photos and texts only on the plain first page — filtered and paginated
+  // variants would repeat them under different URLs
+  const isLanding = seo.page === 1 && !seo.noindex;
+  const showcase = isLanding ? await getBrandShowcase(slug) : { photos: [], categories: [] };
+  const title = `${brand.name} – ${sellsSupplements(brand) ? "suplementy, sklep" : "sklep"}`;
 
   const breadcrumbs = [
     { name: "Strona główna", href: "/" },
@@ -64,33 +69,11 @@ export default async function MarkiSlugPage({ params, searchParams }: Props) {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs items={breadcrumbs} />
 
-      <div className="mt-6 flex items-start gap-6">
-        {brand.logo && (
-          <Image
-            src={brand.logo}
-            alt={`Logo ${brand.name}`}
-            width={64}
-            height={64}
-            className="rounded-lg object-contain"
-          />
-        )}
-        <div>
-          <PageTitle>
-            {brand.name} – {brand.products.length > 0 ? "suplementy, sklep" : "sklep"}
-          </PageTitle>
-          {brand.description && <p className="mt-1 text-muted-foreground">{brand.description}</p>}
-          {brand.website && (
-            <a
-              href={brand.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 block text-sm text-muted-foreground hover:text-foreground"
-            >
-              {brand.website}
-            </a>
-          )}
-        </div>
-      </div>
+      {isLanding ? (
+        <BrandHero title={title} brand={brand} lines={brand.subBrands} {...showcase} />
+      ) : (
+        <PageTitle className="mt-6">{title}</PageTitle>
+      )}
 
       <div className="mt-6 flex gap-8">
         <div className="hidden w-56 shrink-0 lg:block">
@@ -124,12 +107,12 @@ export default async function MarkiSlugPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      {showContent && (
+      {isLanding && brand.contentPl && (
         <section className="mt-16 max-w-3xl">
           <div
             className="prose prose-sm max-w-none text-muted-foreground prose-headings:font-heading prose-headings:text-foreground prose-strong:text-foreground prose-a:text-primary prose-li:marker:text-primary"
             // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by sanitizeRichText
-            dangerouslySetInnerHTML={{ __html: sanitizeRichText(brand.contentPl ?? "") }}
+            dangerouslySetInnerHTML={{ __html: sanitizeRichText(brand.contentPl) }}
           />
         </section>
       )}

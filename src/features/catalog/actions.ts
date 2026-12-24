@@ -4,6 +4,7 @@ import { cache } from "react";
 import { MAIN_IMAGE_FIRST } from "@/features/catalog/lib/main-image";
 import { sellableStock } from "@/features/products/lib/availability";
 import { prisma } from "@/lib/prisma";
+import { pickShowcase } from "./lib/brand-showcase";
 import { computeBrandSubtreeCounts, getBrandSubtreeIds } from "./lib/brand-tree";
 import {
   buildFacetWhere,
@@ -651,6 +652,16 @@ export const getRedirectTarget = unstable_cache(
   { tags: ["redirects"] },
 );
 
+// One is enough: does the brand sell supplements (see productKind)?
+const ONE_SUPPLEMENT = {
+  where: {
+    status: "ACTIVE",
+    OR: [{ category: null }, { category: { group: { not: "OTHER" } } }],
+  },
+  select: { id: true },
+  take: 1,
+} satisfies Prisma.Brand$productsArgs;
+
 export const getBrandBySlug = unstable_cache(
   async (slug: string) =>
     prisma.brand.findUnique({
@@ -664,19 +675,58 @@ export const getBrandBySlug = unstable_cache(
         logo: true,
         website: true,
         countryCode: true,
-        // One is enough: does the brand sell supplements (see productKind)?
-        products: {
-          where: {
-            status: "ACTIVE",
-            OR: [{ category: null }, { category: { group: { not: "OTHER" } } }],
-          },
-          select: { id: true },
-          take: 1,
+        subBrands: {
+          where: { products: { some: { status: "ACTIVE" } } },
+          select: { slug: true, name: true, products: ONE_SUPPLEMENT },
+          orderBy: { name: "asc" },
         },
+        products: ONE_SUPPLEMENT,
       },
     }),
-  ["brand-by-slug", "supplements"],
+  ["brand-by-slug", "landing"],
   { tags: ["brands"] },
+);
+
+const SHOWCASE_PHOTOS = 3;
+const SHOWCASE_CATEGORIES = 6;
+
+/** The top of a brand page: product photos from different categories, and the categories the brand is strongest in. */
+export const getBrandShowcase = unstable_cache(
+  async (slug: string) => {
+    const [brandIds, categories, counts] = await Promise.all([
+      getBrandDescendantIds([slug]),
+      getCategories(),
+      getCategoryFacetCounts(parseCatalogFilters({ marka: slug })),
+    ]);
+    const products = await prisma.product.findMany({
+      where: { brandId: { in: brandIds }, status: "ACTIVE", images: { some: {} } },
+      orderBy: { rankScore: "desc" },
+      select: {
+        slug: true,
+        namePl: true,
+        categoryId: true,
+        images: { select: { url: true }, orderBy: { sortOrder: "asc" }, take: 1 },
+      },
+    });
+    // The brand's biggest categories first; the sort is stable, so rank decides inside one
+    const size = (id: string | null) => (id && counts.get(id)) || 0;
+    products.sort((a, b) => size(b.categoryId) - size(a.categoryId));
+    return {
+      photos: pickShowcase(products, SHOWCASE_PHOTOS).map((p) => ({
+        slug: p.slug,
+        name: p.namePl,
+        url: p.images[0].url,
+      })),
+      categories: categories
+        .filter((c) => c.parentId)
+        .map((c) => ({ slug: c.slug, name: c.namePl, count: counts.get(c.id) ?? 0 }))
+        .filter((c) => c.count > 1)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, SHOWCASE_CATEGORIES),
+    };
+  },
+  ["brand-showcase"],
+  LISTING_CACHE,
 );
 
 const RELATED_CANDIDATE_TAKE = 300;
