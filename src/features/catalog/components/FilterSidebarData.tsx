@@ -38,7 +38,10 @@ export async function FilterSidebarData({
   const scopedCategories = showCategories
     ? categories.map((c) => toFacetCategory({ ...c, productCount: categoryCounts.get(c.id) ?? 0 }))
     : [];
-  const scopedBrands = applyBrandFacetCounts(brands, brandCounts).map(toFacetBrand);
+  // On /marki/[slug] another brand can't be picked: the page is about this one
+  const scopedBrands = brandOverride
+    ? []
+    : applyBrandFacetCounts(brands, brandCounts).map(toFacetBrand);
 
   return (
     <FilterSidebar
