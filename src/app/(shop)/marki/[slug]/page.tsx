@@ -33,13 +33,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const brand = await getBrandBySlug(slug);
   if (!brand) return {};
   const seo = buildListingSeo(`/marki/${brand.slug}`, await searchParams);
+  const range = brand.products.length > 0 ? "suplementy i produkty" : "produkty";
 
   return {
-    title: `${brand.name} – suplementy i produkty marki${seo.titleSuffix}`,
+    title: `${brand.name} – ${range} marki${seo.titleSuffix}`,
     // The full description is a paragraph; Google shows ~155 chars
     description:
       (brand.description && firstSentence(brand.description)) ??
-      `${brand.name} w sklepie Well Botany: suplementy diety i produkty marki ${brand.name}. Sprawdź skład, dawkowanie i ceny. Wysyłka do paczkomatu, punktu odbioru lub kurierem.`,
+      `${brand.name} w sklepie Well Botany: ${range} marki ${brand.name}. Sprawdź skład i ceny. Wysyłka do paczkomatu, punktu odbioru lub kurierem.`,
     ...pageSeo(seo.canonical),
     ...(seo.noindex && { robots: { index: false, follow: true } }),
   };
@@ -74,7 +75,9 @@ export default async function MarkiSlugPage({ params, searchParams }: Props) {
           />
         )}
         <div>
-          <PageTitle>{brand.name} – suplementy, sklep</PageTitle>
+          <PageTitle>
+            {brand.name} – {brand.products.length > 0 ? "suplementy, sklep" : "sklep"}
+          </PageTitle>
           {brand.description && <p className="mt-1 text-muted-foreground">{brand.description}</p>}
           {brand.website && (
             <a

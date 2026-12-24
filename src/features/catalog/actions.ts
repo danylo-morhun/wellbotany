@@ -664,9 +664,18 @@ export const getBrandBySlug = unstable_cache(
         logo: true,
         website: true,
         countryCode: true,
+        // One is enough: does the brand sell supplements (see productKind)?
+        products: {
+          where: {
+            status: "ACTIVE",
+            OR: [{ category: null }, { category: { group: { not: "OTHER" } } }],
+          },
+          select: { id: true },
+          take: 1,
+        },
       },
     }),
-  ["brand-by-slug"],
+  ["brand-by-slug", "supplements"],
   { tags: ["brands"] },
 );
 
