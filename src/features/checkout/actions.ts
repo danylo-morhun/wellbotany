@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { sendMetaPurchase } from "@/features/ads/lib/meta-capi";
@@ -387,7 +388,7 @@ export const placeOrder = actionClient
       isOfflinePayment(input.paymentMethod) ||
       process.env.P24_SANDBOX_BYPASS === "true"
     ) {
-      return { orderNumber: order.orderNumber, redirectUrl: null };
+      return { orderNumber: order.orderNumber };
     }
 
     // Register Przelewy24 transaction
@@ -400,8 +401,8 @@ export const placeOrder = actionClient
       urlStatus: `${appUrl}/api/p24/notify`,
     });
 
-    return {
-      orderNumber: order.orderNumber,
-      redirectUrl: paymentUrl(token),
-    };
+    // Redirect from the server, not from the form: the emptied cart makes the
+    // re-rendered /zamowienie redirect to /koszyk, which could win the race
+    // against a client-side jump to P24 (TZ-2026-00009, Chrome on iOS).
+    redirect(paymentUrl(token));
   });
