@@ -1,5 +1,7 @@
-import { PAYMENT_LABELS } from "@/features/checkout/lib/payment";
+import { orderAccessUrl } from "@/features/checkout/lib/order-access";
+import { isOfflinePayment, PAYMENT_LABELS } from "@/features/checkout/lib/payment";
 import { shippingLabel } from "@/features/checkout/lib/shipping";
+import { isP24Enabled } from "@/features/przelewy24/lib/config";
 import { formatPrice } from "@/lib/format";
 import { emailThumbUrl } from "@/lib/image-loader";
 import { PICKUP_HOLD_DAYS, pickupLocation } from "@/lib/pickup-locations";
@@ -103,6 +105,9 @@ export async function sendOrderConfirmationEmail(orderNumber: string): Promise<v
   const pickup = !!order.pickupLocation;
   const unpaidTransfer = order.paymentMethod === "BANK_TRANSFER" && !paid;
   const unpaidCash = order.paymentMethod === "CASH_ON_DELIVERY" && !paid;
+  // Guests have no account: this link is their only way back to the payment
+  const unpaidOnline =
+    !paid && order.totalPln > 0 && !isOfflinePayment(order.paymentMethod) && isP24Enabled();
 
   const itemRows = order.items
     .map((item) => itemRow(item, item.variant?.product.images[0]?.url))
@@ -134,6 +139,12 @@ export async function sendOrderConfirmationEmail(orderNumber: string): Promise<v
     )}
     <h2>Co dalej?</h2>
     ${steps(next)}
+    ${
+      unpaidOnline
+        ? `<p>Płatność się nie udała lub została przerwana? Dokończ ją tutaj, bez logowania. Jeśli zamówienie jest już opłacone, nie musisz nic robić.</p>
+    ${button(orderAccessUrl(order.orderNumber), "Zapłać teraz")}`
+        : ""
+    }
     <h2>Twoje zamówienie</h2>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0">${itemRows}</table>
     ${priceTable(`
