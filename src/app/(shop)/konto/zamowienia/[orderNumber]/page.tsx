@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageTitle } from "@/components/PageTitle";
 import { BankTransferDetails } from "@/features/checkout/components/BankTransferDetails";
-import { PAYMENT_LABELS } from "@/features/checkout/lib/payment";
+import { isOfflinePayment, PAYMENT_LABELS } from "@/features/checkout/lib/payment";
 import { shippingLabel } from "@/features/checkout/lib/shipping";
 import { orderStatusLabel } from "@/features/orders/lib/status-labels";
+import { RetryPaymentButton } from "@/features/przelewy24/components/RetryPaymentButton";
+import { isP24Enabled } from "@/features/przelewy24/lib/config";
 import { auth } from "@/lib/auth";
 import { formatPrice } from "@/lib/format";
 import { PICKUP_HOLD_DAYS, pickupLocation } from "@/lib/pickup-locations";
@@ -90,6 +92,16 @@ export default async function OrderDetailPage({
         order.paymentStatus !== "CAPTURED" &&
         order.status !== "CANCELLED" && (
           <BankTransferDetails orderNumber={order.orderNumber} totalPln={order.totalPln} />
+        )}
+
+      {order.status === "PAYMENT_PENDING" &&
+        order.paymentStatus !== "CAPTURED" &&
+        !isOfflinePayment(order.paymentMethod) &&
+        isP24Enabled() && (
+          <div className="rounded-xl bg-warning/15 px-4 py-3 text-sm text-warning-foreground">
+            Czekamy na płatność. Jeśli właśnie zapłaciłeś, odśwież stronę za chwilę.
+            <RetryPaymentButton orderNumber={order.orderNumber} />
+          </div>
         )}
 
       {order.trackingNumber && (
