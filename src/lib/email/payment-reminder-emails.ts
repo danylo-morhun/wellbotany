@@ -1,4 +1,4 @@
-import { orderAccessToken } from "@/features/checkout/lib/order-access";
+import { orderAccessUrl } from "@/features/checkout/lib/order-access";
 import { extraDueDay, plDate } from "@/features/orders/lib/payment-reminders";
 import { formatPrice } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
@@ -25,7 +25,6 @@ export async function sendPaymentReminderEmail(
   const resend = resendClient();
   if (!resend) return false;
   const due = plDate(extraDueDay(sentAt));
-  const payLink = `${SITE}/zamowienie/potwierdzenie/${order.orderNumber}?dostep=${orderAccessToken(order.orderNumber)}`;
 
   const howToPay =
     order.paymentMethod === "BANK_TRANSFER"
@@ -36,7 +35,7 @@ export async function sendPaymentReminderEmail(
       ["Kwota", formatPrice(order.totalPln)],
       ["Tytuł przelewu", order.orderNumber],
     ])}`
-      : button(payLink, "Zapłać teraz");
+      : button(orderAccessUrl(order.orderNumber), "Zapłać teraz");
 
   const body = `
     <p>Cześć ${escapeHtml(order.customerName)},</p>
