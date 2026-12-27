@@ -16,7 +16,7 @@ import type { PickupLocationKey } from "@/lib/pickup-locations";
 import { toast } from "@/lib/toast";
 import { placeOrder, verifyCoupon } from "../actions";
 import { clearDraft, readDraft, saveDraft } from "../lib/draft";
-import { defaultPaymentMethod, isPaymentMethodAvailable } from "../lib/payment";
+import { defaultPaymentMethod, isOfflinePayment, isPaymentMethodAvailable } from "../lib/payment";
 import {
   cheapestPaidRate,
   orderTotals,
@@ -150,7 +150,6 @@ export function CheckoutForm({
     ...initialContact,
   });
   const [error, setError] = useState<string | null>(null);
-  const [redirecting, setRedirecting] = useState(false);
   // Bumped when a draft is restored, so StepContact remounts with the restored values
   const [draftKey, setDraftKey] = useState(0);
   const [hydrated, setHydrated] = useState(false);
@@ -227,16 +226,16 @@ export function CheckoutForm({
     setStep(n);
   }
 
-  const { execute, isPending } = useAction(placeOrder, {
+  const { execute, isPending, hasNavigated } = useAction(placeOrder, {
     onSuccess: ({ data }) => {
       clearSavedCoupon();
       clearDraft();
-      if (data?.redirectUrl) {
-        setRedirecting(true);
-        window.location.href = data.redirectUrl;
-      } else if (data?.orderNumber) {
-        router.push(`/zamowienie/potwierdzenie/${data.orderNumber}`);
-      }
+      if (data?.orderNumber) router.push(`/zamowienie/potwierdzenie/${data.orderNumber}`);
+    },
+    // Online payment: the action itself redirects to Przelewy24
+    onNavigation: () => {
+      clearSavedCoupon();
+      clearDraft();
     },
     onError: ({ error: actionError }) => {
       const msgStr =
@@ -247,6 +246,9 @@ export function CheckoutForm({
       toast.error("Błąd zamówienia", { description: msgStr });
     },
   });
+
+  // The router leaves for P24 before hasNavigated renders, so the cover shows from the click
+  const pending = isPending || hasNavigated;
 
   const update = useCallback((updates: Partial<CheckoutFormData>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
@@ -417,13 +419,13 @@ export function CheckoutForm({
             onVerifyCoupon={verifyCouponCode}
             onCouponEdit={() => setCouponResult(null)}
             onlinePaymentsEnabled={onlinePaymentsEnabled}
-            pending={isPending || redirecting}
+            pending={pending}
             error={error}
           />
         </div>
       )}
 
-      {redirecting && (
+      {pending && !isOfflinePayment(formData.paymentMethod) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-4">
             <div className="size-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
