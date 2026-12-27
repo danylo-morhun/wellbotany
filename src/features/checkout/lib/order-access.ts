@@ -41,6 +41,12 @@ export function orderAccessToken(orderNumber: string): string {
   return sign(orderNumber);
 }
 
+/** Order page link for e-mails; an unpaid online order has "Zapłać teraz" there. */
+export function orderAccessUrl(orderNumber: string): string {
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wellbotany.pl";
+  return `${site}${confirmationPath(orderNumber)}?dostep=${orderAccessToken(orderNumber)}`;
+}
+
 export function isOrderAccessToken(orderNumber: string, token: string | undefined): boolean {
   return !!token && safeCompare(token, sign(orderNumber));
 }
