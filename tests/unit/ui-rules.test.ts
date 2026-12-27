@@ -145,6 +145,7 @@ describe("ui rules (docs/ui-rules.md)", () => {
       "components/layout/Footer.tsx",
       "features/checkout/components/StepShipping.tsx",
       "features/auth/components/TotpSetup.tsx",
+      "app/(shop)/marki/[slug]/BrandHero.tsx",
     ];
     // D7: the Matcha palette only in campaign and gift blocks.
     const matcha = /\b[a-z-]+-matcha-[a-z-]+/g;
