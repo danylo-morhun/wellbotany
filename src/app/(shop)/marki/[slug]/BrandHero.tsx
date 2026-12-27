@@ -25,13 +25,16 @@ export function BrandHero({ title, brand, lines, photos, categories }: Props) {
     <section className="mt-6 grid gap-6 rounded-3xl bg-secondary p-5 md:p-8 lg:grid-cols-2 lg:items-center lg:gap-10">
       <div>
         {brand.logo && (
-          <Image
-            src={brand.logo}
-            alt={`Logo ${brand.name}`}
-            width={160}
-            height={64}
-            className="mb-4 h-12 w-auto object-contain"
-          />
+          // Always white: most logos are dark ink and would vanish in the dark theme
+          <span className="mb-4 inline-flex max-w-full rounded-2xl bg-white p-3">
+            <Image
+              src={brand.logo}
+              alt={`Logo ${brand.name}`}
+              width={384}
+              height={96}
+              className="h-10 w-auto max-w-full object-contain"
+            />
+          </span>
         )}
         <PageTitle>{title}</PageTitle>
         {brand.description && (
