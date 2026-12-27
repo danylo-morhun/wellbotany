@@ -6,7 +6,6 @@ const pill =
   "rounded-full bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-primary hover:text-primary-foreground";
 
 type Props = {
-  title: string;
   brand: {
     name: string;
     slug: string;
@@ -20,7 +19,7 @@ type Props = {
 };
 
 /** Top of a brand page: who the brand is, what it is strong in, and what its products look like. */
-export function BrandHero({ title, brand, lines, photos, categories }: Props) {
+export function BrandHero({ brand, lines, photos, categories }: Props) {
   return (
     <section className="mt-6 grid gap-6 rounded-3xl bg-secondary p-5 md:p-8 lg:grid-cols-2 lg:items-center lg:gap-10">
       <div>
@@ -36,7 +35,7 @@ export function BrandHero({ title, brand, lines, photos, categories }: Props) {
             />
           </span>
         )}
-        <PageTitle>{title}</PageTitle>
+        <PageTitle>{brand.name}</PageTitle>
         {brand.description && (
           <p className="mt-3 max-w-prose text-secondary-foreground">{brand.description}</p>
         )}
