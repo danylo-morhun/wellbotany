@@ -57,7 +57,6 @@ export default async function MarkiSlugPage({ params, searchParams }: Props) {
   // variants would repeat them under different URLs
   const isLanding = seo.page === 1 && !seo.noindex;
   const showcase = isLanding ? await getBrandShowcase(slug) : { photos: [], categories: [] };
-  const title = `${brand.name} – ${sellsSupplements(brand) ? "suplementy, sklep" : "sklep"}`;
 
   const breadcrumbs = [
     { name: "Strona główna", href: "/" },
@@ -70,9 +69,9 @@ export default async function MarkiSlugPage({ params, searchParams }: Props) {
       <Breadcrumbs items={breadcrumbs} />
 
       {isLanding ? (
-        <BrandHero title={title} brand={brand} lines={brand.subBrands} {...showcase} />
+        <BrandHero brand={brand} lines={brand.subBrands} {...showcase} />
       ) : (
-        <PageTitle className="mt-6">{title}</PageTitle>
+        <PageTitle className="mt-6">{brand.name}</PageTitle>
       )}
 
       <div className="mt-6 flex gap-8">
