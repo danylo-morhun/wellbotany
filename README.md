@@ -73,7 +73,7 @@ one VPS (Ubuntu 24.04) runs nginx, the Next.js app under systemd, PostgreSQL 18 
 ## stack
 
 Next.js 16, React 19, Prisma 5, PostgreSQL 18, Redis 7, Auth.js, Tailwind 4, Przelewy24,
-Resend, Cloudinary, Sentry, epaka.pl.
+Resend, Sentry, epaka.pl.
 
 ## CI
 

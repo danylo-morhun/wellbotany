@@ -34,8 +34,8 @@ What runs on the production server, kept here so it can be rebuilt.
 - Kernel updates: unattended-upgrades reboots at 04:30 when needed (`52wellbotany-reboot`).
 - nginx: TLS + proxy, `/_next/static/` from disk, gzip + Brotli (`libnginx-mod-http-brotli-filter`, `conf.d/11-brotli.conf`), `admin.wellbotany.pl` vhost.
 - Media store (2026-12-17, off Cloudinary): image originals in `/srv/wellbotany/shared/media`
-  (owner `deploy`), served by nginx at `/media/` (immutable; a file not there yet falls back to
-  Cloudinary, header `X-Media-Source`). Admin uploads land in `media/uploads/<folder>/`
+  (owner `deploy`), served by nginx at `/media/` (immutable). Off-box copy: the Mac's
+  `pull-vps-backups.sh`, every 6 h. Admin uploads land in `media/uploads/<folder>/`
   (`/api/admin/media`, `MEDIA_DIR` from the drop-in `wellbotany-media.conf` →
   `/etc/systemd/system/wellbotany.service.d/media.conf`). `/media-v/<variant>/<path>` = JPEG
   renditions for feeds (Node, cached by nginx). `wb-media-pull` copied the Cloudinary originals.
