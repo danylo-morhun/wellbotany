@@ -3,18 +3,17 @@
 // <workDir>/items/<bpId>.json = supplier facts, <workDir>/out/<bpId>.json = texts.
 // <workDir>/groups.json lists ids that are one product in several pack sizes —
 // the first id gives the text, each id becomes a "Waga" variant.
-// Skips items whose EAN already exists. Images go to Cloudinary (unsigned preset).
+// Skips items whose EAN already exists. Images go to the media store on the VPS.
 // Progress is kept in <workDir>/applied-<db host>.json so a rerun resumes.
 import fs from "node:fs";
 import path from "node:path";
 import { slugify } from "../../src/lib/slugify";
+import { uploadMedia } from "../lib/upload-media";
 import { connect } from "./db";
 
 const dir = process.argv.slice(2).find((a) => !a.startsWith("--"));
 if (!dir) throw new Error("usage: apply-bioplanet.ts <workDir> [--dry] [--prod]");
 const dry = process.argv.includes("--dry");
-const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-const PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
 type Item = {
   bpId: string;
@@ -119,21 +118,14 @@ function certifications(it: Item): string[] {
   return out;
 }
 
-async function uploadImage(url: string, publicId: string): Promise<string> {
-  if (!CLOUD || !PRESET)
-    throw new Error("NEXT_PUBLIC_CLOUDINARY_* missing (use --env-file=.env.local)");
-  const body = new FormData();
-  body.set("file", url);
-  body.set("upload_preset", PRESET);
-  body.set("folder", process.env.CLOUDINARY_FOLDER ?? "products/bioplanet");
-  body.set("public_id", publicId);
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, {
-    method: "POST",
-    body,
-  });
-  const json = (await res.json()) as { secure_url?: string; error?: { message: string } };
-  if (!json.secure_url) throw new Error(`Cloudinary: ${json.error?.message ?? res.status}`);
-  return json.secure_url;
+async function uploadImage(url: string, name: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`image ${res.status} ${url}`);
+  return uploadMedia(
+    process.env.MEDIA_FOLDER ?? "products/bioplanet",
+    name,
+    Buffer.from(await res.arrayBuffer()),
+  );
 }
 
 async function main() {
