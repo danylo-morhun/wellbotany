@@ -30,8 +30,6 @@ function isStrictCspPath(pathname: string): boolean {
 const IMG_SRC_HOSTS = [
   // media store on the shop host; listed for the admin host, where it isn't 'self'
   MEDIA_ORIGIN,
-  // old Cloudinary URLs until every stored one points at the media store
-  "https://res.cloudinary.com",
   // one gift set image still lives on the old shop
   "https://zielarniakaliska.com.pl",
 ].join(" ");
