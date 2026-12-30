@@ -1,13 +1,14 @@
 // Creates products from one prepared JSON file (texts, composition rows,
 // regulatory fields, price) — used for the Norsan / Norsa Pharma and Flagolie imports:
 //   DATABASE_URL=… npx tsx --env-file=.env.local scripts/content-pass/apply-supplements.ts <products.json> [--folder=products/x] [--dry] [--prod]
-// Images are local files next to the JSON (img/<file>), uploaded to Cloudinary.
+// Images are local files next to the JSON (img/<file>), sent to the media store on the VPS.
 // Skips products whose EAN or SKU already exists. Progress is kept in
 // applied-<db name>.json next to the JSON so a rerun resumes.
 import fs from "node:fs";
 import path from "node:path";
 import { slugify } from "../../src/lib/slugify";
 import { refreshSite } from "../lib/refresh-site";
+import { uploadMedia } from "../lib/upload-media";
 import { connect } from "./db";
 
 const file = process.argv.slice(2).find((a) => !a.startsWith("--"));
@@ -17,8 +18,6 @@ const folder =
   process.argv.find((a) => a.startsWith("--folder="))?.slice("--folder=".length) ??
   "products/norsa";
 const dir = path.dirname(file);
-const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-const PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
 type Row = { name: string; amount: string; rws?: string };
 /** Flavour variants of one card: each has its own EAN (= SKU) and price. */
@@ -83,22 +82,8 @@ const NEW_CATEGORIES: Record<string, [string, string]> = {
   "prezenty-swiateczne": ["Prezenty świąteczne", "zywnosc"],
 };
 
-async function uploadImage(local: string, publicId: string): Promise<string> {
-  if (!CLOUD || !PRESET)
-    throw new Error("NEXT_PUBLIC_CLOUDINARY_* missing (use --env-file=.env.local)");
-  const body = new FormData();
-  body.set("file", new Blob([fs.readFileSync(local)]), path.basename(local));
-  body.set("upload_preset", PRESET);
-  body.set("folder", folder);
-  body.set("public_id", publicId);
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, {
-    method: "POST",
-    body,
-  });
-  const json = (await res.json()) as { secure_url?: string; error?: { message: string } };
-  if (!json.secure_url) throw new Error(`Cloudinary: ${json.error?.message ?? res.status}`);
-  return json.secure_url;
-}
+const uploadImage = (local: string, name: string): Promise<string> =>
+  uploadMedia(folder, name, fs.readFileSync(local));
 
 async function main() {
   const items = JSON.parse(fs.readFileSync(file as string, "utf8")) as Item[];

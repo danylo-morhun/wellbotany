@@ -3,10 +3,11 @@
 // Components are looked up by variant SKU. Price = producer set price, raised to the
 // 30 % margin floor when all component costs are known, capped at the sum of the
 // singles. comparePricePln = sum of the singles, only when the set is cheaper.
-// Images: raw/sets/<slug>.png next to the JSON, uploaded to Cloudinary.
+// Images: raw/sets/<slug>.png next to the JSON, sent to the media store on the VPS.
 // Skips sets whose slug already exists.
 import fs from "node:fs";
 import path from "node:path";
+import { uploadMedia } from "../lib/upload-media";
 import { connect } from "./db";
 
 const file = process.argv.slice(2).find((a) => !a.startsWith("--"));
@@ -16,8 +17,6 @@ const folder =
   process.argv.find((a) => a.startsWith("--folder="))?.slice("--folder=".length) ??
   "gift-sets/norsa";
 const dir = path.dirname(file);
-const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-const PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 const MARGIN = 0.3;
 
 type SetSpec = {
@@ -28,22 +27,8 @@ type SetSpec = {
   items: [string, number][];
 };
 
-async function uploadImage(local: string, publicId: string): Promise<string> {
-  if (!CLOUD || !PRESET)
-    throw new Error("NEXT_PUBLIC_CLOUDINARY_* missing (use --env-file=.env.local)");
-  const body = new FormData();
-  body.set("file", new Blob([fs.readFileSync(local)]), path.basename(local));
-  body.set("upload_preset", PRESET);
-  body.set("folder", folder);
-  body.set("public_id", publicId);
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, {
-    method: "POST",
-    body,
-  });
-  const json = (await res.json()) as { secure_url?: string; error?: { message: string } };
-  if (!json.secure_url) throw new Error(`Cloudinary: ${json.error?.message ?? res.status}`);
-  return json.secure_url;
-}
+const uploadImage = (local: string, name: string): Promise<string> =>
+  uploadMedia(folder, name, fs.readFileSync(local));
 
 async function main() {
   const sets = JSON.parse(fs.readFileSync(file as string, "utf8")) as SetSpec[];
