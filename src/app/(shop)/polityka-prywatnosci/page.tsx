@@ -139,7 +139,7 @@ const recipients = [
   {
     action: "każde działanie w związku ze Sklepem",
     recipient:
-      "dostawcy hostingu i infrastruktury Sklepu: cyber_Folks S.A. (serwer i baza danych Sklepu, centrum danych w Polsce), Functional Software Inc. — Sentry (rejestr błędów), Cloudinary Ltd. (zdjęcia produktów), Backblaze Inc. (zaszyfrowane kopie zapasowe bazy danych, centrum danych w UE)",
+      "dostawcy hostingu i infrastruktury Sklepu: cyber_Folks S.A. (serwer i baza danych Sklepu, centrum danych w Polsce), Functional Software Inc. — Sentry (rejestr błędów), Backblaze Inc. (zaszyfrowane kopie zapasowe bazy danych, centrum danych w UE)",
   },
   {
     action: "złożenie zamówienia w Sklepie",
@@ -347,10 +347,9 @@ export default function PolitykaPrywatnosciPage() {
             podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US
             Data Privacy Framework) wobec firm, które się w nim certyfikowały, a w pozostałych
             przypadkach na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję
-            (art. 46 ust. 2 lit. c RODO). Cloudinary ma siedzibę w Izraelu, wobec którego Komisja
-            wydała decyzję o odpowiednim stopniu ochrony. Kopię zabezpieczeń możesz otrzymać, pisząc
-            do nas. Ponadto Twoje dane mogą zostać udostępnione odpowiednim organom publicznym w
-            zakresie, w jakim jesteśmy zobowiązani do ich udostępnienia.
+            (art. 46 ust. 2 lit. c RODO). Kopię zabezpieczeń możesz otrzymać, pisząc do nas. Ponadto
+            Twoje dane mogą zostać udostępnione odpowiednim organom publicznym w zakresie, w jakim
+            jesteśmy zobowiązani do ich udostępnienia.
           </p>
         </section>
 
